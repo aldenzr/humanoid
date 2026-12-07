@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<script>["pageswap","pagereveal"].forEach(function(n){addEventListener(n,function(e){var v=e.viewTransition;if(v)["ready","finished","updateCallbackDone"].forEach(function(k){v[k]&&v[k].catch(function(){})})})})</script>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wishlist · Humanoid</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body data-page="wishlist">
+<nav data-nav="light"></nav>
+<main class="wrap page">
+  <div class="crumb"><a href="index.html">Home</a><img src="assets/7c449.svg" alt="" width="12" height="12"><span>Wishlist</span></div>
+  <div class="cart-head"><h1 class="h2">Your Wishlist</h1><span id="wc"></span></div>
+  <div class="grid g4" id="grid"></div>
+</main>
+<footer data-foot></footer>
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script src="js/vendor/lenis.min.js" defer></script>
+<script src="js/motion.js" defer></script>
+<script>
+function draw() {
+  const list = Wish.ids().map(findProduct);
+  document.getElementById('wc').textContent = list.length + ' saved item' + (list.length === 1 ? '' : 's');
+  document.getElementById('grid').innerHTML = list.length ? list.map(productCard).join('')
+    : '<div class="empty"><h3>No saved items yet</h3><p>Tap the bookmark icon on any product to save it here.</p><a class="btn dark" href="product.html">Browse products</a></div>';
+}
+document.addEventListener('wishchange', draw);
+draw();
+</script>
+</body>
+</html>

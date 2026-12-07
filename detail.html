@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<script>["pageswap","pagereveal"].forEach(function(n){addEventListener(n,function(e){var v=e.viewTransition;if(v)["ready","finished","updateCallbackDone"].forEach(function(k){v[k]&&v[k].catch(function(){})})})})</script>
+<script>try{var v=sessionStorage.getItem('m-vt');if(v)document.documentElement.classList.add('m-vt-'+v)}catch(e){}</script>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Product Detail · Humanoid</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body data-page="shop">
+
+<nav data-nav="light"></nav>
+
+<main class="pdx" id="pd"></main>
+
+<section class="pdx-more">
+  <h2>You may also like</h2>
+  <div class="pdx-cards" id="related"></div>
+  <div class="pdx-promos">
+    <div class="pdx-promo"><div class="pt"><h3>Trending<br>Collections</h3><p>Check out our stylish eyewear collections that blend innovation with classic designs. Find your perfect pair!</p>
+      <a class="pbtn2" href="product.html">Explore Collection</a></div><img src="assets/116c8.png" alt=""></div>
+    <div class="pdx-promo"><div class="pt"><h3>A New Course<br>Is Calling</h3><p>Discover the Humanoid Sport Collection, where cutting-edge style meets timeless elegance. Uncover your ideal pair today!</p>
+      <a class="pbtn2" href="product.html">Explore Collection</a></div><img src="assets/f6433.png" alt=""></div>
+  </div>
+</section>
+
+<footer data-foot></footer>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script src="js/vendor/lenis.min.js" defer></script>
+<script src="js/motion.js" defer></script>
+<script>
+// Tanpa ?id= tampil Airbrake® MX Goggles seperti desain
+const p = findProduct(qs('id')) || findProduct('airbrake-mx');
+document.title = `${p.name} · Humanoid`;
+const sel = { lens: p.lenses[0], size: p.sizes[0], view: 0 };
+const img = p.detailImg || p.img;
+// 4 thumbnail (foto sudut lain belum tersedia → variasi dari foto utama)
+const VIEWS = ['', 'zoom-l', 'mirror', 'zoom-r'];
+const CHEV = '<svg width="12" height="12" viewBox="0 0 24 24"><path d="M13.17 12 8.22 7.05l1.42-1.41L16 12l-6.36 6.36-1.42-1.41L13.17 12Z"/></svg>';
+const CART = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M4 16V4H2V2h3a1 1 0 0 1 1 1v12h12.44L20.44 7H8V5h13.72a1 1 0 0 1 .97 1.24l-2.5 10a1 1 0 0 1-.97.76H5a1 1 0 0 1-1-1Zm2 7a2 2 0 1 1 0-4 2 2 0 0 1 0 4Zm12 0a2 2 0 1 1 0-4 2 2 0 0 1 0 4Z"/></svg>';
+
+function draw() {
+  document.getElementById('pd').innerHTML = `
+  <div class="pdx-info">
+    <div class="pdx-crumb"><a href="index.html">Home</a>${CHEV}<a href="product.html">Product</a>${CHEV}<span>${esc(p.name)}</span></div>
+    ${p.discount ? `<span class="pdx-pill">SALE ${p.discount}% OFF</span>` : p.isNew ? '<span class="pdx-pill new">NEW</span>' : '<span class="pdx-pill none"></span>'}
+    <h1>${esc(p.name)}</h1>
+    <div class="pdx-price">${money(p.price)}${p.discount ? `<s>${money(p.base)}</s>` : ''}</div>
+    <p class="pdx-desc">${esc(p.desc)}</p>
+    <p class="pdx-stock"><i></i>In stock (${p.stock} units), ready to be shipped</p>
+    <div class="pdx-opts">
+      <div><span>Colors</span><div class="pdx-cols">${p.lenses.map(l => `<button type="button" title="${l}" class="${l === sel.lens ? 'on' : ''}" data-lens="${l}" style="background:${LENSES[l]}"></button>`).join('')}</div></div>
+      <div><span>Size</span><div class="pdx-sizes">${SIZES.map(s => `<button type="button" ${p.sizes.includes(s) ? '' : 'disabled'} class="${s === sel.size ? 'on' : ''}" data-size="${s}">${s}</button>`).join('')}</div></div>
+    </div>
+    <details class="pdx-acc" open><summary>Materials</summary>
+      <dl><dt>Frame Material</dt><dd>${p.material}</dd><dt>Frame Width</dt><dd>${p.width}</dd><dt>Frame Height</dt><dd>${p.height}</dd></dl></details>
+    <details class="pdx-acc"><summary>Review</summary>
+      <div class="pdx-rv"><b>★ ${p.rating}</b> from 128 reviews<p>“Crisp lenses and a fit that stays put.” — Dimas R.</p><p>“Light, comfortable, worth every dollar.” — Sarah L.</p></div></details>
+    <details class="pdx-acc"><summary>Free Shipping &amp; Return</summary>
+      <p class="pdx-rv">Free worldwide shipping on every order. Not the right fit? Return it within 30 days for a full refund.</p></details>
+    <div class="pdx-secure"><span>Secure payment</span>${payIcons()}</div>
+    <button type="button" class="pdx-buy" id="buy">${CART}BUY NOW</button>
+    <button type="button" class="pdx-add" id="addc"><b>+</b>ADD TO CHART</button>
+  </div>
+  <div class="pdx-media">
+    <button type="button" class="pdx-bm${Wish.has(p.id) ? ' on' : ''}" data-wish="${p.id}" aria-label="Save to wishlist"><img src="assets/96009.svg" width="20" height="20" alt=""></button>
+    <img class="main ${VIEWS[sel.view]}" src="${A(img)}" alt="${esc(p.name)}">
+    <div class="pdx-thumbs">${VIEWS.map((v, i) => `<button type="button" class="${i === sel.view ? 'on' : ''}" data-view="${i}"><img class="${v}" src="${A(img)}" alt=""></button>`).join('')}</div>
+  </div>`;
+}
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-lens],[data-size],[data-view]');
+  if (t?.dataset.lens) { sel.lens = t.dataset.lens; draw(); }
+  else if (t?.dataset.size) { sel.size = t.dataset.size; draw(); }
+  else if (t?.dataset.view) { sel.view = +t.dataset.view; draw(); }
+  if (e.target.closest('#addc')) Cart.add(p.id, { lens: sel.lens, size: sel.size });
+  if (e.target.closest('#buy')) {
+    // Buy now: hanya produk ini yang dicentang di keranjang, lalu langsung ke checkout
+    store.set('hm_cart_v2', Cart.items().map(i => ({ ...i, sel: false })));
+    Cart.add(p.id, { lens: sel.lens, size: sel.size, silent: true });
+    location.href = 'checkout.html';
+  }
+});
+
+draw();
+// "You may also like" sesuai desain
+document.getElementById('related').innerHTML = ['s1', 's2', 's3', 's14'].map(findProduct)
+  .map(x => x.id === 's2' ? { ...x } : x).map(productCard).join('');
+</script>
+</body>
+</html>

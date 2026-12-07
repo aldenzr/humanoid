@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<script>["pageswap","pagereveal"].forEach(function(n){addEventListener(n,function(e){var v=e.viewTransition;if(v)["ready","finished","updateCallbackDone"].forEach(function(k){v[k]&&v[k].catch(function(){})})})})</script>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your Cart · Humanoid</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body data-page="cart">
+
+<nav data-nav="light"></nav>
+
+<main class="wrap cart-page">
+  <div class="crumb"><a href="index.html">Home</a><img src="assets/7c449.svg" alt="" width="12" height="12"><span>Cart</span></div>
+  <div class="cart-grid">
+    <section>
+      <div class="cart-head"><h1 class="h2">Your Cart</h1><span id="ccount"></span></div>
+      <div id="lines"></div>
+    </section>
+    <aside class="summary" id="summary"></aside>
+  </div>
+</main>
+
+<footer data-foot></footer>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script src="js/vendor/lenis.min.js" defer></script>
+<script src="js/motion.js" defer></script>
+<script>
+const ck = on => `<img src="assets/${on ? '8938b.svg' : '6e7a5.svg'}" width="24" height="24" alt="">`;
+
+function draw() {
+  const items = Cart.items(), n = Cart.count();
+  document.getElementById('ccount').textContent = `${n} item in your cart`;
+  document.getElementById('lines').innerHTML = items.length ? items.map((i, idx) => {
+    const p = findProduct(i.id), on = i.sel !== false;
+    return `<article class="line">
+      <button type="button" class="lck" data-sel="${idx}" aria-label="Select for checkout">${ck(on)}</button>
+      <a class="lim" href="detail.html?id=${p.id}"><img src="${A(p.img)}" alt=""></a>
+      <div class="lmid"><a href="detail.html?id=${p.id}"><h3>${esc(p.name)}</h3></a>
+        <p>Color:&nbsp; ${esc(i.lens)}</p><p>Size:&nbsp; ${esc(i.size)}</p>
+        <div class="qty sm"><button type="button" data-dq="${idx}" data-d="-1">-</button><input data-qin="${idx}" value="${i.qty}" inputmode="numeric"><button type="button" data-dq="${idx}" data-d="1">+</button></div></div>
+      <div class="lright">${p.discount ? `<span class="pill sale">SALE ${p.discount}% OFF</span>` : ''}
+        <div class="lp">${money(p.price * i.qty)}${p.discount ? `<s>${money(p.base * i.qty)}</s>` : ''}</div>
+        <div class="lact"><button type="button" data-later="${idx}"><img src="assets/96009.svg" width="20" height="20" alt="">Save for letter</button>
+          <button type="button" class="rm" data-rm="${idx}">${TRASH}Remove</button></div></div>
+    </article>`;
+  }).join('') : `<div class="empty"><h3>Your cart is empty</h3><p>Find a pair you love and it will show up here.</p><a class="btn dark" href="product.html">Continue shopping</a></div>`;
+
+  const t = Cart.totals();
+  document.getElementById('summary').innerHTML = `
+    <h2>Order Summary</h2><p class="muted">${t.qty} products</p>
+    <dl><dt>Subtotal</dt><dd>${money(t.subtotal)}</dd><dt>Shipping coast</dt><dd class="muted">Free Shipping</dd>
+      <dt>Estimated tax</dt><dd class="muted">-</dd><dt>Discount</dt><dd class="green">${t.discount ? '-' + money(t.discount) : '$0.00'}</dd></dl>
+    <dl class="tot"><dt>Total</dt><dd>${money(t.total)}</dd></dl>
+    <button type="button" class="b-black sm" id="go" ${t.qty ? '' : 'disabled'}><img src="assets/bc2e4.svg" width="16" height="16" alt="">PROCEED TO CHECKOUT</button>
+    <p class="muted small">We accept following payment</p>${payIcons(['Maestro'])}`;
+}
+const TRASH = `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17 6h5v2h-2v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V8H2V6h5V3a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v3Zm1 2H6v12h12V8Zm-9 3h2v6H9v-6Zm4 0h2v6h-2v-6ZM9 4v2h6V4H9Z"/></svg>`;
+
+document.addEventListener('click', e => {
+  const s = e.target.closest('[data-sel]'), q = e.target.closest('[data-dq]'), l = e.target.closest('[data-later]'), r = e.target.closest('[data-rm]');
+  if (s) { const i = Cart.items()[s.dataset.sel]; Cart.update(+s.dataset.sel, { sel: i.sel === false }); }
+  if (q) { const i = Cart.items()[q.dataset.dq]; Cart.update(+q.dataset.dq, { qty: i.qty + +q.dataset.d }); }
+  if (l) { const i = Cart.items()[l.dataset.later]; Cart.remove(+l.dataset.later); Wish.set(i.id, true, true); toast('Moved to your wishlist', 'wishlist.html', 'View'); }
+  if (r) { const p = findProduct(Cart.items()[r.dataset.rm].id); Cart.remove(+r.dataset.rm); toast(`${p.name} removed`); }
+  if (e.target.closest('#go')) location.href = 'checkout.html';
+});
+document.addEventListener('change', e => { if (e.target.dataset.qin) Cart.update(+e.target.dataset.qin, { qty: parseInt(e.target.value) || 1 }); });
+document.addEventListener('cartchange', draw);
+draw();
+</script>
+</body>
+</html>

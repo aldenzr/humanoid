@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<script>["pageswap","pagereveal"].forEach(function(n){addEventListener(n,function(e){var v=e.viewTransition;if(v)["ready","finished","updateCallbackDone"].forEach(function(k){v[k]&&v[k].catch(function(){})})})})</script>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Payment · Humanoid</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;500;600&display=swap">
+<link rel="stylesheet" href="app.css">
+</head>
+<body class="gx-body">
+<div class="gx">
+  <main class="gx-main" id="main"></main>
+  <aside class="gx-side" id="side"></aside>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script src="js/vendor/lenis.min.js" defer></script>
+<script src="js/motion.js" defer></script>
+<script>
+const order = Orders.get(qs('order'));
+if (!order) location.replace('account.html');
+
+const T = {
+  en: { payBefore: 'Pay before', method: 'Payment method', bank: 'Bank Transfer', ewallet: 'E-Wallet', qr: 'QR Payments', later: 'PayLater', other: 'Other Banks',
+    summary: 'Order Summary', invoice: 'Invoice #:', desc: 'Description', descTxt: 'Powered by Shopify and Xendit', sub: 'Subtotal', fee: 'Other', fees: 'Total Fees', due: 'Total Amount Due',
+    va: 'Virtual Account Number', copy: 'Copy', copied: 'Copied!', paid: 'I have completed the payment', back: 'Choose another method', steps: ['Open your mobile banking app or go to an ATM.', 'Choose Transfer → Virtual Account.', 'Enter the virtual account number above and confirm the amount.'],
+    phone: 'Phone number linked to your e-wallet', send: 'Send payment request', scan: 'Scan this QR with any banking or e-wallet app that supports QRIS.', simulate: 'I have scanned & paid', tenor: 'Choose tenor', payWith: 'Pay with',
+    okT: 'Payment successful', okP: 'Thank you! Your order has been confirmed. A receipt was sent to', order: 'Order number', paidVia: 'Paid with', ship: 'Delivery to', cont: 'Continue shopping', view: 'View my orders', expired: 'This invoice has expired.' },
+  id: { payBefore: 'Bayar sebelum', method: 'Metode pembayaran', bank: 'Transfer Bank', ewallet: 'E-Wallet', qr: 'Pembayaran QR', later: 'PayLater', other: 'Bank Lainnya',
+    summary: 'Ringkasan Pesanan', invoice: 'Invoice #:', desc: 'Deskripsi', descTxt: 'Didukung oleh Shopify dan Xendit', sub: 'Subtotal', fee: 'Lainnya', fees: 'Total Biaya', due: 'Total Tagihan',
+    va: 'Nomor Virtual Account', copy: 'Salin', copied: 'Tersalin!', paid: 'Saya sudah membayar', back: 'Pilih metode lain', steps: ['Buka aplikasi mobile banking atau datang ke ATM.', 'Pilih Transfer → Virtual Account.', 'Masukkan nomor virtual account di atas dan konfirmasi jumlahnya.'],
+    phone: 'Nomor HP yang terhubung ke e-wallet', send: 'Kirim permintaan bayar', scan: 'Scan QR ini dengan aplikasi bank atau e-wallet yang mendukung QRIS.', simulate: 'Saya sudah scan & bayar', tenor: 'Pilih tenor', payWith: 'Bayar dengan',
+    okT: 'Pembayaran berhasil', okP: 'Terima kasih! Pesananmu sudah dikonfirmasi. Bukti pembayaran dikirim ke', order: 'Nomor pesanan', paidVia: 'Dibayar dengan', ship: 'Dikirim ke', cont: 'Lanjut belanja', view: 'Lihat pesanan saya', expired: 'Invoice ini sudah kedaluwarsa.' }
+};
+let lang = store.get('hm_lang', 'en'), L = T[lang];
+
+// Tile bank (teks bergaya logo — file logo asli belum tersedia)
+const BANKS = [
+  ['BRI', '<b style="color:#00529c;font-size:13px;letter-spacing:-.3px"><span class="bx" style="border-color:#00529c">B</span>BANK BRI</b>'],
+  ['BNI', '<b style="color:#005e6a;font-size:28px;font-weight:500;font-family:Georgia,serif"><span style="color:#f15a23">◥◣</span>BNI</b>'],
+  ['BCA', '<b style="color:#0060af;font-size:36px;font-style:italic;font-weight:900;letter-spacing:-1px"><span class="bc">✿</span>BCA</b>'],
+  ['bank bjb', '<b style="color:#1b5ba8;font-size:22px;font-weight:500">bank <strong>bjb</strong></b>'],
+  ['Permata Bank', '<b style="color:#111;font-size:13px;font-weight:700"><span style="color:#0071bc">◇</span> Permata Bank</b>'],
+  ['BSI', '<b style="color:#00a39d;font-size:16px;font-weight:900">BSI<span style="color:#f7a600">·</span><small style="font-size:5px;font-weight:400"> BANK SYARIAH INDONESIA</small></b>'],
+  ['mandiri', '<b style="color:#003d79;font-size:26px;font-weight:700;letter-spacing:-.5px">mandiri<span style="color:#ffb700;font-size:16px;vertical-align:top">〰</span></b>'],
+  ['CIMB Niaga', '<b style="color:#7e0d19;font-size:15px"><span style="background:#b5121b;color:#fff;padding:0 3px;margin-right:4px">◣</span>CIMB <span style="font-weight:400">NIAGA</span></b>']
+];
+const WALLETS = [['LinkAja', '#e82529'], ['OVO', '#4c3494'], ['DANA', '#118eea'], ['ShopeePay', '#ee4d2d'], ['GoPay', '#00aed6']];
+const LATER = [['Kredivo', '#ff6a13'], ['Akulaku', '#e0262e']];
+const FEES = { bank: 2, ewallet: 2, qr: 2, later: 2 };
+const usd = n => 'USD ' + Number(n).toFixed(2);
+const fmtDate = (ts, up) => { const d = new Date(ts); const s = d.toLocaleString(lang === 'id' ? 'id-ID' : 'en-US', { month: 'long', day: 'numeric', year: 'numeric' }) + ' at ' + d.toLocaleString('en-US', { hour: 'numeric', minute: '2-digit' }); return up ? s.toUpperCase() : s; };
+const st = { open: 'bank', pick: null, kind: null };
+const feeNow = () => order.status === 'paid' ? (order.fee || 0) : (st.kind ? FEES[st.kind] : 2);
+const dueNow = () => order.status === 'paid' ? order.total : order.total + feeNow();
+
+const IC = {
+  back: '<svg width="22" height="22" viewBox="0 0 24 24" fill="#3b6bf6"><path d="M7.83 11 13.2 5.64l-1.41-1.42L4 12l7.78 7.78 1.41-1.42L7.83 13H20v-2H7.83Z"/></svg>',
+  chevU: '<svg width="22" height="22" viewBox="0 0 24 24" fill="#333"><path d="m12 10.83-4.95 4.95-1.41-1.42L12 8l6.36 6.36-1.41 1.42L12 10.83Z"/></svg>',
+  chevD: '<svg width="22" height="22" viewBox="0 0 24 24" fill="#333"><path d="m12 13.17 4.95-4.95 1.41 1.42L12 16 5.64 9.64l1.41-1.42L12 13.17Z"/></svg>',
+  bank: '<svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="#3b6bf6" stroke-width="1.2"><path d="M2 8 11 3l9 5H2Z"/><path d="M4 10v8M8 10v8M12 10v8M16 10v8M2 20h18"/><circle cx="20" cy="20" r="4.5" fill="#fff"/><path d="M18 20h4"/></svg>',
+  phone: '<svg width="16" height="22" viewBox="0 0 16 22" fill="none" stroke="#666" stroke-width="1.2"><rect x="1" y="1" width="14" height="20" rx="2"/><path d="M1 4h14M1 17h14"/></svg>',
+  qr: '<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#888" stroke-width="1.1"><rect x="1" y="1" width="7" height="7"/><rect x="12" y="1" width="7" height="7"/><rect x="1" y="12" width="7" height="7"/><path d="M12 12h3v3h-3zM16 16h3v3h-3zM3.5 3.5h2v2h-2zM14.5 3.5h2v2h-2zM3.5 14.5h2v2h-2z"/></svg>',
+  later: '<svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="#555" stroke-width="1.2"><circle cx="11" cy="11" r="10"/><path d="M11 1v10l7 6"/></svg>',
+  doc: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#3b6bf6" stroke-width="1.2"><path d="M3 1h8l3 3v11H3z"/><path d="M5 6h6M5 9h6M5 12h3"/></svg>',
+  clock: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#3b6bf6" stroke-width="1.3"><circle cx="8" cy="8" r="6.5"/><path d="M8 4v4l3 2"/></svg>'
+};
+
+function drawSide() {
+  const fee = feeNow();
+  document.getElementById('side').innerHTML = `
+    <h2>${L.summary}</h2><p class="gx-inv"><b>${L.invoice}</b> ${order.invoice}</p>
+    <div class="gx-row d"><span class="i">${IC.doc}</span><div><b>${L.desc}</b><p>${L.descTxt}</p></div></div>
+    ${order.status === 'paid' ? '' : `<div class="gx-row c"><span class="i">${IC.clock}</span><span>${L.payBefore} <b>${fmtDate(order.due)}</b></span></div>`}
+    <div class="gx-items">${order.items.map(i => `<div><span><b>${esc(i.name)}</b><small>${i.qty} × ${usd(i.price)}</small></span><span>${usd(i.qty * i.price)}</span></div>`).join('')}</div>
+    <div class="gx-lines one"><div><span>${L.sub}</span><span>${usd(order.subtotal)}</span></div>
+      ${order.promoOff ? `<div><span>Discount (${order.promo})</span><span>-${usd(order.promoOff)}</span></div>` : ''}
+      ${order.ship ? `<div><span>Shipping</span><span>${usd(order.ship)}</span></div>` : ''}</div>
+    <div class="gx-lines two"><div><span>${L.fee}</span><span>${usd(fee)}</span></div><div><span>${L.fees}</span><span>${usd(fee)}</span></div></div>
+    <div class="gx-due"><span>${L.due}</span><b>${usd(dueNow())}</b></div>`;
+}
+
+const head = () => `<div class="gx-head"><a href="cart.html" class="gx-back" aria-label="Back">${IC.back}</a>
+  <img src="assets/12a3b.svg" class="gx-mark" alt="" width="44" height="36"><span class="gx-brand">Humanoid</span>
+  <label class="gx-lang"><select id="lang"><option value="en" ${lang === 'en' ? 'selected' : ''}>English</option><option value="id" ${lang === 'id' ? 'selected' : ''}>Bahasa Indonesia</option></select><svg width="10" height="10" viewBox="0 0 24 24" fill="#555"><path d="m12 13.17 4.95-4.95 1.41 1.42L12 16 5.64 9.64l1.41-1.42L12 13.17Z"/></svg></label></div>`;
+
+function drawMain() {
+  const m = document.getElementById('main');
+  if (order.status === 'paid') {
+    m.innerHTML = `${head()}<div class="gx-ok"><div class="okc">✓</div><h1>${L.okT}</h1><p>${L.okP} <b>${esc(order.email)}</b>.</p>
+      <dl><dt>${L.order}</dt><dd>${order.id}</dd><dt>${L.paidVia}</dt><dd>${esc(order.paidWith || order.method)}${order.card ? ' ' + order.card : ''}</dd><dt>${L.ship}</dt><dd>${esc(order.delivery || '-')}</dd></dl>
+      <div class="okb"><a class="pbtn" href="product.html">${L.cont}</a><a class="pbtn pline" href="account.html">${L.view}</a></div></div>`;
+    return;
+  }
+  if (Date.now() > order.due) { m.innerHTML = `${head()}<div class="gx-ok"><h1>${L.expired}</h1><a class="pbtn" href="cart.html">Back to cart</a></div>`; return; }
+
+  const chev = k => st.open === k ? IC.chevU : IC.chevD;
+  const lg = (n, c) => `<i class="gx-lg" style="color:${c}">${n}</i>`;
+  let body;
+  if (st.pick) {
+    const va = '8808' + (parseInt(order.id.slice(2), 36) % 1e12).toString().padStart(12, '0');
+    body = `<div class="gx-detail">
+      <h3>${L.payWith} ${st.pick}</h3>
+      ${st.kind === 'bank' ? `<p class="muted">${L.va}</p><div class="va"><b id="vaNum">${va.replace(/(.{4})/g, '$1 ').trim()}</b><button type="button" id="copy">${L.copy}</button></div><ol>${L.steps.map(s => `<li>${s}</li>`).join('')}</ol><button class="pbtn" data-done>${L.paid}</button>`
+      : st.kind === 'ewallet' ? `<label class="pf"><span>${L.phone}</span><input id="ph" inputmode="tel" placeholder="08xx xxxx xxxx"></label><button class="pbtn" data-done>${L.send}</button>`
+      : st.kind === 'qr' ? `<div class="qr">${qrSvg(order.invoice)}</div><p class="muted c">${L.scan}</p><button class="pbtn" data-done>${L.simulate}</button>`
+      : `<p class="muted">${L.tenor}</p><div class="tenor">${[1, 3, 6, 12].map((n, i) => `<label><input type="radio" name="tenor" ${i ? '' : 'checked'} value="${n}"><span>${n}x<small>${usd(dueNow() / n)}/mo</small></span></label>`).join('')}</div><button class="pbtn" data-done>${L.paid}</button>`}
+      <button type="button" class="linkbtn" data-back>${L.back}</button></div>`;
+  } else body = `<p class="gx-mt">${L.method.toUpperCase()}</p>
+    <div class="gx-acc">
+      <div class="ac${st.open === 'bank' ? ' open' : ''}"><button type="button" data-open="bank"><span class="i b">${IC.bank}</span>${L.bank}<span class="sp"></span>${chev('bank')}</button>
+        <div class="gx-banks">${BANKS.map(([k, html]) => `<button type="button" data-pick="${k}" data-kind="bank">${html}</button>`).join('')}<button type="button" data-pick="${L.other}" data-kind="bank" class="oth">${IC.bank.replace('width="26" height="26"', 'width="18" height="18"')}<span>${L.other}</span></button></div></div>
+      <div class="ac${st.open === 'ewallet' ? ' open' : ''}"><button type="button" data-open="ewallet"><span class="i">${IC.phone}</span>${L.ewallet}<span class="sp"></span>${WALLETS.slice(0, 3).map(([n, c]) => lg(n, c)).join('')}<i class="gx-lg more">+${WALLETS.length - 3}</i>${chev('ewallet')}</button>
+        <div class="gx-list">${WALLETS.map(([n, c]) => `<button type="button" data-pick="${n}" data-kind="ewallet">${lg(n, c)}${n}</button>`).join('')}</div></div>
+      <div class="ac${st.open === 'qr' ? ' open' : ''}"><button type="button" data-open="qr"><span class="i">${IC.qr}</span>${L.qr}<span class="sp"></span>${lg('QRIS', '#111')}${chev('qr')}</button>
+        <div class="gx-list"><button type="button" data-pick="QRIS" data-kind="qr">${lg('QRIS', '#111')}QRIS</button></div></div>
+      <div class="ac${st.open === 'later' ? ' open' : ''}"><button type="button" data-open="later"><span class="i">${IC.later}</span>${L.later}<span class="sp"></span>${lg('Kredivo', '#ff6a13')}${chev('later')}</button>
+        <div class="gx-list">${LATER.map(([n, c]) => `<button type="button" data-pick="${n}" data-kind="later">${lg(n, c)}${n}</button>`).join('')}</div></div>
+    </div>`;
+  m.innerHTML = `${head()}
+    <p class="gx-pb">${L.payBefore.toUpperCase()} ${fmtDate(order.due, true)}</p>
+    <p class="gx-amt">${usd(order.total)}</p>
+    ${body}
+    <p class="gx-powered">POWERED BY <b>⟨⟩ xendit</b></p>`;
+}
+
+// QR dekoratif (bukan QR sungguhan) dibuat dari hash invoice
+function qrSvg(seed) {
+  let h = 0; for (const c of seed) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  const n = 25, cells = [];
+  const finder = (x, y) => [[0, 0], [n - 7, 0], [0, n - 7]].some(([a, b]) => x >= a && x < a + 7 && y >= b && y < b + 7);
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    let on;
+    if (finder(x, y)) { const fx = x < 7 ? x : x - (n - 7), fy = y < 7 ? y : y - (n - 7); on = fx === 0 || fx === 6 || fy === 0 || fy === 6 || (fx >= 2 && fx <= 4 && fy >= 2 && fy <= 4); }
+    else { h = (h * 1103515245 + 12345) >>> 0; on = (h >> 16) & 1; }
+    if (on) cells.push(`<rect x="${x}" y="${y}" width="1" height="1"/>`);
+  }
+  return `<svg viewBox="-2 -2 ${n + 4} ${n + 4}" width="200" height="200"><rect x="-2" y="-2" width="${n + 4}" height="${n + 4}" fill="#fff"/><g fill="#000">${cells.join('')}</g></svg>`;
+}
+
+function draw() { drawMain(); drawSide(); }
+
+document.addEventListener('click', e => {
+  const o = e.target.closest('[data-open]'), p = e.target.closest('[data-pick]');
+  if (o) { st.open = st.open === o.dataset.open ? null : o.dataset.open; draw(); }
+  if (p) { st.pick = p.dataset.pick; st.kind = p.dataset.kind; draw(); }
+  if (e.target.closest('[data-back]')) { st.pick = null; st.kind = null; draw(); }
+  if (e.target.id === 'copy') { navigator.clipboard?.writeText(document.getElementById('vaNum').textContent.replace(/\s/g, '')); e.target.textContent = L.copied; }
+  if (e.target.closest('[data-done]')) {
+    if (st.kind === 'ewallet' && !/^0?8\d{7,12}$/.test((document.getElementById('ph').value || '').replace(/\D/g, ''))) { toast(lang === 'id' ? 'Masukkan nomor HP yang valid' : 'Enter a valid phone number'); return; }
+    const btn = e.target.closest('[data-done]'); btn.disabled = true; btn.textContent = '…';
+    setTimeout(() => {
+      const fee = feeNow();
+      Object.assign(order, { status: 'paid', paidAt: Date.now(), paidWith: st.pick, fee, total: order.total + fee });
+      Orders.save(order); draw();
+    }, 900);
+  }
+});
+document.addEventListener('change', e => { if (e.target.id === 'lang') { lang = e.target.value; L = T[lang]; store.set('hm_lang', lang); draw(); } });
+draw();
+</script>
+</body>
+</html>

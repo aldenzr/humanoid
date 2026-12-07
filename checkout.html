@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+<script>["pageswap","pagereveal"].forEach(function(n){addEventListener(n,function(e){var v=e.viewTransition;if(v)["ready","finished","updateCallbackDone"].forEach(function(k){v[k]&&v[k].catch(function(){})})})})</script>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checkout · Humanoid</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body data-page="checkout" class="co-body">
+
+<header class="cx-top"><a class="cx-logo" href="index.html"><img src="assets/12a3b.svg" alt="" width="53" height="44"><span>umanoid</span></a>
+  <a href="cart.html" class="cx-cart" title="Back to cart"><img src="assets/961dd.svg" alt="Cart" width="20" height="20"></a></header>
+
+<div class="cx">
+  <form class="cx-form" id="form" novalidate>
+    <p class="cx-lbl">Express checkout</p>
+    <div class="cx-express"><button type="button" class="x-shop" data-express="Shop Pay">shop</button><button type="button" class="x-gpay" data-express="Google Pay"><b class="g">G</b>Pay</button></div>
+    <div class="cx-or"><span>or</span></div>
+
+    <div class="cx-h"><h2>Contact</h2><a href="account.html">Log in</a></div>
+    <div class="cf"><input name="email" type="email" placeholder="Email" required></div>
+    <label class="cx-cb"><input type="checkbox" name="newsEmail"><span>Email me with news and offers</span></label>
+
+    <h2 class="cx-h2">Delivery</h2>
+    <div class="cx-radios" id="delivery">
+      <label class="crad on"><input type="radio" name="delivery" value="ship" checked><span>Ship</span><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M8.97 17A3 3 0 0 1 3 17H2V6a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2h3l3 4.06V17h-2.03a3 3 0 0 1-5.94 0H8.97ZM16 7H4v8.05A3 3 0 0 1 8.7 15h6.6c.2-.27.43-.52.7-.71V7Zm2 6h4v-.28L20 10h-2v3Zm.5 6a1 1 0 1 0 0-2 1 1 0 0 0 0 2ZM7 18a1 1 0 1 0-2 0 1 1 0 0 0 2 0Z"/></svg></label>
+      <label class="crad"><input type="radio" name="delivery" value="pickup"><span>Pick up in store</span><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M21 11.65V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-8.35A4 4 0 0 1 2 9V3a1 1 0 0 1 1-1h18a1 1 0 0 1 1 1v6a4 4 0 0 1-1 2.65ZM19 12.9a4 4 0 0 1-3.5-1.4 4 4 0 0 1-7 0A4 4 0 0 1 5 12.9V19h14v-6.1ZM14 9a1 1 0 1 1 2 0 2 2 0 1 0 4 0V4H4v5a2 2 0 1 0 4 0 1 1 0 1 1 2 0 2 2 0 1 0 4 0Z"/></svg></label>
+    </div>
+
+    <div id="shipFields" class="cx-fields">
+      <div class="cf sel"><small>Country/Region</small><select name="country" id="country"><option>Indonesia</option><option>Singapore</option><option>Malaysia</option><option>United States</option></select><svg class="chevd" width="14" height="14" viewBox="0 0 24 24" fill="#555"><path d="m12 13.17 4.95-4.95 1.41 1.42L12 16 5.64 9.64l1.41-1.42L12 13.17Z"/></svg></div>
+      <div class="cx-two"><div class="cf"><input name="first" placeholder="First name" required></div><div class="cf"><input name="last" placeholder="Last name" required></div></div>
+      <div class="cf"><input name="company" placeholder="Company (optional)"></div>
+      <div class="cf"><input name="apt" placeholder="Apartment, suite, etc. (optional)"></div>
+      <div class="cf"><input name="city" placeholder="City" required></div>
+      <div class="cx-two"><div class="cf sel"><small>Province</small><select name="province" id="province"></select><svg class="chevd" width="14" height="14" viewBox="0 0 24 24" fill="#555"><path d="m12 13.17 4.95-4.95 1.41 1.42L12 16 5.64 9.64l1.41-1.42L12 13.17Z"/></svg></div><div class="cf"><input name="postal" placeholder="Postal code" required inputmode="numeric"></div></div>
+    </div>
+    <div id="pickupFields" class="cx-fields" hidden>
+      <div class="cx-radios">
+        <label class="crad on"><input type="radio" name="store" value="Humanoid Store Jakarta — Senayan City" checked><span>Humanoid Store Jakarta — Senayan City<small>Usually ready in 2 hours · Free</small></span></label>
+        <label class="crad"><input type="radio" name="store" value="Humanoid Store Semarang — Paragon Mall"><span>Humanoid Store Semarang — Paragon Mall<small>Usually ready in 24 hours · Free</small></span></label>
+      </div>
+      <div class="cx-two"><div class="cf"><input name="pfirst" placeholder="First name"></div><div class="cf"><input name="plast" placeholder="Last name"></div></div>
+    </div>
+    <div class="cf ico cx-phone"><input name="phone" placeholder="Phone" required inputmode="tel"><span title="In case we need to contact you about your order"><svg width="14" height="14" viewBox="0 0 24 24" fill="#777"><path d="M12 22a10 10 0 1 1 0-20 10 10 0 0 1 0 20Zm0-2a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm-1-5h2v2h-2v-2Zm2-1.65V14h-2v-1.5a1 1 0 0 1 1-1 1.5 1.5 0 1 0-1.47-1.8l-1.96-.39A3.5 3.5 0 1 1 13 13.35Z"/></svg></span></div>
+    <label class="cx-cb"><input type="checkbox" name="newsSms"><span>Text me with news and offers</span></label>
+
+    <div id="shipMethodWrap">
+      <h2 class="cx-h2 sm">Shipping method</h2>
+      <div id="shipMethod"></div>
+    </div>
+
+    <h2 class="cx-h2 pay">Payment</h2>
+    <p class="cx-sub">All transactions are secure and encrypted.</p>
+    <div class="cx-box" id="paybox">
+      <label class="crad on"><input type="radio" name="pay" value="Credit card" checked><span>Credit card</span><span class="cx-logos" id="ccLogos"></span></label>
+      <div class="cx-detail" data-for="Credit card">
+        <div class="cf ico"><input name="card" placeholder="Card number" inputmode="numeric" maxlength="19" autocomplete="cc-number"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="#777"><path d="M18 8h2a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1h2V7a6 6 0 1 1 12 0v1Zm-2 0V7a4 4 0 0 0-8 0v1h8Zm-5 6v4h2v-4h-2Z"/></svg></span></div>
+        <div class="cx-two"><div class="cf"><input name="exp" placeholder="Expiration date (MM / YY)" maxlength="7" autocomplete="cc-exp"></div><div class="cf ico"><input name="cvc" placeholder="Security code" inputmode="numeric" maxlength="4" autocomplete="cc-csc"><span title="3–4 digits on the back of your card"><svg width="14" height="14" viewBox="0 0 24 24" fill="#777"><path d="M12 22a10 10 0 1 1 0-20 10 10 0 0 1 0 20Zm0-2a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm-1-5h2v2h-2v-2Zm2-1.65V14h-2v-1.5a1 1 0 0 1 1-1 1.5 1.5 0 1 0-1.47-1.8l-1.96-.39A3.5 3.5 0 1 1 13 13.35Z"/></svg></span></div></div>
+        <div class="cf"><input name="cardName" placeholder="Name on card" autocomplete="cc-name"></div>
+        <label class="cx-cb"><input type="checkbox" name="sameBilling"><span>Use shipping address as billing address</span></label>
+      </div>
+      <label class="crad"><input type="radio" name="pay" value="Affirm"><span>Affirm - Pay Over Time</span><span class="lg-affirm">affirm</span></label>
+      <label class="crad"><input type="radio" name="pay" value="PayPal"><span>Pay Pal</span><span class="lg-pp"><img src="assets/569ae.svg" alt="PayPal"></span></label>
+      <label class="crad"><input type="radio" name="pay" value="Solana Pay"><span>Solana Pay</span><span class="lg-sol"><i style="background:#f7931a">₿</i><i style="background:#627eea">Ξ</i><i style="background:#9e9e9e">Ł</i><i style="background:#f4511e">◆</i></span></label>
+    </div>
+
+    <h2 class="cx-h2 pay2">Payment</h2>
+    <p class="cx-sub">All transactions are secure and encrypted.</p>
+    <div class="cx-box bill">
+      <label class="cx-cb row"><input type="checkbox" name="sameBilling2"><span>Use shipping address as billing address</span></label>
+      <div class="cx-detail">
+        <div class="cf ico"><input name="bCard" placeholder="Card number" inputmode="numeric" maxlength="19"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="#777"><path d="M18 8h2a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1h2V7a6 6 0 1 1 12 0v1Zm-2 0V7a4 4 0 0 0-8 0v1h8Zm-5 6v4h2v-4h-2Z"/></svg></span></div>
+        <div class="cf"><input name="bName" placeholder="Name on card"></div>
+      </div>
+    </div>
+
+    <div class="cx-secure"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="#999"><path d="M18 8h2a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1h2V7a6 6 0 1 1 12 0v1Zm-2 0V7a4 4 0 0 0-8 0v1h8Zm-5 6v4h2v-4h-2Z"/></svg> Secure and encrypted</span><b>shop</b></div>
+    <p class="err" id="err" hidden></p>
+    <button type="submit" class="cx-pay">PAY NOW</button>
+    <p class="cx-terms">Your info will be saved to a Shop account. By continuing, you agree to Shop’s<br><a href="#">Terms of Service</a> and acknowledge the <a href="#">Privacy Policy.</a></p>
+    <div class="cx-links"><a href="#">Refund policy.</a><a href="#">Privacy policy.</a><a href="#">Terms of service</a></div>
+  </form>
+
+  <aside class="cx-side"><div id="side"></div></aside>
+</div>
+
+<footer data-foot></footer>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script src="js/vendor/lenis.min.js" defer></script>
+<script src="js/motion.js" defer></script>
+<script>
+const form = document.getElementById('form'), F = n => form.elements[n];
+const PROV = { Indonesia: ['Jawa Tengah', 'DKI Jakarta', 'Jawa Barat', 'Jawa Timur', 'DI Yogyakarta', 'Banten', 'Bali', 'Sumatera Utara', 'Sulawesi Selatan', 'Kalimantan Timur'],
+  Singapore: ['Central', 'East', 'North', 'North-East', 'West'], Malaysia: ['Johor', 'Kuala Lumpur', 'Penang', 'Selangor', 'Sabah'],
+  'United States': ['California', 'New York', 'Texas', 'Washington', 'Florida'] };
+const SHIP = [['standard', 'Standard (3–5 business days)', 0], ['express', 'Express (1–2 business days)', 15]];
+const saved = store.get('hm_profile', {});
+let promo = null;
+
+// Barang yang di-checkout = item yang dicentang di keranjang
+const items = Cart.selected();
+if (!items.length) location.replace('cart.html');
+
+// Urutan logo sesuai desain: Visa, Amex, Mastercard, Discover, UnionPay
+document.getElementById('ccLogos').innerHTML = ['Visa', 'Amex', 'Mastercard', 'Discover', 'UnionPay'].map(n => PAY_ICONS.find(x => x[2] === n)).map(([i, src, a]) => `<span class="pm"><img ${i === 'full' ? 'class="full"' : `style="--i:${i}"`} src="${A(src)}" alt="${a}"></span>`).join('');
+
+function fillProv() { const c = F('country').value; F('province').innerHTML = PROV[c].map(p => `<option>${p}</option>`).join(''); }
+fillProv();
+// isi ulang dari profil tersimpan
+Object.entries(saved).forEach(([k, v]) => { if (F(k) && F(k).type !== 'checkbox' && F(k).type !== 'radio') { F(k).value = v; if (k === 'country') fillProv(); } });
+if (saved.province) F('province').value = saved.province;
+
+const isPickup = () => F('delivery').value === 'pickup';
+const addrReady = () => !isPickup() && ['city', 'postal'].every(n => F(n).value.trim());
+const shipCost = () => isPickup() || !addrReady() ? 0 : SHIP.find(s => s[0] === (form.querySelector('[name=ship]:checked')?.value || 'standard'))[2];
+
+function drawShip() {
+  document.getElementById('shipFields').hidden = isPickup();
+  document.getElementById('pickupFields').hidden = !isPickup();
+  document.getElementById('shipMethodWrap').hidden = isPickup();
+  // Hanya gambar ulang jika status alamat berubah, supaya radio yang sedang diklik tidak diganti
+  const ready = addrReady(), box = document.getElementById('shipMethod');
+  if (box.dataset.ready === String(ready)) return;
+  box.dataset.ready = ready;
+  const cur = form.querySelector('[name=ship]:checked')?.value || 'standard';
+  box.innerHTML = ready
+    ? `<div class="cx-radios">${SHIP.map(([v, l, c]) => `<label class="crad${v === cur ? ' on' : ''}"><input type="radio" name="ship" value="${v}" ${v === cur ? 'checked' : ''}><span>${l}</span><b>${c ? money(c) : 'Free'}</b></label>`).join('')}</div>`
+    : `<div class="cx-note">Enter your shipping address to view available shipping methods.</div>`;
+}
+
+function totals() {
+  const t = Cart.totals(items), ship = shipCost(), promoOff = promo ? t.total * PROMO_CODES[promo] : 0;
+  return { ...t, ship, promoOff, grand: t.total - promoOff + ship };
+}
+function drawSide() {
+  const t = totals();
+  document.getElementById('side').innerHTML = `
+    ${t.lines.map(l => `<div class="cx-item"><span class="th"><img src="${A(l.p.img)}" alt="">${l.qty > 1 ? `<b>${l.qty}</b>` : ''}</span>
+      <div><h4>${esc(l.p.name)}</h4><p>Color:&nbsp; ${esc(l.lens)}</p><p>Size:&nbsp; ${esc(l.size)}</p></div><span>${money(l.p.price * l.qty)}</span></div>`).join('')}
+    <form class="cx-promo" id="promoForm"><input id="code" placeholder="Discount code or gift card" value="${promo || ''}"><button>Apply</button></form>
+    ${promo ? `<p class="cx-applied">Code ${promo} applied — ${PROMO_CODES[promo] * 100}% off <button type="button" class="linkbtn" id="rmPromo">remove</button></p>` : ''}
+    <dl class="cx-dl"><dt>Subtotal&nbsp; •&nbsp; ${t.qty} tems</dt><dd>${money(t.total)}</dd>
+      ${promo ? `<dt>Discount</dt><dd class="green">-${money(t.promoOff)}</dd>` : ''}
+      <dt>Shipping coast</dt><dd>${isPickup() ? 'Free (pick up)' : addrReady() ? (t.ship ? money(t.ship) : 'Free') : 'Enter shipping address'}</dd></dl>
+    <dl class="cx-total"><dt>Total</dt><dd><small>$</small> ${t.grand.toFixed(2)}</dd></dl>`;
+  document.getElementById('promoForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const c = document.getElementById('code').value.trim().toUpperCase();
+    if (PROMO_CODES[c]) { promo = c; toast(`Discount code ${c} applied`); } else toast('Invalid discount code');
+    drawSide();
+  });
+  document.getElementById('rmPromo')?.addEventListener('click', () => { promo = null; drawSide(); });
+}
+
+function syncRadios() {
+  form.querySelectorAll('.crad').forEach(r => r.classList.toggle('on', r.querySelector('input').checked));
+  const pay = F('pay').value;
+  form.querySelectorAll('.cx-detail[data-for]').forEach(d => d.hidden = d.dataset.for !== pay);
+}
+
+form.addEventListener('change', e => {
+  if (!['radio', 'checkbox', 'select-one'].includes(e.target.type)) return;
+  if (e.target.name === 'country') fillProv();
+  syncRadios(); drawShip(); drawSide();
+});
+form.addEventListener('input', e => {
+  const t = e.target;
+  if (t.name === 'card' || t.name === 'bCard') t.value = t.value.replace(/\D/g, '').slice(0, 16).replace(/(.{4})(?=.)/g, '$1 ');
+  if (t.name === 'exp') { const d = t.value.replace(/\D/g, '').slice(0, 4); t.value = d.length > 2 ? d.slice(0, 2) + ' / ' + d.slice(2) : d; }
+  if (t.name === 'cvc' || t.name === 'postal') t.value = t.value.replace(/\D/g, '');
+  t.closest('.f')?.classList.remove('bad');
+  if (['city', 'postal'].includes(t.name)) { drawShip(); drawSide(); }
+});
+
+function validate(express) {
+  const bad = [];
+  const need = n => { const el = F(n); if (!el.value.trim()) { bad.push(el); } };
+  if (!/^\S+@\S+\.\S+$/.test(F('email').value)) bad.push(F('email'));
+  if (!express) {
+    if (isPickup()) ['pfirst', 'plast'].forEach(need);
+    else ['first', 'last', 'city', 'postal'].forEach(need);
+    need('phone');
+    // Data kartu opsional di sini; pembayaran diselesaikan di halaman konfirmasi
+    if (F('pay').value === 'Credit card' && F('card').value.trim()) {
+      if (F('card').value.replace(/\s/g, '').length < 15) bad.push(F('card'));
+      const [m, y] = F('exp').value.split(' / ').map(Number);
+      if (!(m >= 1 && m <= 12 && y >= 0)) bad.push(F('exp'));
+      if (F('cvc').value.length < 3) bad.push(F('cvc'));
+      need('cardName');
+    }
+  }
+  form.querySelectorAll('.bad').forEach(x => x.classList.remove('bad'));
+  bad.forEach(el => el.closest('.f')?.classList.add('bad'));
+  const err = document.getElementById('err');
+  err.hidden = !bad.length;
+  err.textContent = bad.length ? 'Please complete the highlighted fields.' : '';
+  if (bad.length) bad[0].focus();
+  return !bad.length;
+}
+
+function placeOrder(method) {
+  const t = totals(), now = Date.now(), fd = Object.fromEntries(new FormData(form));
+  const id = 'HM' + now.toString(36).toUpperCase();
+  const invoice = Array.from(crypto.getRandomValues(new Uint8Array(18)), b => 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz0123456789'[b % 58]).join('');
+  const order = {
+    id, invoice, created: now, due: now + 24 * 3600e3, method,
+    status: ['Shop Pay', 'Google Pay'].includes(method) ? 'paid' : 'pending',
+    email: fd.email, name: isPickup() ? `${fd.pfirst} ${fd.plast}` : `${fd.first} ${fd.last}`,
+    delivery: isPickup() ? `Pick up: ${fd.store}` : [fd.apt, fd.city, fd.province, fd.postal, fd.country].filter(Boolean).join(', '),
+    shipping: isPickup() ? 'pickup' : (fd.ship || 'standard'),
+    items: t.lines.map(l => ({ id: l.id, name: l.p.name, img: l.p.img, lens: l.lens, size: l.size, qty: l.qty, price: l.p.price })),
+    subtotal: t.total, promo, promoOff: t.promoOff, ship: t.ship, total: t.grand,
+    card: method === 'Credit card' && F('card').value ? '•••• ' + F('card').value.replace(/\s/g, '').slice(-4) : null
+  };
+  Orders.save(order);
+  const keep = ['email', 'country', 'first', 'last', 'company', 'apt', 'city', 'province', 'postal', 'phone'];
+  store.set('hm_profile', Object.fromEntries(keep.map(k => [k, fd[k] ?? ''])));
+  Cart.removeSelected();
+  location.href = `payment.html?order=${id}`;
+}
+
+form.addEventListener('submit', e => {
+  e.preventDefault();
+  if (!isPickup() && !addrReady()) { validate(); return; }
+  if (validate()) placeOrder(F('pay').value);
+});
+document.querySelectorAll('[data-express]').forEach(b => b.addEventListener('click', () => {
+  if (!validate(true)) { toast('Enter your email first to use express checkout'); return; }
+  placeOrder(b.dataset.express);
+}));
+
+syncRadios(); drawShip(); drawSide();
+</script>
+</body>
+</html>

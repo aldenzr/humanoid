@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<script>["pageswap","pagereveal"].forEach(function(n){addEventListener(n,function(e){var v=e.viewTransition;if(v)["ready","finished","updateCallbackDone"].forEach(function(k){v[k]&&v[k].catch(function(){})})})})</script>
+<script>try{var v=sessionStorage.getItem('m-vt');if(v)document.documentElement.classList.add('m-vt-'+v)}catch(e){}</script>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Humanoid Collection</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body data-page="shop">
+
+<section class="sec hero banner">
+  <img class="bg" src="assets/05da5.png" alt="">
+  <div class="grad"></div>
+  <div class="in">
+    <nav data-nav="overlay"></nav>
+    <h1 id="title">Humanoid Collection</h1>
+  </div>
+</section>
+
+<main class="shop">
+  <aside class="filter">
+    <div class="fhead"><span id="fcount">Filter (0)</span><button type="button" class="freset" id="resetAll">RESET</button></div>
+    <div id="groups"></div>
+  </aside>
+  <section>
+    <div class="toolbar"><span id="count">0 products</span>
+      <label class="sort">Short by:
+        <select id="sort">
+          <option value="az">Alphabetically, a-z</option>
+          <option value="za">Alphabetically, z-a</option>
+          <option value="lo">Price, low to high</option>
+          <option value="hi">Price, high to low</option>
+          <option value="new">Newest</option>
+        </select>
+        <img src="assets/3dad0.svg" alt="" width="24" height="24"></label></div>
+    <div class="active-chips" id="chips"></div>
+    <div class="grid" id="grid"></div>
+  </section>
+</main>
+
+<footer data-foot></footer>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script src="js/vendor/lenis.min.js" defer></script>
+<script src="js/motion.js" defer></script>
+<script>
+const PMAX = 240;
+const GROUPS = [
+  { key: 'discount', title: 'Discount', opts: DISCOUNTS.map(d => [String(d), d + '%']) },
+  { key: 'price', title: 'Price' },
+  { key: 'use', title: 'Recommended use', opts: USES.map(u => [u, u]) },
+  { key: 'gender', title: 'Gender', opts: GENDERS.map(g => [g, g]) },
+  { key: 'lens', title: 'Lens colors', opts: FILTER_LENSES.map(l => [l, l]), lens: true },
+  { key: 'size', title: 'Size', opts: SIZES.map(s => [s, s]) }
+];
+
+// state awal dari URL (?use=Cycling, ?q=..., ?collection=...)
+// Default sesuai desain: Filter (4) = 15%, Cycling, Male, S
+const S = { discount: ['15'], use: ['Cycling'], gender: ['Male'], lens: [], size: ['S'], min: 0, max: PMAX, sort: 'az', q: qs('q') || '', collection: qs('collection') || '' };
+if (qs('use')) S.use = [qs('use')];
+if (qs('q') || qs('collection')) Object.assign(S, { discount: [], gender: [], size: [], use: qs('use') ? [qs('use')] : [] });
+const closed = new Set();
+
+const priceLabel = () => `Price: ${S.min ? money(S.min) : 0} - ${money(S.max)}`;
+const activeCount = () => S.discount.length + S.use.length + S.gender.length + S.lens.length + S.size.length + (S.min > 0 || S.max < PMAX ? 1 : 0);
+
+function drawFilters() {
+  const ck = on => `<img src="assets/${on ? '8938b.svg' : '6e7a5.svg'}" width="24" height="24" alt="">`;
+  const rst = k => `<button type="button" class="rst" data-reset="${k}"><img src="assets/99170.svg" width="16" height="16" alt="">RESET</button>`;
+  document.getElementById('groups').innerHTML = GROUPS.map(g => {
+    const body = g.key === 'price'
+      ? `<div class="price-box">
+          <div class="slider2"><div class="track"><span style="left:${S.min / PMAX * 100}%;right:${100 - S.max / PMAX * 100}%"></span></div>
+            <input type="range" min="0" max="${PMAX}" step="1" value="${S.min}" data-range="min" aria-label="Minimum price">
+            <input type="range" min="0" max="${PMAX}" step="1" value="${S.max}" data-range="max" aria-label="Maximum price"></div>
+          <div class="prow"><label><i>$</i><input type="number" min="0" max="${PMAX}" value="${S.min || ''}" placeholder="0" data-num="min"></label><img src="assets/94626.svg" width="12" alt=""><label><i>$</i><input type="number" min="0" max="${PMAX}" value="${S.max < PMAX ? S.max : ''}" placeholder="0" data-num="max"></label></div>
+          <div class="pn">${priceLabel()}</div></div>`
+      : `<div class="opts">${g.opts.map(([v, label], i) => {
+          const on = S[g.key].includes(v);
+          return `<button type="button" class="opt${on ? ' on' : ''}" data-opt="${g.key}" data-v="${esc(v)}">${g.lens
+            ? `<span class="sw${on ? ' on' : ''}" style="background:${LENSES[v]}"></span>` : ck(on)}${esc(label)}</button>`;
+        }).join('')}</div>`;
+    return `<div class="grp${closed.has(g.key) ? ' closed' : ''}"><div><button type="button" class="gt" data-toggle="${g.key}"><span>${g.title}</span><img src="assets/12cbd.svg" width="24" height="24" alt=""></button>
+      <div class="gbody">${body}</div></div>${rst(g.key)}</div>`;
+  }).join('');
+  document.getElementById('fcount').textContent = `Filter (${activeCount()})`;
+}
+
+function filtered() {
+  const q = S.q.toLowerCase();
+  let list = PRODUCTS.filter(p => !p.hidden &&
+    (!S.discount.length || p.tiers.some(t => S.discount.includes(String(t)))) &&
+    (!S.use.length || p.uses.some(u => S.use.includes(u))) &&
+    (!S.gender.length || p.genders.some(g => S.gender.includes(g))) &&
+    (!S.lens.length || p.lenses.some(l => S.lens.includes(l))) &&
+    (!S.size.length || p.sizes.some(s => S.size.includes(s))) &&
+    p.price >= S.min && p.price <= S.max &&
+    (!q || matches(p, q)) &&
+    (!S.collection || p.collection === S.collection));
+  const by = { az: (a, b) => a.name.localeCompare(b.name), za: (a, b) => b.name.localeCompare(a.name),
+    lo: (a, b) => a.price - b.price, hi: (a, b) => b.price - a.price, new: (a, b) => b.isNew - a.isNew || a.name.localeCompare(b.name) };
+  return list.sort(by[S.sort]);
+}
+
+const GOLF = `<div class="golf"><img src="assets/57a28.png" alt=""><div><h2>Golf Collection</h2><p>This cutting-edge technology features high-impact resistance and is the first MX design with a pure Plutonite™ lens.</p></div><a class="btn" href="product.html?collection=Golf+Collection">Shop Now</a></div>`;
+
+function drawGrid() {
+  const list = filtered();
+  document.getElementById('count').textContent = `${list.length} product${list.length === 1 ? '' : 's'}`;
+  document.getElementById('title').textContent = S.collection || (S.q ? `Search: “${S.q}”` : 'Humanoid Collection');
+  const cards = list.map(productCard);
+  if (cards.length >= 7) cards.splice(7, 0, GOLF);
+  document.getElementById('grid').innerHTML = cards.join('') ||
+    `<div class="empty"><h3>No products match your filters</h3><p>Try removing a filter or widening the price range.</p><button type="button" class="btn dark" id="emptyReset">Reset filters</button></div>`;
+  const chips = [];
+  if (S.q) chips.push(['q', `Search: ${S.q}`]);
+  if (S.collection) chips.push(['collection', S.collection]);
+  document.getElementById('chips').innerHTML = chips.map(([k, l]) => `<button type="button" data-chip="${k}">${esc(l)} ✕</button>`).join('');
+}
+
+function render() { drawFilters(); drawGrid(); }
+function resetKey(k) { if (k === 'price') { S.min = 0; S.max = PMAX; } else S[k] = []; }
+
+document.addEventListener('click', e => {
+  const o = e.target.closest('[data-opt]'), r = e.target.closest('[data-reset]'), t = e.target.closest('[data-toggle]'), c = e.target.closest('[data-chip]');
+  if (o) { const arr = S[o.dataset.opt], v = o.dataset.v; arr.includes(v) ? arr.splice(arr.indexOf(v), 1) : arr.push(v); render(); }
+  if (r) { resetKey(r.dataset.reset); render(); }
+  if (t) { const k = t.dataset.toggle; closed.has(k) ? closed.delete(k) : closed.add(k); drawFilters(); }
+  if (c) { S[c.dataset.chip] = ''; history.replaceState(null, '', 'product.html'); render(); }
+  if (e.target.id === 'resetAll' || e.target.id === 'emptyReset') { ['discount', 'use', 'gender', 'lens', 'size', 'price'].forEach(resetKey); S.q = ''; S.collection = ''; history.replaceState(null, '', 'product.html'); render(); }
+});
+
+// slider harga: update tampilan saat digeser, render grid saat dilepas
+document.addEventListener('input', e => {
+  const k = e.target.dataset.range || e.target.dataset.num; if (!k) return;
+  let v = Math.max(0, Math.min(PMAX, Number(e.target.value) || 0));
+  if (k === 'max' && e.target.dataset.num && e.target.value === '') v = PMAX;
+  if (k === 'min') S.min = Math.min(v, S.max); else S.max = Math.max(v, S.min);
+  const box = e.target.closest('.price-box');
+  box.querySelector('.track span').style.cssText = `left:${S.min / PMAX * 100}%;right:${100 - S.max / PMAX * 100}%`;
+  box.querySelector('.pn').textContent = priceLabel();
+  if (e.target.dataset.range) box.querySelector(`[data-num="${k}"]`).value = k === 'max' && S.max === PMAX ? '' : (S[k] || '');
+  drawGrid();
+  document.getElementById('fcount').textContent = `Filter (${activeCount()})`;
+});
+document.addEventListener('change', e => { if (e.target.dataset.range || e.target.dataset.num) drawFilters(); });
+
+document.getElementById('sort').addEventListener('change', e => { S.sort = e.target.value; drawGrid(); });
+document.addEventListener('wishchange', () => {});
+render();
+</script>
+</body>
+</html>
