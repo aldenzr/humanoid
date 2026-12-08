@@ -784,7 +784,7 @@ details>summary::after{transition:transform .3s var(--ease)}
 .motion .okc{animation:okPop .6s cubic-bezier(.3,1.6,.5,1) both}
 @keyframes okPop{from{transform:scale(0);opacity:0}to{transform:none;opacity:1}}
 
-.m-settled .pdx-info>*,.m-settled .pdx-media,.m-settled .gx-side>*,.m-settled .gx-pb,.m-settled .gx-amt{animation:none!important}
+html:not(.m-land-go) .m-settled .pdx-info>*,html:not(.m-land-go) .m-settled .pdx-media,.m-settled .gx-side>*,.m-settled .gx-pb,.m-settled .gx-amt{animation:none!important}
 /* toast */
 .toast{transition:transform .35s var(--ease),opacity .25s}
 
@@ -818,22 +818,39 @@ details>summary::after{transition:transform .3s var(--ease)}
 .m-show .ph>img{position:relative;z-index:3;will-change:transform;transform-origin:50% 60%}
 /* berkas cahaya volumetrik dari lampu rak */
 .m-beam,.m-shelf,.m-dust,.m-floor,.m-refl,.m-glint{position:absolute;pointer-events:none}
-.m-beam{z-index:1;left:-16px;right:-16px;top:0;bottom:30px;opacity:var(--h,0);filter:blur(12px);transform-origin:50% 0;transform:skewX(var(--sk,0deg))}
-.m-beam::before{content:"";position:absolute;inset:0;clip-path:polygon(36% 0,64% 0,100% 100%,0 100%);
-  background:linear-gradient(180deg,rgba(255,205,140,.75),rgba(255,222,180,.38) 40%,rgba(255,236,210,.12) 75%,transparent)}
-.m-beam::after{content:"";position:absolute;left:25%;right:25%;top:-30px;height:90px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,226,180,.95),transparent)}
-.m-shelf{z-index:2;left:10%;right:10%;top:0;height:3px;border-radius:3px;background:linear-gradient(90deg,transparent,#ffcf8f,#fff7ea,#ffcf8f,transparent);
-  box-shadow:0 0 22px 6px rgba(255,190,110,.6),0 0 60px 10px rgba(255,200,130,.25);opacity:var(--h,0);transform:scaleX(calc(.3 + var(--h,0) * .7))}
-.m-floor{z-index:2;left:50%;bottom:58px;width:62%;height:26px;margin-left:-31%;border-radius:50%;
-  background:radial-gradient(closest-side,rgba(60,30,0,.28),rgba(255,190,120,.18) 55%,transparent);opacity:var(--h,0);transform:scale(calc(.7 + var(--h,0) * .4))}
+.m-beam{z-index:1;inset:0;opacity:var(--h,0);overflow:hidden;
+  /* ruangan sedikit meredup → sorotan terbaca sebagai cahaya sungguhan */
+  background:rgba(30,26,22,.12);
+  -webkit-mask-image:radial-gradient(ellipse 58% 54% at 50% 48%,#000 15%,transparent 100%);mask-image:radial-gradient(ellipse 58% 54% at 50% 48%,#000 15%,transparent 100%)}
+/* kerucut sorotan dari lampu: putih hangat, tepi lembut, berayun mengikuti kursor */
+.m-beam::before{content:"";position:absolute;left:-10%;right:-10%;top:6px;bottom:52px;transform-origin:50% 0;transform:skewX(var(--sk,0deg));
+  clip-path:polygon(47% 0,53% 0,72% 100%,28% 100%);filter:blur(8px);
+  background:linear-gradient(180deg,#fffdf8,rgba(255,253,247,.92) 45%,rgba(255,255,255,.6) 85%,rgba(255,255,255,.2)),
+    radial-gradient(ellipse 20% 45% at 50% 0,rgba(255,244,222,.6),transparent)}
+/* inti sorotan yang lebih terang di tengah */
+.m-beam::after{content:"";position:absolute;left:0;right:0;top:6px;bottom:52px;transform-origin:50% 0;transform:skewX(var(--sk,0deg));
+  clip-path:polygon(49.2% 0,50.8% 0,58% 100%,42% 100%);filter:blur(10px);background:linear-gradient(180deg,rgba(255,255,255,.9),rgba(255,255,255,0) 80%)}
+.m-on .m-beam::before,.m-on .m-beam::after{animation:mLampOn .5s steps(1,end) both}
+@keyframes mLampOn{0%{opacity:.25}12%{opacity:.9}22%{opacity:.35}34%{opacity:1}100%{opacity:1}}
+/* lampu sorot: rumah lampu gelap + lensa menyala */
+.m-shelf{z-index:2;left:50%;top:0;width:40px;height:8px;margin-left:-20px;border-radius:0 0 10px 10px;
+  background:linear-gradient(180deg,#2a2622,#141210);box-shadow:0 1px 0 rgba(255,255,255,.08) inset;
+  opacity:var(--h,0);transform:translateY(calc((var(--h,0) - 1) * 10px))}
+.m-shelf::after{content:"";position:absolute;left:9px;right:9px;bottom:-3px;height:4px;border-radius:50%;background:#fffaf0;
+  box-shadow:0 0 6px 2px rgba(255,248,232,.95),0 0 18px 5px rgba(255,240,210,.55)}
+.m-on .m-shelf::after{animation:mLampOn .5s steps(1,end) both}
+/* genangan cahaya di lantai + bayangan kontak di bawah kacamata */
+.m-floor{z-index:2;left:50%;bottom:52px;width:58%;height:30px;margin-left:-29%;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(0,0,0,.085),rgba(0,0,0,.035) 35%,rgba(255,255,255,.95) 60%,rgba(255,255,255,0));
+  opacity:var(--h,0);transform:scale(calc(.75 + var(--h,0) * .3))}
 /* debu berkilau di dalam cahaya */
 .m-dust{z-index:2;inset:0;opacity:var(--h,0);overflow:hidden}
-.m-dust b{position:absolute;bottom:20%;width:3px;height:3px;border-radius:50%;background:#fff3dc;box-shadow:0 0 6px 1px rgba(255,210,150,.9);
+.m-dust b{position:absolute;bottom:20%;width:2px;height:2px;border-radius:50%;background:#fff;box-shadow:0 0 0 .5px rgba(120,100,70,.25),0 0 5px 1px rgba(255,255,255,.9);
   transform:scale(var(--z));animation:mDust var(--d) linear var(--w) infinite;animation-play-state:paused;opacity:0}
 .m-on .m-dust b{animation-play-state:running}
 @keyframes mDust{0%{translate:0 0;opacity:0}15%{opacity:.9}80%{opacity:.6}100%{translate:var(--x) -230px;opacity:0}}
 /* pantulan di rak kaca */
-.m-refl{z-index:2;object-fit:contain;opacity:0;
+.m-refl{display:none!important;z-index:2;object-fit:contain;opacity:0;
   -webkit-mask-image:linear-gradient(180deg,rgba(0,0,0,.55),transparent 55%);mask-image:linear-gradient(180deg,rgba(0,0,0,.55),transparent 55%)}
 /* kilau menyapu lensa — dibentuk persis seperti gambar kacamata (mask) */
 .m-glint{z-index:4;-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center;
@@ -938,8 +955,18 @@ html.lenis,html.lenis body{height:auto}
 .m-hot-btns a{border:1px solid rgba(255,255,255,.5);color:#fff}.m-hot-btns a:hover{background:#fff;color:#000}
 
 /* ===================== SUTRO: 3D ===================== */
-.m-sutro .sutro-copy img{will-change:transform}
-.m-sutro .side>img:first-child{will-change:transform}
+.m-gl-cv{position:absolute;pointer-events:none;opacity:0;z-index:2;max-width:none}
+.m-sutro .m-w{display:inline-block}
+.m-sutro .sutro-copy>img{object-fit:contain}
+.m-side-cv{position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;pointer-events:none;display:block}
+.m-sutro .side{overflow:hidden}
+.m-sutro .bars .arrows img{cursor:pointer;transition:transform .3s var(--ease),opacity .3s}
+.m-sutro .bars .arrows img:hover{transform:scale(1.18)}
+.m-sutro .bars .arrows img.flip:hover{transform:rotate(180deg) scale(1.18)}
+.m-sutro .bars .arrows img:active{opacity:.6}
+.m-sutro .m-drag{cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.m-sutro .m-drag:active{cursor:grabbing}
+.m-sutro.m-pause .bars i::after,.m-sutro.m-hold .bars i::after{animation-play-state:paused!important}
 .m-show .card .tags{z-index:5}
 /* Airbrake: spotlight + riak */
 .m-vig{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity 1.1s var(--ease);
@@ -948,3 +975,50 @@ html.lenis,html.lenis body{height:auto}
 .m-ring{position:absolute;width:40px;height:40px;border-radius:50%;border:1.5px solid rgba(255,255,255,.85);box-shadow:0 0 18px rgba(255,255,255,.4);pointer-events:none;z-index:2}
 .sec.air .bg{transition:transform 1.6s cubic-bezier(.7,0,.15,1),filter 1.4s var(--ease)}
 .sec.air.m-zoom .bg{transform:scale(1.42);filter:brightness(.92) saturate(1.1)}
+
+/* ===================== HERO INTRO (reflection pull-back) ===================== */
+html.m-intro body::after{content:"";position:fixed;inset:0;background:#14111f;z-index:8999}
+html.m-intro-run body::after{display:none}
+html.m-intro{overflow:hidden}
+.m-intro-cv{position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:9000;pointer-events:none;display:block}
+.m-intro-ui .m-intro-cv{z-index:3}
+.m-intro-ui .sec.hero .in{z-index:4}
+.m-intro:not(.m-intro-ui) .sec.hero .in{opacity:0}
+.m-intro:not(.m-intro-ui) .hero-copy>*,.m-intro:not(.m-intro-ui) .nav-overlay{animation:none!important}
+.m-intro .sec.hero .bars{opacity:0;transition:opacity .8s .6s}
+.m-intro-ui .sec.hero .bars{opacity:1}
+.motion .m-hero-anim .bg.m-hs.m-cur.m-kb0{animation:none}
+.m-intro-logo{position:fixed;left:50%;top:50%;z-index:9001;transform:translate(-50%,-50%);pointer-events:none;
+  display:flex;flex-direction:column;align-items:center;gap:34px;--p:0}
+.m-intro-logo .g{position:relative;display:block;width:117px;height:96px}
+.m-intro-logo .g img{position:absolute;inset:0;width:100%;height:100%;opacity:.22;background:none;border:0;padding:0;margin:0}
+.m-intro-logo .g img.f{opacity:1;clip-path:inset(calc((1 - var(--p)) * 100%) 0 0 0)}
+.m-intro-logo b{font-size:11px;line-height:11px;font-weight:500;letter-spacing:0;color:rgba(255,255,255,.42);font-variant-numeric:tabular-nums}
+.m-lens-cv{position:absolute;pointer-events:none;display:block;max-width:none;opacity:0}
+.m-lens-cv.m-on{opacity:1}
+
+/* ===== Klik kacamata showroom -> Detail: "studio foto" sinematik ===== */
+.m-stage{position:fixed;inset:0;z-index:9997;background:#f6f6f6;pointer-events:none;overflow:hidden}
+.m-stage-beam{position:absolute;left:50%;top:-4vh;width:76vw;height:92vh;margin-left:-38vw;transform-origin:50% 0;opacity:0;filter:blur(22px);
+  clip-path:polygon(45% 0,55% 0,94% 100%,6% 100%);background:linear-gradient(180deg,#fff,rgba(255,253,248,.85) 45%,rgba(255,255,255,.25) 85%,transparent)}
+.m-stage-streak{position:absolute;left:0;right:0;height:2px;opacity:0;background:linear-gradient(90deg,transparent,#fff 25%,#fff 75%,transparent);
+  box-shadow:0 0 16px 3px rgba(255,255,255,.95),0 0 70px 16px rgba(255,248,236,.7)}
+.m-fly-p{position:fixed;z-index:9999;pointer-events:none;transform-origin:0 0;will-change:transform,filter}
+.m-fly-p img{display:block;width:100%;height:100%;object-fit:contain}
+.m-fly-p .m-glint{position:absolute;inset:0}
+.m-fly-sh{position:fixed;z-index:9998;pointer-events:none;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.1),rgba(0,0,0,.035) 60%,transparent)}
+/* Detail: info masuk bertahap setelah kacamata mendarat */
+.motion.m-land-go .pdx-media{animation:none}
+.motion.m-land-go .pdx-info>*{animation:up .8s var(--ease) both;animation-delay:.75s}
+.motion.m-land-go .pdx-info>:nth-child(2){animation-delay:.81s}.motion.m-land-go .pdx-info>:nth-child(3){animation-delay:.87s}
+.motion.m-land-go .pdx-info>:nth-child(4){animation-delay:.93s}.motion.m-land-go .pdx-info>:nth-child(5){animation-delay:.99s}
+.motion.m-land-go .pdx-info>:nth-child(n+6){animation-delay:1.05s}
+.m-going .m-cursor{opacity:0!important}
+/* Detail: frame pertama sebelum motion.js jalan = persis frame terakhir panggung di Home */
+.m-land-pre body::after{content:"";position:fixed;inset:0;z-index:9996;pointer-events:none;
+  background:var(--lp-img) var(--lp-pos)/var(--lp-size) no-repeat,radial-gradient(closest-side,rgba(0,0,0,.1),rgba(0,0,0,.035) 60%,transparent) var(--lp-spos)/var(--lp-ssize) no-repeat,#f6f6f6;
+  animation:mLpOut .3s 3s forwards}
+@keyframes mLpOut{to{opacity:0;visibility:hidden}}
+/* Airbrake: masuk sinematik saat section terlihat */
+.motion .sec.air.m-air-wait .air-copy>*,.motion .sec.air.m-air-wait .tag,.motion .sec.air.m-air-wait .dot,.motion .sec.air.m-air-wait .abs[src$="23e4a.svg"]{opacity:0}
+.m-air-ring{position:absolute;inset:0;border-radius:50%;border:1.5px solid rgba(255,255,255,.9);box-shadow:0 0 14px rgba(255,255,255,.6);pointer-events:none}

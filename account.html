@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>My Account · Humanoid</title>
 <link rel="stylesheet" href="styles.css">
-<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="app.css?v=11">
 </head>
 <body data-page="account">
 <nav data-nav="light"></nav>
@@ -30,7 +30,7 @@
 <script src="js/data.js"></script>
 <script src="js/app.js"></script>
 <script src="js/vendor/lenis.min.js" defer></script>
-<script src="js/motion.js" defer></script>
+<script src="js/motion.js?v=11" defer></script>
 <script>
 const form = document.getElementById('prof'), prof = store.get('hm_profile', {});
 Object.entries(prof).forEach(([k, v]) => { if (form.elements[k]) form.elements[k].value = v; });

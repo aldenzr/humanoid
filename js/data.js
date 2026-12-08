@@ -22,19 +22,19 @@ const base = {
 };
 // [id, gambar, w, h, new, sale, uses, genders, sizes, tiers]
 const SHOP = [
-  ['s1', '07437.png', 328, 164, 0, 0, ['Cycling', 'Running'], ['Male', 'Female'], ['S', 'M', 'L'], [15]],
-  ['s2', '48c8b.png', 328, 164, 1, 1, ['Cycling', 'Casual'], ['Male'], ['S', 'M'], [15, 30]],
-  ['s3', '31d06.png', 340, 194, 1, 0, ['Cycling', 'Casual'], ['Male', 'Female'], ['S', 'L', 'XL'], [15]],
-  ['s4', '1945c.png', 220, 132, 0, 1, ['Cycling', 'Motorbike'], ['Male'], ['S', 'M', 'L', 'XL'], [15, 50]],
-  ['s5', '299f7.png', 220, 132, 0, 0, ['Cycling', 'Ice Skating'], ['Male', 'Female'], ['S', 'M'], [15]],
-  ['s6', 'dd7d3.png', 220, 132, 1, 1, ['Cycling', 'Motorbike'], ['Male'], ['S', 'XL'], [15, 30]],
-  ['s7', 'e014c.png', 240, 144, 0, 0, ['Cycling', 'Running'], ['Male', 'Female'], ['S', 'M', 'L'], [15]],
-  ['s8', '49e9d.png', 240, 144, 0, 1, ['Cycling', 'Running'], ['Male'], ['S', 'L'], [15, 50]],
-  ['s9', 'ddd49.png', 300, 150, 0, 0, ['Cycling', 'Casual'], ['Male', 'Female'], ['S', 'M'], [15]],
-  ['s10', 'c914d.png', 240, 144, 1, 1, ['Cycling', 'Ice Skating'], ['Male'], ['S', 'M', 'L', 'XL'], [15, 30]],
-  ['s11', '9c87c.png', 240, 144, 0, 1, ['Cycling', 'Casual'], ['Male', 'Female'], ['S', 'XL'], [15]],
-  ['s12', '6594a.png', 240, 144, 0, 0, ['Cycling', 'Running'], ['Male'], ['S', 'M'], [15, 50]],
-  ['s13', '9a457.png', 260, 156, 1, 1, ['Cycling', 'Motorbike'], ['Male', 'Female'], ['S', 'L'], [15, 30]]
+  ['s1', '07437.webp', 328, 164, 0, 0, ['Cycling', 'Running'], ['Male', 'Female'], ['S', 'M', 'L'], [15]],
+  ['s2', '48c8b.webp', 328, 164, 1, 1, ['Cycling', 'Casual'], ['Male'], ['S', 'M'], [15, 30]],
+  ['s3', '31d06.webp', 340, 194, 1, 0, ['Cycling', 'Casual'], ['Male', 'Female'], ['S', 'L', 'XL'], [15]],
+  ['s4', '1945c.webp', 220, 132, 0, 1, ['Cycling', 'Motorbike'], ['Male'], ['S', 'M', 'L', 'XL'], [15, 50]],
+  ['s5', '299f7.webp', 220, 132, 0, 0, ['Cycling', 'Ice Skating'], ['Male', 'Female'], ['S', 'M'], [15]],
+  ['s6', 'dd7d3.webp', 220, 132, 1, 1, ['Cycling', 'Motorbike'], ['Male'], ['S', 'XL'], [15, 30]],
+  ['s7', 'e014c.webp', 240, 144, 0, 0, ['Cycling', 'Running'], ['Male', 'Female'], ['S', 'M', 'L'], [15]],
+  ['s8', '49e9d.webp', 240, 144, 0, 1, ['Cycling', 'Running'], ['Male'], ['S', 'L'], [15, 50]],
+  ['s9', 'ddd49.webp', 300, 150, 0, 0, ['Cycling', 'Casual'], ['Male', 'Female'], ['S', 'M'], [15]],
+  ['s10', 'c914d.webp', 240, 144, 1, 1, ['Cycling', 'Ice Skating'], ['Male'], ['S', 'M', 'L', 'XL'], [15, 30]],
+  ['s11', '9c87c.webp', 240, 144, 0, 1, ['Cycling', 'Casual'], ['Male', 'Female'], ['S', 'XL'], [15]],
+  ['s12', '6594a.webp', 240, 144, 0, 0, ['Cycling', 'Running'], ['Male'], ['S', 'M'], [15, 50]],
+  ['s13', '9a457.webp', 260, 156, 1, 1, ['Cycling', 'Motorbike'], ['Male', 'Female'], ['S', 'L'], [15, 30]]
 ].map(([id, img, w, h, isNew, sale, uses, genders, sizes, tiers]) => ({
   ...base, id, img, w, h, isNew, name: 'Sutro Lite Players', price: 89, base: sale ? 128 : 89, discount: sale ? 15 : 0,
   uses, genders, sizes, tiers, use: uses[0]
@@ -42,12 +42,12 @@ const SHOP = [
 
 // Produk yang tidak tampil di grid Shop, tapi dipakai di Detail / Cart (sesuai desain)
 const EXTRA = [
-  { id: 's14', img: 'e0260.png', w: 328, h: 164, isNew: 0, name: 'Sutro Lite Players', price: 89, base: 128, discount: 15 },
-  { id: 'airbrake-mx', img: '07437.png', detailImg: 'b5f7f.png', w: 328, h: 164, isNew: 0, name: 'Airbrake® MX Goggles', price: 180, base: 210, discount: 15, collection: 'Players Collection' },
-  { id: 'frogskins-hybrid', img: '1945c.png', w: 220, h: 132, isNew: 0, name: 'Frogskins™ Hybrid Fabio Quartararo Signature Series', price: 180, base: 210, discount: 15 },
-  { id: 'airbrake-50th', img: '299f7.png', w: 220, h: 132, isNew: 0, name: 'Airbrake® MX Goggles 50th Anniversary', price: 180, base: 210, discount: 15, lenses: ['Sunrise coming', 'Blue Lagoon', 'Orange'] },
-  { id: 'oframe-mx', img: 'dd7d3.png', w: 220, h: 132, isNew: 0, name: 'O-Frame® MX Goggles', price: 180, base: 210, discount: 15, lenses: ['Red Black', 'Blue Lagoon', 'Orange'] },
-  { id: 'bxtr-motogp', img: '48c8b.png', w: 328, h: 164, isNew: 0, name: 'BXTR MotoGP™ Collection', price: 180, base: 210, discount: 15 }
+  { id: 's14', img: 'e0260.webp', w: 328, h: 164, isNew: 0, name: 'Sutro Lite Players', price: 89, base: 128, discount: 15 },
+  { id: 'airbrake-mx', img: '07437.webp', detailImg: 'b5f7f.webp', w: 328, h: 164, isNew: 0, name: 'Airbrake® MX Goggles', price: 180, base: 210, discount: 15, collection: 'Players Collection' },
+  { id: 'frogskins-hybrid', img: '1945c.webp', w: 220, h: 132, isNew: 0, name: 'Frogskins™ Hybrid Fabio Quartararo Signature Series', price: 180, base: 210, discount: 15 },
+  { id: 'airbrake-50th', img: '299f7.webp', w: 220, h: 132, isNew: 0, name: 'Airbrake® MX Goggles 50th Anniversary', price: 180, base: 210, discount: 15, lenses: ['Sunrise coming', 'Blue Lagoon', 'Orange'] },
+  { id: 'oframe-mx', img: 'dd7d3.webp', w: 220, h: 132, isNew: 0, name: 'O-Frame® MX Goggles', price: 180, base: 210, discount: 15, lenses: ['Red Black', 'Blue Lagoon', 'Orange'] },
+  { id: 'bxtr-motogp', img: '48c8b.webp', w: 328, h: 164, isNew: 0, name: 'BXTR MotoGP™ Collection', price: 180, base: 210, discount: 15 }
 ].map(p => ({ ...base, uses: ['Motorbike'], genders: GENDERS, tiers: [15], use: 'Motorbike', hidden: true, ...p }));
 
 const PRODUCTS = [...SHOP, ...EXTRA];

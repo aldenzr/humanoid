@@ -3,12 +3,13 @@
 <head>
 <script>["pageswap","pagereveal"].forEach(function(n){addEventListener(n,function(e){var v=e.viewTransition;if(v)["ready","finished","updateCallbackDone"].forEach(function(k){v[k]&&v[k].catch(function(){})})})})</script>
 <script>try{var v=sessionStorage.getItem('m-vt');if(v)document.documentElement.classList.add('m-vt-'+v)}catch(e){}</script>
+<script>try{var m=JSON.parse(sessionStorage.getItem('m-prod')||'null');if(m&&Date.now()-m.t<4000&&!navigator.webdriver&&!matchMedia('(prefers-reduced-motion: reduce)').matches){var d=document.documentElement.style,r=m.rect;document.documentElement.classList.add('m-land-pre');d.setProperty('--lp-img','url("'+m.src+'")');d.setProperty('--lp-pos',r.left+'px '+r.top+'px');d.setProperty('--lp-size',r.width+'px '+r.height+'px');d.setProperty('--lp-spos',(r.left+r.width*.12)+'px '+(r.top+r.height*.92)+'px');d.setProperty('--lp-ssize',(r.width*.76)+'px '+(r.height*.22)+'px')}}catch(e){}</script>
 <meta charset="utf-8">
 <link rel="icon" href="data:,">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Product Detail · Humanoid</title>
 <link rel="stylesheet" href="styles.css">
-<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="app.css?v=11">
 </head>
 <body data-page="shop">
 
@@ -21,9 +22,9 @@
   <div class="pdx-cards" id="related"></div>
   <div class="pdx-promos">
     <div class="pdx-promo"><div class="pt"><h3>Trending<br>Collections</h3><p>Check out our stylish eyewear collections that blend innovation with classic designs. Find your perfect pair!</p>
-      <a class="pbtn2" href="product.html">Explore Collection</a></div><img src="assets/116c8.png" alt=""></div>
+      <a class="pbtn2" href="product.html">Explore Collection</a></div><img src="assets/116c8.webp" alt=""></div>
     <div class="pdx-promo"><div class="pt"><h3>A New Course<br>Is Calling</h3><p>Discover the Humanoid Sport Collection, where cutting-edge style meets timeless elegance. Uncover your ideal pair today!</p>
-      <a class="pbtn2" href="product.html">Explore Collection</a></div><img src="assets/f6433.png" alt=""></div>
+      <a class="pbtn2" href="product.html">Explore Collection</a></div><img src="assets/f6433.webp" alt=""></div>
   </div>
 </section>
 
@@ -32,7 +33,7 @@
 <script src="js/data.js"></script>
 <script src="js/app.js"></script>
 <script src="js/vendor/lenis.min.js" defer></script>
-<script src="js/motion.js" defer></script>
+<script src="js/motion.js?v=11" defer></script>
 <script>
 // Tanpa ?id= tampil Airbrake® MX Goggles seperti desain
 const p = findProduct(qs('id')) || findProduct('airbrake-mx');
