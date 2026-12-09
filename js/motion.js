@@ -602,6 +602,8 @@
       const fly = document.createElement('div'); fly.className = 'm-fly-p';
       Object.assign(fly.style, { left: end.left + 'px', top: end.top + 'px', width: W + 'px', height: H + 'px' });
       const fi = img.cloneNode(); fi.removeAttribute('style'); fi.removeAttribute('class'); fi.alt = '';
+      // kartu memakai versi kecil; saat kacamata membesar, versi penuh didekode di luar main thread lalu ditukar (gambar sama, hanya lebih tajam)
+      if (img.dataset.full) { const hi = new Image(); hi.src = img.dataset.full; hi.decode().then(() => { fi.src = hi.src; }).catch(() => {}); }
       const fg = document.createElement('i'); fg.className = 'm-glint';
       fg.style.webkitMaskImage = fg.style.maskImage = `url("${img.currentSrc || img.src}")`;
       fly.append(fi, fg); document.body.appendChild(fly); img.style.visibility = 'hidden';
@@ -613,7 +615,7 @@
         { transform: 'translate(0px,0px) scale(1) perspective(1200px) rotateY(0deg) rotateZ(0deg)' }],
         { duration: DUR, delay: 60, easing: 'cubic-bezier(.6,0,.25,1)', fill: 'both' });
       setTimeout(() => fg.classList.add('m-sweep'), DUR - 300);
-      try { sessionStorage.setItem('m-prod', JSON.stringify({ src: img.currentSrc || img.src, rect: end, t: Date.now() })); } catch (_) {}
+      try { sessionStorage.setItem('m-prod', JSON.stringify({ src: img.dataset.full ? new URL(img.dataset.full, location.href).href : img.currentSrc || img.src, rect: end, t: Date.now() })); } catch (_) {}
       // transisi bawaan browser dimatikan untuk navigasi ini (panggung kita yang menyambung ke Detail)
       const nvt = document.createElement('style'); nvt.className = 'm-nvt'; nvt.textContent = '@view-transition{navigation:none}'; document.head.appendChild(nvt);
       root.classList.add('m-going');
@@ -684,7 +686,7 @@
     document.body.appendChild(sh);
     const fly = document.createElement('div'); fly.className = 'm-fly-p';
     Object.assign(fly.style, { left: s.left + 'px', top: s.top + 'px', width: s.width + 'px', height: s.height + 'px' });
-    const fi = document.createElement('img'); fi.src = prod.src; fi.alt = ''; fly.append(fi); document.body.appendChild(fly);
+    const fi = document.createElement('img'); fi.decoding = 'async'; fi.src = prod.src; fi.alt = ''; fly.append(fi); document.body.appendChild(fly);
     root.classList.toggle('m-land-pre', false);   // pengganti statis dari <head> diambil alih panggung
     const land = () => {
       const t = pdMain.getBoundingClientRect(), m = pdMain.closest('.pdx-media').getBoundingClientRect();
@@ -703,7 +705,10 @@
         [sh, stage].forEach(el => { el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 380, easing: 'ease-out', fill: 'forwards' }).onfinish = () => el.parentNode && el.parentNode.removeChild(el); });
       }, DUR + 20);
     };
-    (pdMain.complete && pdMain.naturalWidth ? Promise.resolve() : new Promise(r => { pdMain.onload = r; setTimeout(r, 1500); }))
+    // tunggu foto utama & kacamata terbang selesai DIDEKODE (di luar main thread) → tidak ada
+    // decode mendadak di tengah animasi mendarat yang membuat satu frame tersendat
+    const dec = im => im.decode ? im.decode().catch(() => {}) : Promise.resolve();
+    Promise.race([Promise.all([dec(pdMain), dec(fi)]), new Promise(r => setTimeout(r, 1500))])
       .then(() => new Promise(r => setTimeout(r, 140))).then(() => requestAnimationFrame(land));
   }
 
@@ -906,7 +911,13 @@
   // ======================================================================
   const sutroSec = document.querySelector('.sec.sutro');
   const sg = sutroSec?.querySelector('.sutro-copy img');
-  if (sg) {
+  // dua konteks WebGL + kompilasi shader baru disiapkan saat seksi mendekati layar
+  // (bukan saat halaman dimuat) → muat awal & intro hero tidak tersendat
+  const lazyInit = (el, fn) => { const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); fn(); } }, { rootMargin: '150% 0px 150% 0px' }); io.observe(el); };
+  // decode gambar di luar main thread: fetch (dari cache) → Blob → createImageBitmap
+  const bmp = (src, o) => (window.createImageBitmap && window.fetch) ? fetch(src).then(r => r.ok ? r.blob() : Promise.reject(r.status)).then(b => createImageBitmap(b, o)) : Promise.reject(0);
+  const nextFrame = () => new Promise(r => requestAnimationFrame(() => r()));
+  if (sg) lazyInit(sutroSec, () => {
     sutroSec.classList.add('m-sutro');
     const copy = sg.parentElement, side = sutroSec.querySelector('.side'), sideImg = side.querySelector('img');
     const bars = $$('.bars i', sutroSec), arrows = $$('.bars .arrows img', sutroSec);
@@ -995,8 +1006,9 @@ void main(){
   col*=1.-v*smoothstep(.15,.85,r);
   gl_FragColor=vec4(col,1.);}`, ['uR', 'uI', 'uMB', 'uImg', 'uMask', 'uP', 'uT', 'uDir', 'uKA', 'uKB', 'uZ', 'uF', 'uA0', 'uA1', 'uA2', 'uA3', 'uB0', 'uB1', 'uB2', 'uB3', 'uC']);
       sgl.uniform1i(U.uImg, 0); sgl.uniform1i(U.uMask, 1);
-      const tex = (unit, src, cb) => { const im = new Image(); im.src = src; im.decode().then(() => {
-        const tx = sgl.createTexture(); sgl.activeTexture(sgl.TEXTURE0 + unit); sgl.bindTexture(sgl.TEXTURE_2D, tx); sgl.texImage2D(sgl.TEXTURE_2D, 0, sgl.RGBA, sgl.RGBA, sgl.UNSIGNED_BYTE, im);
+      const tex = (unit, src, cb) => { const el = () => { const im = new Image(); im.src = src; return im.decode().then(() => im); };
+        bmp(src, { premultiplyAlpha: 'none' }).catch(el).then(im => nextFrame().then(() => im)).then(b => { const im = b.naturalWidth ? b : { naturalWidth: b.width, naturalHeight: b.height, b };
+        const tx = sgl.createTexture(); sgl.activeTexture(sgl.TEXTURE0 + unit); sgl.bindTexture(sgl.TEXTURE_2D, tx); sgl.texImage2D(sgl.TEXTURE_2D, 0, sgl.RGBA, sgl.RGBA, sgl.UNSIGNED_BYTE, im.b || im);
         [[sgl.TEXTURE_MIN_FILTER, sgl.LINEAR], [sgl.TEXTURE_MAG_FILTER, sgl.LINEAR], [sgl.TEXTURE_WRAP_S, sgl.CLAMP_TO_EDGE], [sgl.TEXTURE_WRAP_T, sgl.CLAMP_TO_EDGE]].forEach(([k, v]) => sgl.texParameteri(sgl.TEXTURE_2D, k, v));
         cb(im); }).catch(() => {}); };
       let ready = 0, isz = [1280, 1920];
@@ -1088,10 +1100,15 @@ void main(){
         gl.uniform1i(U.uA, 0); gl.uniform1i(U.uB, 1);
         gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
         const blank = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, blank); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+        // tiap kacamata: decode + perkecil di luar main thread, lalu diunggah satu per frame
+        let vq = Promise.resolve();
         V.forEach(v => {
-          v.tex = blank; const im = new Image(); im.src = v.src;
-          im.decode().then(() => {
-            const c2 = document.createElement('canvas'); c2.width = 1024; c2.height = 512; const k = Math.min(1024 / im.naturalWidth, 512 / im.naturalHeight), dw = im.naturalWidth * k, dh = im.naturalHeight * k; c2.getContext('2d').drawImage(im, (1024 - dw) / 2, (512 - dh) / 2, dw, dh);
+          v.tex = blank;
+          const el = () => { const im = new Image(); im.src = v.src; return im.decode().then(() => im); };
+          const pre = bmp(v.src).then(b => { const k = Math.min(1024 / b.width, 512 / b.height); return createImageBitmap(b, { resizeWidth: Math.round(b.width * k), resizeHeight: Math.round(b.height * k), resizeQuality: 'high' }); }).catch(el);
+          vq = vq.then(() => pre).then(im => nextFrame().then(() => im)).then(im => {
+            const nw = im.naturalWidth || im.width, nh = im.naturalHeight || im.height;
+            const c2 = document.createElement('canvas'); c2.width = 1024; c2.height = 512; const k = Math.min(1024 / nw, 512 / nh), dw = nw * k, dh = nh * k; c2.getContext('2d').drawImage(im, (1024 - dw) / 2, (512 - dh) / 2, dw, dh);
             const tx = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tx); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c2);
             gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
             gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
@@ -1279,7 +1296,7 @@ void main(){
       [btn, sideImg, side.querySelector('.m-side-cv'), ...$$('.bars', sutroSec)].forEach(el => el && el.getAnimations().forEach(a => a.cancel()));
       tEls.forEach(t => { t.el.innerHTML = t.orig; }); sg.style.visibility = cv.style.visibility = ''; setBar(cur);
     });
-  }
+  });
   // ======================================================================
   // 21. HERO — "Hero hidup" + INTRO sinematik (semirip jjettas.com)
   //     Loader: logo terisi putih dari bawah + persen unduhan nyata. Sapuan
@@ -1374,11 +1391,19 @@ vec3 heroCol(vec2 ip,vec3 ph,vec4 ov){
     heroBase.decode ? heroBase.decode().then(() => heroBase, () => imgLoad(heroBase.src)) : imgLoad(heroBase.src),
     imgLoad('assets/m-heromask.webp'), imgLoad('assets/m-heroperson.webp'),
     (document.fonts ? document.fonts.ready : Promise.resolve()).then(textCanvas)
-  ]).then(r => r.every(Boolean) ? r : null) : Promise.resolve(null);
-  const heroTex = (gl, mip, r) => {
-    gl.activeTexture(gl.TEXTURE1); glTex(gl, r[0], mip); gl.activeTexture(gl.TEXTURE2); glTex(gl, r[1]);
-    gl.activeTexture(gl.TEXTURE3); glTex(gl, r[2]); gl.activeTexture(gl.TEXTURE4); glTex(gl, r[3]);
-  };
+  ]).then(r => {
+    if (!r.every(Boolean)) return null;
+    // siapkan ImageBitmap di luar main thread → unggah tekstur jauh lebih cepat (tanpa tersendat)
+    if (!window.createImageBitmap || !window.fetch) return r;
+    const srcs = [heroBase.currentSrc || heroBase.src, 'assets/m-heromask.webp', 'assets/m-heroperson.webp'];
+    return Promise.all([...srcs.map((u, i) => fetch(u).then(x => x.blob()).then(b => createImageBitmap(b, { premultiplyAlpha: 'none' })).catch(() => r[i])), r[3]]).then(b => { r.bm = b; return r; });
+  }) : Promise.resolve(null);
+  // unggah 4 tekstur besar satu per frame (bukan sekaligus) → tidak ada frame panjang saat hero mulai
+  const heroTex = (gl, mip, r) => new Promise(done => {
+    const src = r.bm || r, jobs = [[1, src[0], mip], [2, src[1]], [3, src[2]], [4, src[3]]];
+    const step = () => { const [u, im, m] = jobs.shift(); gl.activeTexture(gl.TEXTURE0 + u); glTex(gl, im, m); gl.activeTexture(gl.TEXTURE0); if (jobs.length) requestAnimationFrame(step); else done(); };
+    step();
+  });
   const heroUnits = (gl, U) => { gl.uniform1i(U.uV, 0); gl.uniform1i(U.uPh, 1); gl.uniform1i(U.uMk, 2); gl.uniform1i(U.uPm, 3); gl.uniform1i(U.uTx, 4); };
   const HU = 'uV uPh uMk uPm uTx uI uMs uMB uClk uLive uTW uTF uTZ';
   // parallax mouse (dihaluskan), dipakai bersama
@@ -1421,7 +1446,7 @@ gl_FragColor=vec4(heroCol(ip,texture2D(uPh,ip/uI).rgb,vec4(0.)),1.);}`, HU + ' u
     heroUnits(gl, U);
     gl.activeTexture(gl.TEXTURE0); const vtx = glTex(gl);
     let IW = 2880, IH = 1916, texOk = false;
-    HERO_SRC.then(r => { if (!r) return; heroTex(gl, gl2, r); IW = r[0].naturalWidth; IH = r[0].naturalHeight; texOk = true; kick(); });
+    HERO_SRC.then(r => { if (!r) return; heroTex(gl, gl2, r).then(() => { IW = r[0].naturalWidth; IH = r[0].naturalHeight; texOk = true; kick(); }); });
     let BW = 0, BH = 0;
     const layout = () => {
       BW = heroBase.offsetWidth; BH = heroBase.offsetHeight; const d = Math.min(innerWidth < 800 ? 1.25 : 1.5, devicePixelRatio || 1);
@@ -1543,7 +1568,7 @@ void main(){
     const track = p => p.then(v => { loaded++; return v; });
     Promise.all([track(LL.ready), track(HERO_SRC)]).then(([ok, r]) => {
       if (!ok || !r) return;
-      heroTex(gl, gl2, r); T = { w: r[0].naturalWidth, h: r[0].naturalHeight };
+      heroTex(gl, gl2, r).then(() => { T = { w: r[0].naturalWidth, h: r[0].naturalHeight }; });
     });
 
     const FI = [840, 790], ZS = 10, LZ = Math.log(ZS);
@@ -1810,6 +1835,8 @@ void main(){
       const fly = document.createElement('div'); fly.className = 'm-fly-p';
       Object.assign(fly.style, { left: end.left + 'px', top: end.top + 'px', width: W + 'px', height: H + 'px' });
       const fi = img.cloneNode(); fi.removeAttribute('style'); fi.removeAttribute('class'); fi.alt = '';
+      // kartu memakai versi kecil; saat kacamata membesar, versi penuh didekode di luar main thread lalu ditukar (gambar sama, hanya lebih tajam)
+      if (img.dataset.full) { const hi = new Image(); hi.src = img.dataset.full; hi.decode().then(() => { fi.src = hi.src; }).catch(() => {}); }
       const fg = document.createElement('i'); fg.className = 'm-glint';
       fg.style.webkitMaskImage = fg.style.maskImage = `url("${img.currentSrc || img.src}")`;
       fly.append(fi, fg); document.body.appendChild(fly); img.style.visibility = 'hidden';
@@ -1821,7 +1848,7 @@ void main(){
         { transform: 'translate(0px,0px) scale(1) perspective(1200px) rotateY(0deg) rotateZ(0deg)' }],
         { duration: DUR, delay: 80, easing: 'cubic-bezier(.6,0,.25,1)', fill: 'both' });
       setTimeout(() => fg.classList.add('m-sweep'), DUR - 280);
-      try { sessionStorage.setItem('m-prod', JSON.stringify({ src: img.currentSrc || img.src, rect: end, t: Date.now() })); } catch (_) {}
+      try { sessionStorage.setItem('m-prod', JSON.stringify({ src: img.dataset.full ? new URL(img.dataset.full, location.href).href : img.currentSrc || img.src, rect: end, t: Date.now() })); } catch (_) {}
       const nvt = document.createElement('style'); nvt.className = 'm-nvt'; nvt.textContent = '@view-transition{navigation:none}'; document.head.appendChild(nvt);
       root.classList.add('m-going');
       setTimeout(() => { location.href = c.href; }, DUR + 360);

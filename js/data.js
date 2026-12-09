@@ -66,3 +66,7 @@ const DEMO_CART = [
 
 // Kode diskon yang bisa dipakai di checkout
 const PROMO_CODES = { HUMANOID10: 0.10, LUNAR15: 0.15 };
+
+// Versi kecil (800px) untuk kartu/daftar — foto besar 2000px hanya untuk halaman Detail
+const SM_IMG = new Set(['07437-nr.webp', '48c8b-nr.webp', '31d06-nr.webp', 'e0260-nr.webp']);
+const sm = n => SM_IMG.has(n) ? 'sm/' + n : n;

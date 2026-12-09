@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Your Cart · Humanoid</title>
 <style id="m-vt-opt">@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>
-<link rel="stylesheet" href="styles.css?v=12">
+<link rel="stylesheet" href="styles.css?v=13">
 <link rel="stylesheet" href="app.css?v=41">
 <link rel="stylesheet" href="m/base.css?v=2" media="(max-width:767px)">
 <link rel="stylesheet" href="m/cart.css?v=2" media="(max-width:767px)">
@@ -29,10 +29,10 @@
 
 <footer data-foot></footer>
 
-<script src="js/data.js?v=15"></script>
-<script src="js/app.js?v=15"></script>
+<script src="js/data.js?v=16"></script>
+<script src="js/app.js?v=16"></script>
 <script src="js/vendor/lenis.min.js" defer></script>
-<script src="js/motion.js?v=43" defer></script>
+<script src="js/motion.js?v=48" defer></script>
 <script>
 const ck = on => `<img src="assets/${on ? '8938b.svg' : '6e7a5.svg'}" width="24" height="24" alt="">`;
 
@@ -43,7 +43,7 @@ function draw() {
     const p = findProduct(i.id), on = i.sel !== false;
     return `<article class="line">
       <button type="button" class="lck" data-sel="${idx}" aria-label="Select for checkout">${ck(on)}</button>
-      <a class="lim" href="detail.html?id=${p.id}"><img src="${A(p.img)}" alt=""></a>
+      <a class="lim" href="detail.html?id=${p.id}"><img src="${A(sm(p.img))}" alt="" decoding="async"></a>
       <div class="lmid"><a href="detail.html?id=${p.id}"><h3>${esc(p.name)}</h3></a>
         <p>Color:&nbsp; ${esc(i.lens)}</p><p>Size:&nbsp; ${esc(i.size)}</p>
         <div class="qty sm"><button type="button" data-dq="${idx}" data-d="-1">-</button><input data-qin="${idx}" value="${i.qty}" inputmode="numeric"><button type="button" data-dq="${idx}" data-d="1">+</button></div></div>

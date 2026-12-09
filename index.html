@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Humanoid</title>
 <style id="m-vt-opt">@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>
-<link rel="stylesheet" href="styles.css?v=12">
+<link rel="stylesheet" href="styles.css?v=13">
 <link rel="stylesheet" href="app.css?v=41">
 <link rel="stylesheet" href="m/base.css?v=2" media="(max-width:767px)">
 <link rel="stylesheet" href="m/home.css?v=7" media="(max-width:767px)">
@@ -107,10 +107,10 @@
 
 <footer data-foot></footer>
 
-<script src="js/data.js?v=15"></script>
-<script src="js/app.js?v=15"></script>
+<script src="js/data.js?v=16"></script>
+<script src="js/app.js?v=16"></script>
 <script src="js/vendor/lenis.min.js" defer></script>
-<script src="js/motion.js?v=43" defer></script>
+<script src="js/motion.js?v=48" defer></script>
 <script>
 // Carousel "Express yourself": 8 produk, geser 1 kartu per klik panah
 // versi foto tanpa pantulan cermin di bawah kacamata (khusus section ini)
@@ -121,7 +121,7 @@ const MOB = matchMedia('(max-width:767px)');
 function drawCards() {
   const m = MOB.matches;
   document.getElementById('cards').innerHTML = (m ? FEATURED : FEATURED.slice(start, start + 4)).map(p => `
-    <a class="card" href="detail.html?id=${p.id}"><div class="ph"><img src="${A(p.img)}" alt=""></div>
+    <a class="card" href="detail.html?id=${p.id}"><div class="ph"><img src="${A(sm(p.img))}" data-full="${A(p.img)}" alt="" decoding="async"></div>
       <div class="meta"><div><strong>${esc(p.name)}</strong><span>${p.lenses.length} Colors</span></div><strong>${money(p.price)}</strong></div></a>`).join('');
 }
 document.querySelectorAll('[data-scroll]').forEach(b => b.addEventListener('click', () => {

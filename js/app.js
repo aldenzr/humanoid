@@ -201,7 +201,7 @@ function setupSearch() {
     const q = inp.value.trim().toLowerCase();
     ov.classList.toggle('has-q', !!q);
     const hits = q ? PRODUCTS.filter(p => !p.hidden && matches(p, q)).slice(0, 6) : [];
-    res.innerHTML = !q ? '' : hits.length ? hits.map(p => `<a href="detail.html?id=${p.id}"><img src="${A(p.img)}" alt=""><span>${esc(p.name)}<small>${esc(p.collection)}</small></span><b>${money(p.price)}</b></a>`).join('')
+    res.innerHTML = !q ? '' : hits.length ? hits.map(p => `<a href="detail.html?id=${p.id}"><img src="${A(sm(p.img))}" alt=""><span>${esc(p.name)}<small>${esc(p.collection)}</small></span><b>${money(p.price)}</b></a>`).join('')
       : `<p>No products found for “${esc(inp.value)}”.</p>`;
   });
 }
@@ -210,7 +210,7 @@ function setupSearch() {
 const tagsHtml = p => `${p.isNew ? '<b>New</b>' : ''}${p.discount ? `<b class="sale">SALE ${p.discount}% OFF</b>` : ''}`;
 function productCard(p) {
   return `<a class="pc" href="detail.html?id=${p.id}">
-    <div class="ph"><img class="pimg" src="${A(p.img)}" style="width:${p.w}px;height:${p.h}px" alt="${esc(p.name)}">
+    <div class="ph"><img class="pimg" src="${A(sm(p.img))}" data-full="${A(p.img)}" decoding="async" style="width:${p.w}px;height:${p.h}px" alt="${esc(p.name)}">
       <div class="tags">${tagsHtml(p)}</div>
       <button type="button" class="bm${Wish.has(p.id) ? ' on' : ''}" data-wish="${p.id}" aria-label="Save to wishlist"><img src="${A('96009.svg')}" width="20" height="20" alt=""></button>
       <button type="button" class="add" data-add="${p.id}"><img src="${A('bc2e4.svg')}" width="16" height="16" alt="">Add to chart</button></div>

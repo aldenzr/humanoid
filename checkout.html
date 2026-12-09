@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Checkout · Humanoid</title>
 <style id="m-vt-opt">@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>
-<link rel="stylesheet" href="styles.css?v=12">
+<link rel="stylesheet" href="styles.css?v=13">
 <link rel="stylesheet" href="app.css?v=41">
 <link rel="stylesheet" href="m/base.css?v=2" media="(max-width:767px)">
 <link rel="stylesheet" href="m/checkout.css?v=2" media="(max-width:767px)">
@@ -97,10 +97,10 @@
 
 <footer data-foot></footer>
 
-<script src="js/data.js?v=15"></script>
-<script src="js/app.js?v=15"></script>
+<script src="js/data.js?v=16"></script>
+<script src="js/app.js?v=16"></script>
 <script src="js/vendor/lenis.min.js" defer></script>
-<script src="js/motion.js?v=43" defer></script>
+<script src="js/motion.js?v=48" defer></script>
 <script>
 const form = document.getElementById('form'), F = n => form.elements[n];
 const PROV = { Indonesia: ['Jawa Tengah', 'DKI Jakarta', 'Jawa Barat', 'Jawa Timur', 'DI Yogyakarta', 'Banten', 'Bali', 'Sumatera Utara', 'Sulawesi Selatan', 'Kalimantan Timur'],
@@ -149,7 +149,7 @@ function drawSide() {
   const t = totals();
   document.getElementById('mtotal').textContent = money(t.grand);
   const html = `
-    ${t.lines.map(l => `<div class="cx-item"><span class="th"><img src="${A(l.p.img)}" alt="">${l.qty > 1 ? `<b>${l.qty}</b>` : ''}</span>
+    ${t.lines.map(l => `<div class="cx-item"><span class="th"><img src="${A(sm(l.p.img))}" alt="" decoding="async">${l.qty > 1 ? `<b>${l.qty}</b>` : ''}</span>
       <div><h4>${esc(l.p.name)}</h4><p>Color:&nbsp; ${esc(l.lens)}</p><p>Size:&nbsp; ${esc(l.size)}</p></div><span>${money(l.p.price * l.qty)}</span></div>`).join('')}
     <form class="cx-promo" data-promo><input name="code" placeholder="Discount code or gift card" value="${promo || ''}"><button>Apply</button></form>
     ${promo ? `<p class="cx-applied">Code ${promo} applied — ${PROMO_CODES[promo] * 100}% off <button type="button" class="linkbtn" data-rmpromo>remove</button></p>` : ''}

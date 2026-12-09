@@ -93,13 +93,17 @@ void main(){
     iw = im.naturalWidth; ih = im.naturalHeight; asp = iw / ih;
     const sc = Math.min(1, 1600 / iw); cv.width = Math.round(iw * sc); cv.height = Math.round(ih * sc);
     const [bi, bm] = await Promise.all([bitmap(im, cv.width), bitmap(mk, Math.min(mk.naturalWidth, cv.width))]);
+    // dipecah per frame (kompilasi shader → unggah foto → unggah masker → gradasi → pemanasan)
+    // supaya tidak ada satu frame panjang yang terasa tersendat
+    const yieldF = () => new Promise(r => requestAnimationFrame(() => r()));
     initGL();
     gl.viewport(0, 0, cv.width, cv.height);
-    tex(0, bi); tex(1, bm);
+    await yieldF(); tex(0, bi);
+    await yieldF(); tex(1, bm);
     gl.uniform1i(U.uI, 0); gl.uniform1i(U.uM, 1); gl.uniform1i(U.uA, 2); gl.uniform1i(U.uB, 3);
     gl.uniform1f(U.uL, meta.L); gl.uniform4f(U.uBx, ...meta.b); gl.uniform1f(U.uAsp, asp);
-    lenses.forEach(l => { GT[l] = gradCv(l); bindGrad(2, l); });
-    render(cur, cur, 1, 0, 0, [.5, .5]);   // shader & tekstur "dipanaskan" sekarang, bukan saat klik
+    await yieldF(); lenses.forEach(l => { GT[l] = gradCv(l); bindGrad(2, l); });
+    await yieldF(); render(cur, cur, 1, 0, 0, [.5, .5]);   // shader & tekstur "dipanaskan" sekarang, bukan saat klik
     return true;
   }));
   // siapkan saat browser senggang (setelah animasi mendarat selesai)
