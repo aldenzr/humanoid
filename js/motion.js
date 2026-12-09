@@ -563,32 +563,72 @@
     const bg = air.querySelector('.bg'), dot = air.querySelector('.dot'), tag = air.querySelector('.tag'), inn = air.querySelector('.in');
     const p = findProduct('airbrake-mx');
 
-    // Masuk sekali saat section terlihat: kamera mundur dari foto yang gelap/kabur,
-    // judul terbuka dari bawah, garis penunjuk tergambar dari goggle di foto ke titik,
-    // titik "meletup" dengan gelombang cahaya, lalu kartu produk meluncur masuk.
-    if (air.getBoundingClientRect().top > innerHeight * .75) {
-      const line = air.querySelector('.abs[src$="23e4a.svg"]'), shade = air.querySelector('.shade');
-      const copyEls = [...air.querySelectorAll('.air-copy>*')];
-      air.classList.add('m-air-wait');
-      new IntersectionObserver((es, o) => es.forEach(en => {
-        if (!en.isIntersecting) return; o.disconnect();
-        const EO = 'cubic-bezier(.16,1,.3,1)', go = (el, kf, o) => el && el.animate(kf, { easing: EO, fill: 'backwards', ...o });
-        go(bg, [{ scale: '1.18', filter: 'brightness(.5) blur(6px)' }, { scale: '1', filter: 'brightness(1) blur(0px)' }], { duration: 2000 });
-        go(air.querySelector('.air-glint'), [{ scale: '1.18', opacity: 0 }, { scale: '1', opacity: 1 }], { duration: 2000 });
-        go(shade, [{ opacity: 0 }, { opacity: 1 }], { duration: 1400, delay: 200 });
-        copyEls.forEach((el, i) => go(el, i === 0
-          ? [{ clipPath: 'inset(0 0 100% 0)', transform: 'translateY(48px)' }, { clipPath: 'inset(0 0 -20% 0)', transform: 'translateY(0px)' }]
-          : [{ opacity: 0, transform: 'translateY(24px)' }, { opacity: 1, transform: 'translateY(0px)' }], { duration: i === 0 ? 1100 : 900, delay: 350 + i * 140 }));
-        go(line, [{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)' }], { duration: 1000, delay: 750, easing: 'cubic-bezier(.65,0,.35,1)' });
-        go(dot, [{ transform: 'scale(0)', opacity: 0 }, { transform: 'scale(1.45)', opacity: 1, offset: .55 }, { transform: 'scale(1)', opacity: 1 }], { duration: 650, delay: 1650, easing: 'cubic-bezier(.3,1.4,.5,1)' });
+    // Masuk saat di-scroll — terikat posisi scroll (mulus, ikut maju/mundur):
+    // 1) section membuka dari "kartu" membulat jadi selebar layar,
+    // 2) kamera mundur dari close-up goggle ke foto penuh (titik goggle tetap di tempat),
+    // 3) setelah cukup terbuka: judul naik per baris dari balik masker, teks & tombol menyusul,
+    //    garis penunjuk tergambar, titik meletup, kartu produk meluncur masuk.
+    // Hanya transform & opacity (GPU).
+    {
+      const line = air.querySelector('.abs[src$="23e4a.svg"]'), shade = air.querySelector('.shade'), gl = air.querySelector('.air-glint');
+      const h = air.querySelector('.air-copy .h1');
+      if (h && !h.querySelector('.m-ln')) h.innerHTML = h.innerHTML.split(/<br\s*\/?>/i).map(t => `<span class="m-ln"><span>${t.trim()}</span></span>`).join('');
+      const MOBA = () => matchMedia('(max-width:767px)').matches;
+      let geo = null, cur = -1, raf = 0, armed = false, revealed = false;
+      const measure = () => {
+        const fx = MOBA() ? [.5797, .154] : [.4856, .432];
+        const [ox, oy] = getComputedStyle(bg).transformOrigin.split(' ').map(parseFloat);
+        const L = bg.offsetLeft, T = bg.offsetTop, w = bg.offsetWidth, hh = bg.offsetHeight;
+        geo = { gx: L + w * fx[0], gy: T + hh * fx[1], ox: L + ox, oy: T + oy };
+      };
+      const target = () => {
+        const r = air.getBoundingClientRect(), end = Math.max(innerHeight * .1, (innerHeight - r.height) / 2);
+        return Math.min(1, Math.max(0, (innerHeight - r.top) / (innerHeight - end)));
+      };
+      const ease = t => t * t * (3 - 2 * t);
+      const apply = p => {
+        const e = ease(p), k = 1 + .5 * (1 - e);
+        if (e >= .999) {
+          air.style.transform = air.style.borderRadius = '';
+          [bg, gl].forEach(el => el && (el.style.scale = el.style.translate = ''));
+          if (shade) shade.style.opacity = '';
+        } else {
+          air.style.transform = `scale(${(.9 + .1 * e).toFixed(4)})`; air.style.borderRadius = (28 * (1 - e)).toFixed(1) + 'px';
+          if (!geo) measure();
+          const tx = (geo.gx - geo.ox) * (1 - k), ty = (geo.gy - geo.oy) * (1 - k);
+          [bg, gl].forEach(el => el && (el.style.scale = k.toFixed(4), el.style.translate = `${tx.toFixed(1)}px ${ty.toFixed(1)}px`));
+          if (shade) shade.style.opacity = e.toFixed(3);
+        }
+        if (armed && !revealed && p > .55) { revealed = true; air.classList.add('m-air-in'); }
+        if (armed && revealed && !hs && p > .985) hotspot();
+      };
+      let hs = false;
+      // titik, garis & kartu baru muncul setelah foto diam di posisi akhir (supaya pas dengan goggle)
+      const hotspot = () => {
+        hs = true; air.classList.add('m-air-hs');
         const ring = document.createElement('i'); ring.className = 'm-air-ring'; dot.appendChild(ring);
-        ring.animate([{ transform: 'scale(.6)', opacity: .9 }, { transform: 'scale(4)', opacity: 0 }], { duration: 1100, delay: 1800, easing: 'cubic-bezier(.2,.6,.3,1)', fill: 'both' })
+        ring.animate([{ transform: 'scale(.6)', opacity: .9 }, { transform: 'scale(4)', opacity: 0 }], { duration: 1100, delay: 150, easing: 'cubic-bezier(.2,.6,.3,1)', fill: 'both' })
           .onfinish = () => ring.parentNode && ring.parentNode.removeChild(ring);
-        go(tag, [{ opacity: 0, transform: 'translateX(-24px) scale(.94)', filter: 'blur(4px)' }, { opacity: 1, transform: 'translateX(0px) scale(1)', filter: 'blur(0px)' }], { duration: 900, delay: 1900 });
-        const ti = tag && tag.querySelector('img');
-        go(ti, [{ transform: 'translateX(-14px) rotate(-12deg) scale(.7)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 1000, delay: 2050 });
-        air.classList.toggle('m-air-wait', false);
-      }), { threshold: .3 }).observe(air);
+        // selesai: lepas kelas supaya transisi/hover normal kembali
+        setTimeout(() => air.classList.remove('m-air-pre', 'm-air-in', 'm-air-hs'), 2000);
+      };
+      const tick = () => {
+        raf = 0;
+        if (air.classList.contains('m-zoom') || document.documentElement.classList.contains('m-going')) return;
+        const t = target();
+        cur = cur < 0 ? t : cur + (t - cur) * .16;
+        if (Math.abs(t - cur) < .0008) cur = t;
+        apply(cur);
+        if (cur !== t) raf = requestAnimationFrame(tick);
+      };
+      const kick = () => { if (!raf) raf = requestAnimationFrame(tick); };
+      // sudah terlihat saat halaman dibuka → tampil normal tanpa menyembunyikan apa pun
+      if (target() < .55) { armed = true; air.classList.add('m-air-pre'); }
+      let near = false;
+      new IntersectionObserver(es => es.forEach(en => { near = en.isIntersecting; if (near) kick(); }), { rootMargin: '20% 0px 20% 0px' }).observe(air);
+      addEventListener('scroll', () => { if (near) kick(); }, { passive: true });
+      addEventListener('resize', () => { geo = null; kick(); });
+      kick();
     }
 
     dot.setAttribute('role', 'button'); dot.setAttribute('tabindex', '0'); dot.setAttribute('aria-label', 'Lihat Airbrake MX Goggles');
