@@ -1298,8 +1298,13 @@ void main(){
     // foto + lensa dalam satu lapisan → zoom intro & drift halus selalu sejajar
     const sec = img.closest('.hero.banner'), wrap = document.createElement('div'); wrap.className = 'm-abg';
     img.before(wrap); wrap.append(img, box);
-    const mist = document.createElement('div'); mist.className = 'm-amist'; mist.setAttribute('aria-hidden', 'true');
-    mist.append(document.createElement('i'), document.createElement('i')); wrap.after(mist);
+    // latar hidup: langit (tanpa model) bergeser pelan, kabut melintas di belakang model,
+    // model + lensa tetap di depan. Foto asli tetap di bawah sampai semua lapisan siap.
+    const mk = (src, cls) => { const e = img.cloneNode(); e.src = src; e.className = 'bg ' + cls; e.alt = ''; e.setAttribute('aria-hidden', 'true'); return e; };
+    const sky = mk('assets/about-sky.webp', 'm-ab-sky'), rider = mk('assets/about-rider.webp', 'm-ab-rider');
+    const fog = document.createElement('div'); fog.className = 'm-ab-fog'; fog.setAttribute('aria-hidden', 'true');
+    img.after(sky, fog, rider);
+    Promise.all([sky, rider].map(e => e.decode())).then(() => sec.classList.add('m-ab-live')).catch(() => {});
     const lay = () => {
       const w = img.clientWidth, h = img.clientHeight, s = Math.max(w / IW, h / IH);
       const op = getComputedStyle(img).objectPosition.split(' ').map(x => parseFloat(x) / 100);
