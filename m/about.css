@@ -1,0 +1,12 @@
+/* ===== About (mobile) — no dedicated design; follows the mobile shell ===== */
+.hero.banner{height:300px}
+.hero.banner .bg{height:100%}
+.hero.banner .grad{height:100%}
+.hero.banner h1{top:auto;bottom:40px;left:16px;right:16px;font-size:36px;line-height:40px;letter-spacing:-.72px}
+.about{gap:32px;padding-top:40px;padding-bottom:64px;min-height:0}
+.lead{font-size:24px;line-height:30px;letter-spacing:-.48px}
+.about-grid{grid-template-columns:1fr;gap:12px}
+.about-grid div{padding:20px 16px;border-color:rgba(0,0,0,.12);border-radius:4px}
+.about-grid h3{font-size:16px;line-height:24px;text-transform:uppercase}
+.about-grid p{font-size:14px;line-height:22px}
+.about .btn{width:100%}

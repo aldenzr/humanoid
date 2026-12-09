@@ -1,0 +1,84 @@
+/* Homepage — mobile (loaded only at max-width:767px). Design: 375pt frame. */
+
+/* ---------- hero ---------- */
+.sec.hero{height:628px}
+.sec.hero .bg{height:100%;inset:0;object-fit:cover;object-position:0 0}
+.sec.hero .in{max-width:none}
+.sec.hero .hero-copy{left:calc(50% - 139px);top:auto;bottom:75px;width:278px;align-items:center;text-align:center;gap:8px}
+.sec.hero .hero-copy .h1{font-size:36px;line-height:44px;letter-spacing:-.36px}
+.sec.hero .hero-copy p{font-size:14px;line-height:22px}
+.sec.hero .hero-copy .btn{width:278px;height:48px;margin-top:16px}
+.sec.hero .bars{left:calc(50% - 139px)!important;top:586px!important;width:278px!important;gap:0}
+
+/* ---------- Express yourself (horizontal cards) ---------- */
+.sec.frames{height:auto;padding:32px 0}
+.sec.frames .in{height:auto;max-width:none}
+.sec.frames .row-head{position:static;margin:0 16px}
+.sec.frames .row-head .h2{font-size:20px;line-height:28px;letter-spacing:-.2px}
+.sec.frames .row-head .arrows{display:none}
+.sec.frames .cards{position:relative;left:auto;right:auto;top:auto;margin-top:24px;padding:0 16px;gap:0;
+  overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-padding:0 16px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.sec.frames .cards::-webkit-scrollbar{display:none}
+.sec.frames .card{flex:0 0 287px;padding:0 16px;scroll-snap-align:start}
+.sec.frames .card:first-child{padding-left:16px}
+.sec.frames .card .ph>img{left:-16px;right:auto;top:90px;width:calc(100% + 32px);height:143.5px}
+.sec.frames .card .tags{display:flex!important}
+
+/* ---------- Sutro (photo on top, black copy block) ---------- */
+.sec.sutro{height:auto}
+.sec.sutro .side{position:relative;right:auto;top:auto;width:100%;max-width:none;height:532px}
+.sec.sutro .side .mark{left:16px;top:32px;width:41px}
+.sec.sutro .in{height:auto;max-width:none;padding:32px 16px}
+.sec.sutro .bars{position:relative;left:auto!important;top:auto!important;width:auto!important;height:24px}
+.sec.sutro .bars .arrows{margin-left:10px}
+.sec.sutro .sutro-copy{position:static;width:auto;align-items:center;text-align:center;gap:16px}
+.sec.sutro .sutro-copy>img{width:289px;height:144.5px;margin:23px 0 3px}
+.sec.sutro .sutro-copy .h1{align-self:stretch;font-size:36px;line-height:44px;letter-spacing:-.36px}
+.sec.sutro .sutro-copy .h1 br{display:none}
+.sec.sutro .sutro-copy p{width:auto;max-width:343px}
+
+/* ---------- Shop by category ---------- */
+.sec.cats{height:auto;padding:32px 0}
+.sec.cats .in{height:auto;max-width:none}
+.sec.cats .h2{position:static;margin:0 16px;font-size:20px;line-height:28px;letter-spacing:-.2px}
+.sec.cats .catrow{position:relative;left:auto;right:auto;top:auto;margin-top:24px;padding:0 16px;
+  overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-padding:0 16px;scrollbar-width:none}
+.sec.cats .catrow::-webkit-scrollbar{display:none}
+.sec.cats .cat{flex:0 0 264px;scroll-snap-align:start}
+
+/* ---------- Airbrake ---------- */
+.sec.air{height:628px}
+.sec.air .bg{inset:auto;left:calc(50% - 849.5px);top:-40px;width:1500px;height:auto;max-width:none;object-fit:fill}
+.sec.air .shade{left:0;width:auto;transform:none;background:rgba(0,0,0,.2)}
+.sec.air .in{max-width:none}
+.sec.air .dot,.sec.air .abs[src$="23e4a.svg"],.sec.air .m-hot,.sec.air .m-vig{display:none}
+.sec.air .tag{left:calc(50% - 141.5px)!important;top:32px}
+.sec.air .air-copy{left:16px;right:16px;top:auto;bottom:32px;align-items:center;text-align:center}
+.sec.air .air-copy .h1{font-size:36px;line-height:44px;letter-spacing:-.36px}
+.sec.air .air-copy p{width:auto;max-width:343px}
+
+/* ---------- Customer review ---------- */
+.sec.review{height:auto;padding:32px 16px 64px}
+.sec.review .in{height:auto;max-width:none}
+.sec.review .h2{position:static;font-size:20px;line-height:28px;letter-spacing:-.2px}
+.sec.review .quote{position:static;width:auto;margin-top:24px}
+.sec.review .quote .h1{font-size:36px;line-height:44px;letter-spacing:-.72px}
+.sec.review .sq i.on{background:#000}
+
+/* ---------- features ---------- */
+.features div img{height:32px;width:auto;object-fit:contain}
+.features{flex-direction:column;padding:0 16px 32px}
+.features div{border:1px solid #6f6f6f;border-bottom:0}
+.features div:first-child{border-radius:8px 8px 0 0}
+.features div:last-child{border:1px solid #6f6f6f;border-radius:0 0 8px 8px}
+
+/* ---------- Find the glasses ---------- */
+.sec.find{height:628px}
+.sec.find .box{width:100%;height:100%;top:0}
+.sec.find .box>img{left:calc(50% - 449.5px);top:0;width:1700px;height:auto}
+.sec.find .find-copy{left:16px;top:30px;width:280px;gap:5px}
+.sec.find .find-copy .h1{font-size:36px;line-height:44px;letter-spacing:-.36px}
+.sec.find .btn{left:16px!important;right:16px;top:auto!important;bottom:32px;width:auto}
+
+/* design buttons: 270x52 in Sutro / Airbrake, full width in Find */
+.sec.sutro .btn,.sec.air .btn,.sec.find .btn{height:52px}

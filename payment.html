@@ -9,17 +9,22 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;500;600&display=swap">
 <link rel="stylesheet" href="app.css?v=11">
+<link rel="stylesheet" href="m/base.css?v=1" media="(max-width:767px)">
+<link rel="stylesheet" href="m/payment.css?v=1" media="(max-width:767px)">
+<style>.gx-mtog,.gx-bn{display:none}</style>
 </head>
 <body class="gx-body">
 <div class="gx">
   <main class="gx-main" id="main"></main>
+  <!-- mobile only: collapsible order summary -->
+  <button type="button" class="gx-mtog" id="mtog" aria-expanded="false" aria-controls="side"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#222" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h3l2.2 11.2a1 1 0 0 0 1 .8h9.6a1 1 0 0 0 1-.76L21 7H6"/><circle cx="9" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/></svg><span id="mtogT"></span><svg class="cv" width="22" height="22" viewBox="0 0 24 24" fill="#333" aria-hidden="true"><path d="m12 13.17 4.95-4.95 1.41 1.42L12 16 5.64 9.64l1.41-1.42L12 13.17Z"/></svg></button>
   <aside class="gx-side" id="side"></aside>
 </div>
 
 <script src="js/data.js"></script>
 <script src="js/app.js"></script>
 <script src="js/vendor/lenis.min.js" defer></script>
-<script src="js/motion.js?v=11" defer></script>
+<script src="js/motion.js?v=12" defer></script>
 <script>
 const order = Orders.get(qs('order'));
 if (!order) location.replace('account.html');
@@ -49,6 +54,7 @@ const BANKS = [
   ['mandiri', '<b style="color:#003d79;font-size:26px;font-weight:700;letter-spacing:-.5px">mandiri<span style="color:#ffb700;font-size:16px;vertical-align:top">〰</span></b>'],
   ['CIMB Niaga', '<b style="color:#7e0d19;font-size:15px"><span style="background:#b5121b;color:#fff;padding:0 3px;margin-right:4px">◣</span>CIMB <span style="font-weight:400">NIAGA</span></b>']
 ];
+const BANK_LABEL = { 'bank bjb': 'BJB', mandiri: 'Mandiri', 'CIMB Niaga': 'CIMB' };
 const WALLETS = [['LinkAja', '#e82529'], ['OVO', '#4c3494'], ['DANA', '#118eea'], ['ShopeePay', '#ee4d2d'], ['GoPay', '#00aed6']];
 const LATER = [['Kredivo', '#ff6a13'], ['Akulaku', '#e0262e']];
 const FEES = { bank: 2, ewallet: 2, qr: 2, later: 2 };
@@ -85,7 +91,7 @@ function drawSide() {
 }
 
 const head = () => `<div class="gx-head"><a href="cart.html" class="gx-back" aria-label="Back">${IC.back}</a>
-  <img src="assets/12a3b.svg" class="gx-mark" alt="" width="44" height="36"><span class="gx-brand">Humanoid</span>
+  <img src="assets/12a3b.svg" class="gx-mark" alt="" width="44" height="36"><span class="gx-brand"><span class="gx-bH">H</span>umanoid</span>
   <label class="gx-lang"><select id="lang"><option value="en" ${lang === 'en' ? 'selected' : ''}>English</option><option value="id" ${lang === 'id' ? 'selected' : ''}>Bahasa Indonesia</option></select><svg width="10" height="10" viewBox="0 0 24 24" fill="#555"><path d="m12 13.17 4.95-4.95 1.41 1.42L12 16 5.64 9.64l1.41-1.42L12 13.17Z"/></svg></label></div>`;
 
 function drawMain() {
@@ -113,7 +119,7 @@ function drawMain() {
   } else body = `<p class="gx-mt">${L.method.toUpperCase()}</p>
     <div class="gx-acc">
       <div class="ac${st.open === 'bank' ? ' open' : ''}"><button type="button" data-open="bank"><span class="i b">${IC.bank}</span>${L.bank}<span class="sp"></span>${chev('bank')}</button>
-        <div class="gx-banks">${BANKS.map(([k, html]) => `<button type="button" data-pick="${k}" data-kind="bank">${html}</button>`).join('')}<button type="button" data-pick="${L.other}" data-kind="bank" class="oth">${IC.bank.replace('width="26" height="26"', 'width="18" height="18"')}<span>${L.other}</span></button></div></div>
+        <div class="gx-banks">${BANKS.map(([k, html]) => `<button type="button" data-pick="${k}" data-kind="bank">${html}<span class="gx-bn">${BANK_LABEL[k] || k}</span></button>`).join('')}<button type="button" data-pick="${L.other}" data-kind="bank" class="oth">${IC.bank.replace('width="26" height="26"', 'width="18" height="18"')}<span>${L.other}</span></button></div></div>
       <div class="ac${st.open === 'ewallet' ? ' open' : ''}"><button type="button" data-open="ewallet"><span class="i">${IC.phone}</span>${L.ewallet}<span class="sp"></span>${WALLETS.slice(0, 3).map(([n, c]) => lg(n, c)).join('')}<i class="gx-lg more">+${WALLETS.length - 3}</i>${chev('ewallet')}</button>
         <div class="gx-list">${WALLETS.map(([n, c]) => `<button type="button" data-pick="${n}" data-kind="ewallet">${lg(n, c)}${n}</button>`).join('')}</div></div>
       <div class="ac${st.open === 'qr' ? ' open' : ''}"><button type="button" data-open="qr"><span class="i">${IC.qr}</span>${L.qr}<span class="sp"></span>${lg('QRIS', '#111')}${chev('qr')}</button>
@@ -142,12 +148,13 @@ function qrSvg(seed) {
   return `<svg viewBox="-2 -2 ${n + 4} ${n + 4}" width="200" height="200"><rect x="-2" y="-2" width="${n + 4}" height="${n + 4}" fill="#fff"/><g fill="#000">${cells.join('')}</g></svg>`;
 }
 
-function draw() { drawMain(); drawSide(); }
+function draw() { drawMain(); drawSide(); document.getElementById('mtogT').textContent = L.summary; }
 
 document.addEventListener('click', e => {
   const o = e.target.closest('[data-open]'), p = e.target.closest('[data-pick]');
   if (o) { st.open = st.open === o.dataset.open ? null : o.dataset.open; draw(); }
   if (p) { st.pick = p.dataset.pick; st.kind = p.dataset.kind; draw(); }
+  if (e.target.closest('#mtog')) { const b = document.getElementById('mtog'), on = b.getAttribute('aria-expanded') !== 'true'; b.setAttribute('aria-expanded', on); b.classList.toggle('open', on); document.getElementById('side').classList.toggle('open', on); }
   if (e.target.closest('[data-back]')) { st.pick = null; st.kind = null; draw(); }
   if (e.target.id === 'copy') { navigator.clipboard?.writeText(document.getElementById('vaNum').textContent.replace(/\s/g, '')); e.target.textContent = L.copied; }
   if (e.target.closest('[data-done]')) {
@@ -161,7 +168,7 @@ document.addEventListener('click', e => {
   }
 });
 document.addEventListener('change', e => { if (e.target.id === 'lang') { lang = e.target.value; L = T[lang]; store.set('hm_lang', lang); draw(); } });
-draw();
+if (order) draw();
 </script>
 </body>
 </html>

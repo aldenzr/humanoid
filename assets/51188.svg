@@ -1,5 +1,1 @@
-<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-<g id="arrow-down-s-line">
-<path id="Vector" d="M10.0064 10.9763L14.1312 6.85156L15.3097 8.03007L10.0064 13.3334L4.70312 8.03007L5.88163 6.85156L10.0064 10.9763Z" fill="white"/>
-</g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" overflow="visible" preserveAspectRatio="none" style="display:block"><path fill="#fff" d="m10.0064 10.9763 4.1248-4.12474 1.1785 1.17851-5.3033 5.30333-5.30328-5.30333 1.17851-1.17851z"/></svg>

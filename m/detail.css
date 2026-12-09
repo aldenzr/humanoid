@@ -1,0 +1,79 @@
+/* ===== Product detail — mobile (≤767px), from "Detail product - Mobile" (375pt) ===== */
+
+/* one column: info children flow around the media (crumb/pill/title/price → photo → rest) */
+.pdx{display:flex!important;flex-direction:column;padding:0 16px!important;max-width:none}
+.pdx-info{display:contents}
+.pdx-info>*{order:2}
+.pdx-crumb,.pdx-pill,.pdx-info h1,.pdx-price{order:0}
+.pdx-media{order:1}
+
+.pdx-crumb{margin-top:32px;height:18px;gap:8px;font-size:14px;line-height:18px;letter-spacing:-.1px;white-space:nowrap;overflow:hidden}
+.pdx-crumb svg{flex:none;width:14px;height:14px}
+.pdx-crumb span{color:#6f6f6f;overflow:hidden;text-overflow:ellipsis}
+.pdx-pill{margin-top:33px;height:24px;padding:0 8px;font-size:13px;line-height:24px;letter-spacing:-.1px}
+.pdx-info h1{margin-top:17px;font-size:24px;line-height:30px;letter-spacing:-.6px}
+.pdx-price{margin-top:6px;font-size:16px;line-height:20px;letter-spacing:-.2px}
+.pdx-price s{margin-left:7px}
+
+/* photo: grey square, thumbnails sit below it */
+.pdx-media{margin-top:27px;margin-bottom:72px;height:auto;aspect-ratio:1/1;border-radius:4px;overflow:visible}
+.pdx-media .main{width:78%;max-width:none;max-height:none;margin-top:0}
+.pdx-bm{left:auto;right:9px;top:12px;width:38px;height:38px}
+.pdx-thumbs{top:calc(100% + 24px);left:0;transform:none;gap:12px}
+.pdx-thumbs button{width:48px;height:48px;border-radius:4px;background:#f6f6f6}
+.pdx-thumbs button.on{background:#e8e8e8;box-shadow:inset 0 0 0 1px #b0b0b0}
+.pdx-thumbs img{width:42px}
+
+.pdx-desc{margin-top:24px;font-size:14px;line-height:20px;letter-spacing:.1px}
+.pdx-stock{margin-top:18px;gap:7px;font-size:16px;line-height:20px;letter-spacing:-.1px;color:#05881a}
+.pdx-stock i{flex:none;width:10px;height:10px;margin-left:3px;background:#05881a;box-shadow:0 0 0 3px rgba(5,136,26,.2)}
+
+.pdx-opts{margin-top:28px;font-size:16px;line-height:20px}
+.pdx-opts>div:first-child{width:192px}
+.pdx-opts>div>span{margin-bottom:10px}
+.pdx-cols{gap:12px;padding:4px 0 0 4px}
+.pdx-cols button{width:24px;height:24px;border-radius:3px;box-shadow:none}
+.pdx-cols button.on{outline:0;box-shadow:inset 0 0 0 1.5px #000}
+.pdx-sizes{border:1px solid #d9d9d9;border-radius:0}
+.pdx-sizes button{width:32px;height:30px;background:#f6f6f6;font-size:14px;border-left:1px solid #d9d9d9}
+.pdx-sizes button.on{background:#000;color:#fff}
+
+.pdx-acc{font-size:16px}
+.pdx-info .pdx-acc:first-of-type{margin-top:24px}
+.pdx-acc summary{padding:14px 0 13px}
+.pdx-acc summary::after{width:9px;height:9px;border-width:0 2px 2px 0;margin:-6px 4px 0 0}
+.pdx-acc[open] summary::after{margin-top:6px}
+.pdx-acc dl{row-gap:10px;padding:1px 0 12px;font-size:14px;line-height:18px;color:#747474}
+.pdx-rv{font-size:14px;line-height:20px}
+
+.pdx-secure{margin-top:27px;gap:14px;font-size:16px}
+.pdx-secure .pms{gap:13.67px}
+.pdx-buy,.pdx-add{height:48px;border-radius:4px;gap:16px;font-size:16px}
+.pdx-buy{margin-top:32px}
+.pdx-add{margin-top:12px;border-width:1px}
+
+/* You may also like */
+.pdx-more{padding:0 16px 16px}
+.pdx-more>h2{margin-top:67px;font-size:20px;line-height:28px;letter-spacing:-.4px}
+.pdx-cards{grid-template-columns:1fr 1fr;gap:11px;margin-top:21px}
+.pdx-cards .pc:nth-child(n+3){display:none}
+.pdx-cards .pc{height:auto;min-height:334px;gap:12px}
+.pdx-cards .pc .ph{height:212px;padding-top:62px}
+.pdx-cards .pc .ph>img.pimg{width:100%!important;height:auto!important}
+.pdx-cards .pc .tags{left:12px;top:12px;flex-direction:column;align-items:flex-start;gap:6px}
+.pdx-cards .pc .tags b{padding:0 8px;font-size:11px;line-height:20px;font-weight:500}
+.pdx-cards .pc .bm{right:12px;top:12px}
+.pdx-cards .pc .add{display:none}
+.pdx-cards .pi{gap:5px;padding:0 16px 16px;font-size:16px;line-height:24px}
+.pdx-cards .pi small{font-size:12px;line-height:18px;margin:0 0 5px}
+.pdx-cards .pi>div>div{margin-top:2px}
+.pdx-cards .pi s{margin-left:8px}
+
+/* editorial cards */
+.pdx-promos{grid-template-columns:1fr;gap:24px;margin-top:24px}
+.pdx-promo{grid-template-columns:1fr 1fr;height:280px;border-radius:4px}
+.pdx-promo .pt{padding:18px 12px 18px 16px}
+.pdx-promo .pt::before{left:45px;top:150px;width:230px;height:230px}
+.pdx-promo h3{font-size:20px;line-height:27px;letter-spacing:-.5px}
+.pdx-promo p{margin-top:7px;font-size:13px;line-height:18px;letter-spacing:-.35px}
+.pdx-promo .pbtn2{left:16px;right:16px;bottom:16px;width:auto;height:32px;border-radius:4px;font-size:13px}

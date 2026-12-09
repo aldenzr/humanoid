@@ -8,11 +8,17 @@
 <title>Checkout · Humanoid</title>
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="app.css?v=11">
+<link rel="stylesheet" href="m/base.css?v=1" media="(max-width:767px)">
+<link rel="stylesheet" href="m/checkout.css?v=1" media="(max-width:767px)">
+<style>.cx-mbar,.cx-mpanel,.cx-mh{display:none}</style>
 </head>
 <body data-page="checkout" class="co-body">
 
 <header class="cx-top"><a class="cx-logo" href="index.html"><img src="assets/12a3b.svg" alt="" width="53" height="44"><span>umanoid</span></a>
   <a href="cart.html" class="cx-cart" title="Back to cart"><img src="assets/961dd.svg" alt="Cart" width="20" height="20"></a></header>
+<!-- mobile only: collapsible order summary -->
+<button type="button" class="cx-mbar" id="mbar" aria-expanded="false" aria-controls="mside"><span>Order Summary<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="m12 13.17 4.95-4.95 1.41 1.42L12 16 5.64 9.64l1.41-1.42L12 13.17Z"/></svg></span><b id="mtotal"></b></button>
+<div class="cx-mpanel" id="mside"></div>
 
 <div class="cx">
   <form class="cx-form" id="form" novalidate>
@@ -85,7 +91,7 @@
     <div class="cx-links"><a href="#">Refund policy.</a><a href="#">Privacy policy.</a><a href="#">Terms of service</a></div>
   </form>
 
-  <aside class="cx-side"><div id="side"></div></aside>
+  <aside class="cx-side"><h2 class="cx-mh">Order Summary</h2><div id="side"></div></aside>
 </div>
 
 <footer data-foot></footer>
@@ -93,7 +99,7 @@
 <script src="js/data.js"></script>
 <script src="js/app.js"></script>
 <script src="js/vendor/lenis.min.js" defer></script>
-<script src="js/motion.js?v=11" defer></script>
+<script src="js/motion.js?v=12" defer></script>
 <script>
 const form = document.getElementById('form'), F = n => form.elements[n];
 const PROV = { Indonesia: ['Jawa Tengah', 'DKI Jakarta', 'Jawa Barat', 'Jawa Timur', 'DI Yogyakarta', 'Banten', 'Bali', 'Sumatera Utara', 'Sulawesi Selatan', 'Kalimantan Timur'],
@@ -140,23 +146,34 @@ function totals() {
 }
 function drawSide() {
   const t = totals();
-  document.getElementById('side').innerHTML = `
+  document.getElementById('mtotal').textContent = money(t.grand);
+  const html = `
     ${t.lines.map(l => `<div class="cx-item"><span class="th"><img src="${A(l.p.img)}" alt="">${l.qty > 1 ? `<b>${l.qty}</b>` : ''}</span>
       <div><h4>${esc(l.p.name)}</h4><p>Color:&nbsp; ${esc(l.lens)}</p><p>Size:&nbsp; ${esc(l.size)}</p></div><span>${money(l.p.price * l.qty)}</span></div>`).join('')}
-    <form class="cx-promo" id="promoForm"><input id="code" placeholder="Discount code or gift card" value="${promo || ''}"><button>Apply</button></form>
-    ${promo ? `<p class="cx-applied">Code ${promo} applied — ${PROMO_CODES[promo] * 100}% off <button type="button" class="linkbtn" id="rmPromo">remove</button></p>` : ''}
+    <form class="cx-promo" data-promo><input name="code" placeholder="Discount code or gift card" value="${promo || ''}"><button>Apply</button></form>
+    ${promo ? `<p class="cx-applied">Code ${promo} applied — ${PROMO_CODES[promo] * 100}% off <button type="button" class="linkbtn" data-rmpromo>remove</button></p>` : ''}
     <dl class="cx-dl"><dt>Subtotal&nbsp; •&nbsp; ${t.qty} tems</dt><dd>${money(t.total)}</dd>
       ${promo ? `<dt>Discount</dt><dd class="green">-${money(t.promoOff)}</dd>` : ''}
       <dt>Shipping coast</dt><dd>${isPickup() ? 'Free (pick up)' : addrReady() ? (t.ship ? money(t.ship) : 'Free') : 'Enter shipping address'}</dd></dl>
     <dl class="cx-total"><dt>Total</dt><dd><small>$</small> ${t.grand.toFixed(2)}</dd></dl>`;
-  document.getElementById('promoForm').addEventListener('submit', e => {
-    e.preventDefault();
-    const c = document.getElementById('code').value.trim().toUpperCase();
-    if (PROMO_CODES[c]) { promo = c; toast(`Discount code ${c} applied`); } else toast('Invalid discount code');
-    drawSide();
-  });
-  document.getElementById('rmPromo')?.addEventListener('click', () => { promo = null; drawSide(); });
+  // same summary in the sidebar (desktop / bottom on mobile) and the mobile collapsible panel
+  document.getElementById('side').innerHTML = html;
+  document.getElementById('mside').innerHTML = html;
 }
+document.addEventListener('submit', e => {
+  if (!e.target.matches('[data-promo]')) return;
+  e.preventDefault();
+  const c = e.target.elements.code.value.trim().toUpperCase();
+  if (PROMO_CODES[c]) { promo = c; toast(`Discount code ${c} applied`); } else toast('Invalid discount code');
+  drawSide();
+});
+document.addEventListener('click', e => { if (e.target.closest('[data-rmpromo]')) { promo = null; drawSide(); } });
+document.getElementById('mbar').addEventListener('click', e => {
+  const b = e.currentTarget, open = b.getAttribute('aria-expanded') !== 'true';
+  b.setAttribute('aria-expanded', open);
+  b.classList.toggle('open', open);
+  document.getElementById('mside').classList.toggle('open', open);
+});
 
 function syncRadios() {
   form.querySelectorAll('.crad').forEach(r => r.classList.toggle('on', r.querySelector('input').checked));

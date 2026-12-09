@@ -1,5 +1,1 @@
-<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-<g id="mail-send-line">
-<path id="Vector" d="M14 2C14.3682 2 14.6667 2.29848 14.6667 2.66667V13.3377C14.6667 13.7035 14.3631 14 14.0055 14H1.99453C1.62937 14 1.33333 13.7034 1.33333 13.3377V12.6667H13.3333V4.86667L8 9.66667L1.33333 3.66667V2.66667C1.33333 2.29848 1.63181 2 2 2H14ZM5.33333 10V11.3333H0V10H5.33333ZM3.33333 6.66667V8H0V6.66667H3.33333ZM13.0439 3.33333H2.95609L8 7.87287L13.0439 3.33333Z" fill="white"/>
-</g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" overflow="visible" preserveAspectRatio="none" style="display:block"><path fill="#fff" d="M14 2c.3682 0 .6667.29848.6667.66667V13.3377c0 .3658-.3036.6623-.6612.6623H1.99453c-.36516 0-.6612-.2966-.6612-.6623v-.671H13.3333V4.86667L8 9.66667l-6.66667-6v-1C1.33333 2.29848 1.63181 2 2 2zm-8.66667 8v1.3333H0V10zm-2-3.33333V8H0V6.66667zm9.71057-3.33334H2.95609L8 7.87287z"/></svg>

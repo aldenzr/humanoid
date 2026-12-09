@@ -411,7 +411,7 @@
       // Sinematik (semua browser): kartu meluas jadi "studio foto", lampu meredup -> sorotan,
       // kacamata melambung ke tengah sambil memutar, kilatan cahaya, lalu pindah ke Detail.
       const r = img.getBoundingClientRect(), pr = c.querySelector('.ph').getBoundingClientRect();
-      const W = Math.min(innerWidth * .52, 760), H = W * r.height / r.width;
+      const W = Math.min(innerWidth * (matchMedia('(max-width:767px)').matches ? .86 : .52), 760), H = W * r.height / r.width;
       const end = { left: (innerWidth - W) / 2, top: (innerHeight - H) / 2 - 20, width: W, height: H };
       const EZ = 'cubic-bezier(.76,0,.18,1)', DUR = 1050;
       const stage = document.createElement('div'); stage.className = 'm-stage';
@@ -910,6 +910,8 @@ void main(){
   const heroI = document.querySelector('.sec.hero:not(.banner)');
   const heroBase = heroI && heroI.querySelector('.bg');
   const LMB = [500, 570, 680, 460];   // kotak mask lensa di foto 74029 (px gambar asli)
+  // mobile: foto hero di-crop rata kiri (object-position:0 0, lihat m/home.css) → kanvas WebGL ikut
+  const HMOB = matchMedia('(max-width:767px)').matches, HOX = HMOB ? '*vec2(0.,.5)' : '*.5';
   const LS = 4.37;                     // m-reel.mp4: 0–4.37 dtk pembuka (main salju berkacamata, Pexels), sisanya klip aksi (di-loop di lensa)
   const CUTS = [4.367, 5.833];
   const HERO_GLSL = `
@@ -1028,7 +1030,7 @@ vec3 heroCol(vec2 ip,vec3 ph,vec4 ov){
     try {
       U = glProg(gl, 'attribute vec2 p;varying vec2 vU;void main(){vU=p*.5+.5;vU.y=1.-vU.y;gl_Position=vec4(p,0,1);}',
         `precision highp float;uniform vec2 uBS;varying vec2 vU;${HERO_GLSL}
-void main(){vec2 bp=vU*uBS;float s=max(uBS.x/uI.x,uBS.y/uI.y);vec2 ip=(bp-(uBS-uI*s)*.5)/s;
+void main(){vec2 bp=vU*uBS;float s=max(uBS.x/uI.x,uBS.y/uI.y);vec2 ip=(bp-(uBS-uI*s)${HOX})/s;
 gl_FragColor=vec4(heroCol(ip,texture2D(uPh,ip/uI).rgb,vec4(0.)),1.);}`, HU + ' uBS');
     } catch (e) { cv.remove(); return api; }
     heroUnits(gl, U);
@@ -1116,7 +1118,7 @@ vec3 smear(vec2 uv){
   float id=floor(uv.x*170.), ys=uSmear*(.12+.6*h(vec2(id,7.))+.12*h(vec2(floor(uv.x*23.),3.)));
   float st=step(uv.y,ys); vec2 s=vec2(uv.x,mix(uv.y,ys,st));
   return reel(s)+st*vec3(.05,.04,.03);}
-vec2 toImg(vec2 q){float s=max(uBS.x/uI.x,uBS.y/uI.y);vec2 off=(uBS-uI*s)*.5;return (q-uBP-off)/s;}
+vec2 toImg(vec2 q){float s=max(uBS.x/uI.x,uBS.y/uI.y);vec2 off=(uBS-uI*s)${HOX};return (q-uBP-off)/s;}
 float mk(vec2 lp){vec2 e=step(vec2(0.),lp)*step(lp,vec2(1.));return texture2D(uMk,clamp(lp,0.,1.)).r*e.x*e.y;}
 void main(){
   vec2 uv=vP/uR; vec4 o;
@@ -1211,7 +1213,7 @@ void main(){
       gl.uniform1f(U.uSmear, eio(clamp((r - R.sm0) / (R.sm1 - R.sm0))) * (1 - eio(clamp((r - R.pull - .25) / .7))));
       gl.uniform1f(U.uWipe, wipe);
       // kamera: dari close-up lensa mundur ke posisi foto hero (zoom di ruang log → laju terasa konstan & halus)
-      const s = Math.max(br.width / T.w, br.height / T.h), Fs = [br.left + (br.width - T.w * s) / 2 + FI[0] * s, br.top + (br.height - T.h * s) / 2 + FI[1] * s];
+      const s = Math.max(br.width / T.w, br.height / T.h), Fs = [br.left + (HMOB ? 0 : (br.width - T.w * s) / 2) + FI[0] * s, br.top + (br.height - T.h * s) / 2 + FI[1] * s];
       const e = pullE(clamp((r - R.pull) / R.pullD)), lz = LZ * (1 - e), Z = Math.exp(lz);
       const C = [W / 2 + (Fs[0] - W / 2) * e, H / 2 + (Fs[1] - H / 2) * e];
       gl.uniform2f(U.uF, ...Fs); gl.uniform2f(U.uC, ...C); gl.uniform1f(U.uZ, Z);

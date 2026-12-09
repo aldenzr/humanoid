@@ -8,10 +8,21 @@
 <title>My Account · Humanoid</title>
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="app.css?v=11">
+<link rel="stylesheet" href="m/base.css?v=1" media="(max-width:767px)">
+<link rel="stylesheet" href="m/account.css?v=1" media="(max-width:767px)">
 </head>
 <body data-page="account">
 <nav data-nav="light"></nav>
 <main class="wrap page">
+  <section class="m-login" hidden>
+    <h1>LOGIN</h1><p data-l-sub>Please enter your e-mail and password:</p>
+    <form id="login">
+      <input name="email" type="email" required autocomplete="email" placeholder="Enter your email address">
+      <input name="password" type="password" required autocomplete="current-password" placeholder="Enter your email address">
+      <button type="submit" data-l-btn>LOGIN</button>
+    </form>
+    <p class="m-login-alt"><span data-l-q>New customer?</span><a href="#" data-l-toggle>Create an account</a></p>
+  </section>
   <div class="crumb"><a href="index.html">Home</a><img src="assets/7c449.svg" alt="" width="12" height="12"><span>Account</span></div>
   <div class="acct">
     <section class="card2"><h2 class="h2">Profile</h2>
@@ -30,8 +41,29 @@
 <script src="js/data.js"></script>
 <script src="js/app.js"></script>
 <script src="js/vendor/lenis.min.js" defer></script>
-<script src="js/motion.js?v=11" defer></script>
+<script src="js/motion.js?v=12" defer></script>
 <script>
+// Login (tampilan mobile saja — di desktop section .m-login tetap [hidden])
+const lf = document.getElementById('login'), lsec = lf.closest('.m-login');
+const setGuest = () => document.body.classList.toggle('m-guest', !store.get('hm_user', null));
+let reg = false;
+lsec.querySelector('[data-l-toggle]').addEventListener('click', e => {
+  e.preventDefault(); reg = !reg;
+  lsec.querySelector('h1').textContent = reg ? 'REGISTER' : 'LOGIN';
+  lsec.querySelector('[data-l-sub]').textContent = reg ? 'Please enter your e-mail and choose a password:' : 'Please enter your e-mail and password:';
+  lsec.querySelector('[data-l-btn]').textContent = reg ? 'CREATE ACCOUNT' : 'LOGIN';
+  lsec.querySelector('[data-l-q]').textContent = reg ? 'Already have an account?' : 'New customer?';
+  e.target.textContent = reg ? 'Login' : 'Create an account';
+});
+lf.addEventListener('submit', e => {
+  e.preventDefault();
+  const email = lf.elements.email.value.trim();
+  store.set('hm_user', { email, at: Date.now() });
+  if (!store.get('hm_profile', {}).email) store.set('hm_profile', { ...store.get('hm_profile', {}), email });
+  if (form.elements.email && !form.elements.email.value) form.elements.email.value = email;
+  lf.reset(); setGuest(); scrollTo(0, 0); toast(reg ? 'Account created' : 'Welcome back');
+});
+setGuest();
 const form = document.getElementById('prof'), prof = store.get('hm_profile', {});
 Object.entries(prof).forEach(([k, v]) => { if (form.elements[k]) form.elements[k].value = v; });
 form.addEventListener('submit', e => { e.preventDefault(); store.set('hm_profile', { ...store.get('hm_profile', {}), ...Object.fromEntries(new FormData(form)) }); toast('Profile saved'); });

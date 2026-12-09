@@ -9,6 +9,8 @@
 <title>Humanoid Collection</title>
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="app.css?v=11">
+<link rel="stylesheet" href="m/base.css?v=1" media="(max-width:767px)">
+<link rel="stylesheet" href="m/product.css?v=1" media="(max-width:767px)">
 </head>
 <body data-page="shop">
 
@@ -22,11 +24,13 @@
 </section>
 
 <main class="shop">
-  <aside class="filter">
-    <div class="fhead"><span id="fcount">Filter (0)</span><button type="button" class="freset" id="resetAll">RESET</button></div>
+  <aside class="filter" id="filterSheet">
+    <div class="fhead"><span id="fcount">Filter (0)</span><button type="button" class="freset" id="resetAll">RESET</button><button type="button" class="m-fclose" data-mclose hidden aria-label="Close filter"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6 6 18" stroke="#000" stroke-width="2"/></svg></button></div>
     <div id="groups"></div>
+    <div class="m-fact" hidden><button type="button" class="m-freset" data-resetall>Reset</button><button type="button" class="m-fview" id="mview" data-mclose>View 0 products</button></div>
   </aside>
   <section>
+    <div class="m-fbar" id="mfbar" hidden><button type="button" class="m-fbtn" data-mopen aria-controls="filterSheet">Filter &amp; Sort<b id="mfcount" hidden></b></button><span id="mchips" class="m-chips"></span></div>
     <div class="toolbar"><span id="count">0 products</span>
       <label class="sort">Short by:
         <select id="sort">
@@ -35,6 +39,7 @@
           <option value="lo">Price, low to high</option>
           <option value="hi">Price, high to low</option>
           <option value="new">Newest</option>
+          <option value="old" hidden>Date, old to new</option>
         </select>
         <img src="assets/3dad0.svg" alt="" width="24" height="24"></label></div>
     <div class="active-chips" id="chips"></div>
@@ -47,7 +52,7 @@
 <script src="js/data.js"></script>
 <script src="js/app.js"></script>
 <script src="js/vendor/lenis.min.js" defer></script>
-<script src="js/motion.js?v=11" defer></script>
+<script src="js/motion.js?v=12" defer></script>
 <script>
 const PMAX = 240;
 const GROUPS = [
@@ -65,6 +70,11 @@ const S = { discount: ['15'], use: ['Cycling'], gender: ['Male'], lens: [], size
 if (qs('use')) S.use = [qs('use')];
 if (qs('q') || qs('collection')) Object.assign(S, { discount: [], gender: [], size: [], use: qs('use') ? [qs('use')] : [] });
 const closed = new Set();
+// mobile (<=767px): filter jadi sheet layar penuh + grup SORT BY, semua grup tertutup di awal
+const MQ = matchMedia('(max-width:767px)'), isM = () => MQ.matches;
+const SORTG = { key: 'sort', title: 'Sort by', opts: [['az', 'Alphabetically, a-z'], ['za', 'Alphabetically, z-a'], ['lo', 'Price, low to high'], ['hi', 'Price, high to low'], ['old', 'Date, old to new'], ['new', 'Price, new to old']] };
+const mclosed = new Set(['sort', ...GROUPS.map(g => g.key)]);
+const shut = () => isM() ? mclosed : closed;
 
 const priceLabel = () => `Price: ${S.min ? money(S.min) : 0} - ${money(S.max)}`;
 const activeCount = () => S.discount.length + S.use.length + S.gender.length + S.lens.length + S.size.length + (S.min > 0 || S.max < PMAX ? 1 : 0);
@@ -72,7 +82,7 @@ const activeCount = () => S.discount.length + S.use.length + S.gender.length + S
 function drawFilters() {
   const ck = on => `<img src="assets/${on ? '8938b.svg' : '6e7a5.svg'}" width="24" height="24" alt="">`;
   const rst = k => `<button type="button" class="rst" data-reset="${k}"><img src="assets/99170.svg" width="16" height="16" alt="">RESET</button>`;
-  document.getElementById('groups').innerHTML = GROUPS.map(g => {
+  document.getElementById('groups').innerHTML = (isM() ? [SORTG, ...GROUPS] : GROUPS).map(g => {
     const body = g.key === 'price'
       ? `<div class="price-box">
           <div class="slider2"><div class="track"><span style="left:${S.min / PMAX * 100}%;right:${100 - S.max / PMAX * 100}%"></span></div>
@@ -80,12 +90,13 @@ function drawFilters() {
             <input type="range" min="0" max="${PMAX}" step="1" value="${S.max}" data-range="max" aria-label="Maximum price"></div>
           <div class="prow"><label><i>$</i><input type="number" min="0" max="${PMAX}" value="${S.min || ''}" placeholder="0" data-num="min"></label><img src="assets/94626.svg" width="12" alt=""><label><i>$</i><input type="number" min="0" max="${PMAX}" value="${S.max < PMAX ? S.max : ''}" placeholder="0" data-num="max"></label></div>
           <div class="pn">${priceLabel()}</div></div>`
+      : g.key === 'sort' ? `<div class="opts">${g.opts.map(([v, label]) => `<button type="button" class="opt${S.sort === v ? ' on' : ''}" data-sortv="${v}">${ck(S.sort === v)}${esc(label)}</button>`).join('')}</div>`
       : `<div class="opts">${g.opts.map(([v, label], i) => {
           const on = S[g.key].includes(v);
           return `<button type="button" class="opt${on ? ' on' : ''}" data-opt="${g.key}" data-v="${esc(v)}">${g.lens
             ? `<span class="sw${on ? ' on' : ''}" style="background:${LENSES[v]}"></span>` : ck(on)}${esc(label)}</button>`;
         }).join('')}</div>`;
-    return `<div class="grp${closed.has(g.key) ? ' closed' : ''}"><div><button type="button" class="gt" data-toggle="${g.key}"><span>${g.title}</span><img src="assets/12cbd.svg" width="24" height="24" alt=""></button>
+    return `<div class="grp${shut().has(g.key) ? ' closed' : ''}"><div><button type="button" class="gt" data-toggle="${g.key}"><span>${g.title}</span><img src="assets/12cbd.svg" width="24" height="24" alt=""></button>
       <div class="gbody">${body}</div></div>${rst(g.key)}</div>`;
   }).join('');
   document.getElementById('fcount').textContent = `Filter (${activeCount()})`;
@@ -103,7 +114,8 @@ function filtered() {
     (!q || matches(p, q)) &&
     (!S.collection || p.collection === S.collection));
   const by = { az: (a, b) => a.name.localeCompare(b.name), za: (a, b) => b.name.localeCompare(a.name),
-    lo: (a, b) => a.price - b.price, hi: (a, b) => b.price - a.price, new: (a, b) => b.isNew - a.isNew || a.name.localeCompare(b.name) };
+    lo: (a, b) => a.price - b.price, hi: (a, b) => b.price - a.price, new: (a, b) => b.isNew - a.isNew || a.name.localeCompare(b.name),
+    old: (a, b) => a.isNew - b.isNew || a.name.localeCompare(b.name) };
   return list.sort(by[S.sort]);
 }
 
@@ -114,25 +126,71 @@ function drawGrid() {
   document.getElementById('count').textContent = `${list.length} product${list.length === 1 ? '' : 's'}`;
   document.getElementById('title').textContent = S.collection || (S.q ? `Search: “${S.q}”` : 'Humanoid Collection');
   const cards = list.map(productCard);
-  if (cards.length >= 7) cards.splice(7, 0, GOLF);
+  const gi = isM() ? 8 : 7; // mobile: 2 kolom -> banner setelah 4 baris
+  if (cards.length >= gi) cards.splice(gi, 0, GOLF);
   document.getElementById('grid').innerHTML = cards.join('') ||
     `<div class="empty"><h3>No products match your filters</h3><p>Try removing a filter or widening the price range.</p><button type="button" class="btn dark" id="emptyReset">Reset filters</button></div>`;
   const chips = [];
   if (S.q) chips.push(['q', `Search: ${S.q}`]);
   if (S.collection) chips.push(['collection', S.collection]);
   document.getElementById('chips').innerHTML = chips.map(([k, l]) => `<button type="button" data-chip="${k}">${esc(l)} ✕</button>`).join('');
+  drawMobileBar(list.length, chips);
 }
 
+// ----- mobile: bar FILTER & SORT + chip filter aktif, tombol VIEW N PRODUCTS -----
+function drawMobileBar(n, chips) {
+  if (!isM()) return;
+  const n4 = activeCount(), b = document.getElementById('mfcount');
+  b.hidden = !n4; b.textContent = n4;
+  const mc = [];
+  S.discount.forEach(v => mc.push(['discount', v, `Discount ${v}%`]));
+  ['use', 'gender', 'lens', 'size'].forEach(k => S[k].forEach(v => mc.push([k, v, v])));
+  if (S.min > 0 || S.max < PMAX) mc.push(['price', '', `${money(S.min)} - ${money(S.max)}`]);
+  chips.forEach(([k, l]) => mc.push([k, '', l]));
+  const x = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 3.5l9 9m0-9-9 9" stroke="#000" stroke-width="1.5"/></svg>';
+  document.getElementById('mchips').innerHTML = mc.map(([k, v, l]) => `<button type="button" class="m-chip" data-mchip="${k}" data-v="${esc(v)}">${x}${esc(l)}</button>`).join('');
+  document.getElementById('mview').textContent = `View ${n} product${n === 1 ? '' : 's'}`;
+}
+const sheet = document.getElementById('filterSheet');
+function mSheet(open) {
+  document.documentElement.classList.toggle('m-fopen', open);
+  sheet.classList.toggle('m-open', open);
+  if (open) { sheet.setAttribute('data-lenis-prevent', ''); sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-modal', 'true'); document.getElementById('groups').scrollTop = 0; }
+}
+function mSetup() {
+  const m = isM();
+  ['mfbar'].forEach(id => document.getElementById(id).hidden = !m);
+  document.querySelectorAll('.m-fclose,.m-fact').forEach(el => el.hidden = !m);
+  document.querySelector('#sort option[value="old"]').hidden = !m;
+  if (!m) { mSheet(false); sheet.removeAttribute('data-lenis-prevent'); sheet.removeAttribute('role'); sheet.removeAttribute('aria-modal'); }
+}
+MQ.addEventListener('change', () => { mSetup(); render(); });
+document.addEventListener('click', e => {
+  if (e.target.closest('[data-mopen]')) mSheet(true);
+  else if (e.target.closest('[data-mclose]')) mSheet(false);
+  const sv = e.target.closest('[data-sortv]');
+  if (sv) { S.sort = sv.dataset.sortv; document.getElementById('sort').value = S.sort; render(); }
+  const mc = e.target.closest('[data-mchip]');
+  if (mc) {
+    const k = mc.dataset.mchip, v = mc.dataset.v;
+    if (k === 'q' || k === 'collection') { S[k] = ''; history.replaceState(null, '', 'product.html'); }
+    else if (k === 'price') resetKey('price');
+    else S[k] = S[k].filter(x => x !== v);
+    render();
+  }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.classList.contains('m-open')) mSheet(false); });
+
 function render() { drawFilters(); drawGrid(); }
-function resetKey(k) { if (k === 'price') { S.min = 0; S.max = PMAX; } else S[k] = []; }
+function resetKey(k) { if (k === 'price') { S.min = 0; S.max = PMAX; } else if (k === 'sort') { S.sort = 'az'; document.getElementById('sort').value = 'az'; } else S[k] = []; }
 
 document.addEventListener('click', e => {
   const o = e.target.closest('[data-opt]'), r = e.target.closest('[data-reset]'), t = e.target.closest('[data-toggle]'), c = e.target.closest('[data-chip]');
   if (o) { const arr = S[o.dataset.opt], v = o.dataset.v; arr.includes(v) ? arr.splice(arr.indexOf(v), 1) : arr.push(v); render(); }
   if (r) { resetKey(r.dataset.reset); render(); }
-  if (t) { const k = t.dataset.toggle; closed.has(k) ? closed.delete(k) : closed.add(k); drawFilters(); }
+  if (t) { const k = t.dataset.toggle, c = shut(); c.has(k) ? c.delete(k) : c.add(k); drawFilters(); }
   if (c) { S[c.dataset.chip] = ''; history.replaceState(null, '', 'product.html'); render(); }
-  if (e.target.id === 'resetAll' || e.target.id === 'emptyReset') { ['discount', 'use', 'gender', 'lens', 'size', 'price'].forEach(resetKey); S.q = ''; S.collection = ''; history.replaceState(null, '', 'product.html'); render(); }
+  if (e.target.id === 'resetAll' || e.target.id === 'emptyReset' || e.target.closest('[data-resetall]')) { ['discount', 'use', 'gender', 'lens', 'size', 'price'].forEach(resetKey); S.q = ''; S.collection = ''; history.replaceState(null, '', 'product.html'); render(); }
 });
 
 // slider harga: update tampilan saat digeser, render grid saat dilepas
@@ -150,8 +208,9 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('change', e => { if (e.target.dataset.range || e.target.dataset.num) drawFilters(); });
 
-document.getElementById('sort').addEventListener('change', e => { S.sort = e.target.value; drawGrid(); });
+document.getElementById('sort').addEventListener('change', e => { S.sort = e.target.value; isM() ? render() : drawGrid(); });
 document.addEventListener('wishchange', () => {});
+mSetup();
 render();
 </script>
 </body>

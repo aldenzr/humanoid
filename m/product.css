@@ -1,0 +1,93 @@
+/* Product list + filter — mobile only (loaded with media="(max-width:767px)") */
+
+/* ----- hero banner ----- */
+.sec.hero.banner{height:248px}
+.sec.hero.banner .bg{height:100%;inset:0;object-position:50% 30%}
+.sec.hero.banner .grad{height:100%;background:linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,.35) 100%)}
+.sec.hero.banner h1{top:50%;left:16px;right:16px;transform:translateY(-50%);margin-top:17px;font-size:36px;line-height:44px;letter-spacing:-.36px;padding:0 64px}
+
+/* ----- layout ----- */
+main.shop{display:block;max-width:none;padding:32px 16px 16px}
+main.shop>section{min-width:0}
+
+/* ----- FILTER & SORT bar + active chips ----- */
+.m-fbar{display:flex;gap:8px;margin:0 -16px;padding:0 16px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.m-fbar::-webkit-scrollbar{display:none}
+.m-chips{display:contents}
+.m-fbtn{flex:none;display:flex;align-items:center;justify-content:center;gap:8px;width:120px;height:36px;padding:0 8px;background:#000;color:#fff;border-radius:4px;font-size:12px;line-height:16px;text-transform:uppercase;white-space:nowrap}
+.m-fbtn:has(b:not([hidden])){justify-content:space-between}
+.m-fbtn b{display:flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;background:#fff;color:#000;font-size:11px;line-height:1;font-weight:400}
+.m-fbtn b[hidden]{display:none}
+.m-chip{flex:none;display:flex;align-items:center;gap:8px;height:36px;padding:0 14px 0 14px;background:#f6f6f6;border:1px solid rgba(0,0,0,.12);border-radius:4px;font-size:12px;line-height:16px;text-transform:uppercase;white-space:nowrap}
+.m-chip svg{flex:none}
+.active-chips{display:none!important}
+
+/* ----- toolbar ----- */
+.shop .toolbar{height:36px;margin:12px 0 20px;font-size:12px;line-height:16px}
+.shop .sort{gap:0;font-size:0}
+.shop .sort select{font-size:12px;line-height:16px;text-align:right;text-align-last:right;padding:0 4px 0 0;max-width:180px;color:#000}
+.shop .sort img{margin-left:0;flex:none}
+
+/* ----- product grid ----- */
+.shop .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.shop .pc{gap:12px}
+.shop .pc .ph{height:212px;padding-top:48px;overflow:hidden}
+.shop .pc .ph>img.pimg{flex:none;transform:scale(.51)}
+.shop .pc:hover .ph>img.pimg{transform:scale(.51)}
+.shop .pc .tags{left:12px;top:12px;flex-direction:column;align-items:flex-start;gap:6px}
+.shop .pc .tags b{font-size:10px;line-height:20px;padding:0 8px}
+.shop .pc .bm{right:16px;top:15px}
+.shop .pc .add{display:none!important}
+.shop .pi{gap:5px;padding:0 16px 19px;font-size:16px;line-height:20px;letter-spacing:-.16px}
+.shop .pi .sws{margin-bottom:0}
+.shop .pi .sws i:first-child{box-shadow:inset 0 0 0 1px #000}
+.shop .pi small{font-size:12px;line-height:16px;margin:0 0 8px}
+
+
+.shop .pi>div>div{margin-top:6px}
+.shop .pi s{margin-left:8px}
+
+/* golf banner */
+.shop .golf{grid-column:1/-1;min-height:0;height:344px;background:#000}
+.shop .golf>img{object-position:63% 50%}
+.shop .golf::after{background:linear-gradient(180deg,rgba(0,0,0,.85) 0%,rgba(0,0,0,.2) 55%,rgba(0,0,0,0) 100%)}
+.shop .golf>div{left:16px;right:16px;top:16px;gap:12px}
+.shop .golf h2{font-size:34px;line-height:40px;letter-spacing:-1.36px}
+.shop .golf p{width:267px;max-width:100%;font-size:14px;line-height:20px;letter-spacing:0}
+
+.shop .golf .btn{left:16px;right:16px;bottom:16px;width:auto;height:48px;font-size:16px}
+
+/* ----- filter sheet ----- */
+.shop .filter{position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;gap:0;padding:0;border:0;border-radius:0;box-shadow:none;background:#fff;
+  transform:translateY(100%);visibility:hidden;transition:transform .45s cubic-bezier(.32,.72,0,1),visibility 0s linear .45s}
+.shop .filter.m-rv{opacity:1!important;translate:none!important}
+.shop .filter.m-open{transform:none;visibility:visible;transition:transform .45s cubic-bezier(.32,.72,0,1),visibility 0s}
+html.m-fopen,html.m-fopen body{overflow:hidden}
+.shop .fhead{flex:none;height:60px;margin:0;padding:0 16px;font-size:24px;line-height:28px;letter-spacing:-.24px}
+.shop .fhead .freset{display:none}
+.m-fclose{display:flex;align-items:center;justify-content:center;width:32px;height:32px;margin-right:-4px}
+.shop #groups{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.shop .grp{gap:20px;padding:16px 16px 15px;font-size:14px;line-height:24px;border-bottom:1px solid #d5d5d5}
+.shop .grp:first-of-type{border-top:0}
+.shop .grp.closed{padding:18px 16px 17px}
+.shop .grp.closed .rst{display:none}
+.shop .gt{font-size:14px;line-height:24px;align-items:center}
+.shop .gbody{margin-top:12px}
+.shop .opts{gap:12px}
+.shop .opt{gap:6px;font-size:14px;line-height:24px}
+.shop .opt .sw{flex:none}
+.shop .opt[data-v="Blue Lagoon"] .sw{box-shadow:inset 0 0 0 1px #000}
+.shop .opt[data-v="Blue Lagoon"] .sw.on{box-shadow:inset 0 0 0 1px #000,0 0 0 2px #fff,0 0 0 3.5px #000}
+.shop .rst{font-size:12px;line-height:16px;gap:6px}
+.shop .price-box{gap:0}
+.shop .slider2{margin:0 8px;height:16px}
+.shop .prow{margin-top:12px;gap:8px}
+.shop .prow label{height:36px;padding:0 10px;font-size:14px}
+.shop .prow label input{font-size:16px}
+.shop .prow img{width:12px;flex:none}
+.shop .pn{margin-top:12px;font-size:12px;line-height:16px}
+.m-fact{flex:none;display:flex;gap:12px;padding:16px}
+.m-freset{flex:none;width:60px;height:36px;background:#f6f6f6;border:1px solid rgba(0,0,0,.12);border-radius:4px;font-size:12px;text-transform:uppercase}
+.m-fview{flex:1;height:36px;background:#000;color:#fff;border-radius:4px;font-size:12px;text-transform:uppercase}
+
+.shop .slider2 .track{height:1px;top:7.5px}

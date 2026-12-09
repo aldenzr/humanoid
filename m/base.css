@@ -1,0 +1,78 @@
+/* ===== Mobile shell (<=767px): header, footer, menu drawer, search panel, shared type ===== */
+/* Loaded with media="(max-width:767px)" — nothing here touches desktop. */
+
+/* ---------- global ---------- */
+html,body{overflow-x:clip}
+.in{max-width:100%}
+.wrap{padding-left:16px;padding-right:16px}
+.h1{font-size:36px;line-height:40px;letter-spacing:-.36px}
+.h2{font-size:20px;line-height:28px;letter-spacing:-.2px}
+.btn{height:48px;font-size:16px}
+html.m-lock,html.m-lock body,html.m-slock,html.m-slock body{overflow:hidden}
+.toast{max-width:calc(100vw - 32px)}
+
+/* ---------- header ---------- */
+.nav{height:64px;padding:0 16px!important;justify-content:flex-start;gap:16px}
+.nav-light{box-shadow:none}
+.nav-light.m-scrolled{box-shadow:0 4px 20px rgba(0,0,0,.08)}
+.nav .links,.nav .right>.cur,.nav .right>.lang,
+.nav .right>a[href="wishlist.html"],.nav .right>a[href="account.html"],.nav .right>[data-search-open]{display:none!important}
+.nav .m-ic{display:flex!important;align-items:center;justify-content:center;width:24px;height:24px;padding:0;flex:none;color:inherit}
+.nav .m-ic img{width:24px;height:24px}
+.nav .logo{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:auto!important;gap:1px;font-size:24px;line-height:24px;font-weight:400;letter-spacing:-1.2px}
+.nav .logo img{width:24px;height:20px}
+.nav .right{margin-left:auto;gap:0}
+.nav .right .ic img{width:24px;height:24px}
+.nav .ic b{top:-6px;right:-8px}
+
+/* ---------- menu drawer ---------- */
+.m-menu{position:fixed;inset:0;z-index:9500;display:flex!important;flex-direction:column;background:#fff;color:#000;
+  padding:0 16px 16px;overflow-y:auto;overscroll-behavior:contain;
+  visibility:hidden;opacity:0;transform:translateX(-24px);transition:opacity .3s ease,transform .35s cubic-bezier(.2,.8,.2,1),visibility 0s .35s}
+.m-menu[hidden]{display:none!important}
+.m-menu.open{visibility:visible;opacity:1;transform:none;transition:opacity .3s ease,transform .35s cubic-bezier(.2,.8,.2,1)}
+.m-menu .m-x{display:flex;align-items:center;justify-content:center;width:24px;height:24px;margin-top:18px;flex:none}
+.m-links{display:flex;flex-direction:column;margin-top:18px}
+.m-links a{display:flex;align-items:center;gap:8px;height:48px;font-size:16px;line-height:24px;font-weight:500;letter-spacing:0}
+.m-links a img{filter:invert(1);width:24px;height:24px;margin-left:0}
+.m-links a.on{text-decoration:underline;text-underline-offset:4px}
+.m-cur{position:relative;display:flex;align-items:center;justify-content:space-between;flex:none;height:48px;margin-top:auto;padding:0 16px;
+  background:#000;color:#fff;border-radius:4px;font-size:16px;line-height:24px}
+.m-cur img{width:20px;height:20px}
+.m-cur select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
+
+/* ---------- search panel ---------- */
+.search-ov{z-index:9500;background:#fff;padding:0;align-items:stretch;justify-content:flex-start;overflow-y:auto;overscroll-behavior:contain}
+.search-box{width:100%;height:60px;padding:0 16px;gap:12px;border-radius:0;border-bottom:1px solid #e2e2e2}
+.search-box>img{width:24px;height:24px}
+.search-box input{min-width:0;height:100%;font-size:16px;line-height:24px;color:#000;background:none;-webkit-appearance:none;appearance:none}
+.search-box input::placeholder{color:#9d9c9c;font-style:italic;text-transform:uppercase}
+.search-box input::-webkit-search-cancel-button{display:none}
+.search-box button[data-search-close]:not(.m-sx){display:none}
+.search-box .m-sx{display:flex!important;align-items:center;justify-content:center;width:24px;height:24px;color:#000}
+.search-res{width:100%;margin:0;border-radius:0}
+.search-res a{padding:10px 16px}
+.m-pop{display:flex!important;flex-direction:column;padding:0 16px 24px}
+.has-q .m-pop{display:none!important}
+.m-pop b{height:48px;display:flex;align-items:center;font-size:14px;line-height:24px;font-weight:500;text-transform:uppercase}
+.m-pop a{height:48px;display:flex;align-items:center;font-size:14px;line-height:24px}
+
+/* ---------- footer ---------- */
+.foot{height:auto!important;padding:31px 16px 32px}
+.foot .in{display:flex;flex-wrap:wrap;align-items:flex-end;height:auto}
+.foot .abs{position:static!important}
+.foot img.abs[src$="f3eb0.svg"]{display:none}
+.foot .ftop{order:1;width:100%;flex-direction:column;align-items:flex-start;gap:21px}
+.foot .ftop>span{line-height:24px}
+.foot .fl{line-height:24px}
+.foot .fcopy{order:2;width:100%;margin-top:62px;font-size:20px;line-height:26px}
+.foot .fcopy br{display:none}
+/* big logo scales with the column (343px wide at 375 viewport, as in the design) */
+.foot .in{--lw:min(100vw - 32px,520px)}
+.foot img.abs[src$="9da0a.svg"]{order:3;width:calc(var(--lw) * .2245)!important;height:calc(var(--lw) * .1837)!important;margin-top:26px;flex:none}
+.foot .big{order:4;flex:1;min-width:0;position:relative!important;left:auto;top:-.147em;margin:0 0 -.173em .04em;font-size:calc(var(--lw) * .2187);line-height:1;letter-spacing:-.0507em;white-space:nowrap}
+.foot .fbot{order:5;width:100%;flex-direction:column;gap:48px;margin-top:70px}
+.foot .nl,.foot .pay{width:328px;max-width:100%}
+.foot .nl label{height:48px;padding:0 10px}
+.foot .nl input{font-size:14px}
+.foot .pms{height:24px}

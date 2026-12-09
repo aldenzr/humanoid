@@ -1,0 +1,110 @@
+/* ===== Checkout — mobile (375 design). Loaded only at max-width:767px ===== */
+.co-body{overflow-x:hidden}
+
+/* black header */
+.cx-top{height:64px!important;padding:0 16px!important}
+.cx-logo{font-size:24px!important;line-height:28px!important;font-weight:500!important;letter-spacing:-1px!important;gap:1px!important}
+.cx-logo img{width:25px!important;height:21px!important;margin-top:-1px!important}
+.cx-cart{display:flex}
+.cx-cart img{width:24px!important;height:24px!important}
+
+/* collapsible order summary bar */
+.cx-mbar{display:flex!important;align-items:center;justify-content:space-between;width:100%;height:63px;padding:0 16px;background:#f5f5f5;border-top:1px solid #d8d8d8;border-bottom:1px solid #d8d8d8;text-align:left}
+.cx-mbar>span{display:flex;align-items:center;gap:8px;font-size:14px;color:#0677aa}
+.cx-mbar svg{width:20px;height:20px;transition:transform .2s}
+.cx-mbar.open svg{transform:rotate(180deg)}
+.cx-mbar b{font-size:21px;font-weight:500;letter-spacing:-.2px;color:#000}
+.cx-mpanel{display:none!important;padding:20px 16px 14px;background:#f5f5f5;border-bottom:1px solid #d8d8d8}
+.cx-mpanel.open{display:block!important}
+
+/* single column: form fields → order summary → pay button → links */
+.cx{display:flex!important;flex-direction:column;padding:0 16px}
+.cx-form{display:contents!important}
+.cx-form>*{order:0}
+.cx-side{order:1;background:none!important}
+.cx-side>div{position:static!important;width:auto!important;padding:0!important}
+.cx-form>.err{order:2}
+.cx-form>.cx-pay{order:2}
+.cx-form>.cx-terms{display:none!important}
+.cx-form>.cx-links{order:3}
+.cx{color:#111}
+
+.cx-lbl{margin-top:34px;font-size:14px;line-height:20px}
+.cx-express{grid-template-columns:1fr!important;gap:12px!important;margin-top:12px!important}
+.cx-express button{height:48px!important;border-radius:4px!important;font-size:21px!important}
+.x-shop{font-size:18px!important}
+.x-gpay{font-weight:400!important}
+.x-gpay .g{font-size:23px!important;font-weight:700}
+.cx-or{margin-top:14px!important;font-size:14px!important;gap:20px!important}
+.cx-h{margin-top:32px!important;align-items:center!important}
+.cx-h h2,.cx-h2,.cx-mh{font-size:21px!important;line-height:26px!important;font-weight:500;letter-spacing:-.3px}
+.cx-h a{font-size:14px!important;color:#0677aa!important}
+.cx-h2{margin-top:33px!important}
+
+/* fields */
+.cf{height:48px!important;border-color:#d6d6d6!important;border-radius:5px!important}
+.cf input,.cf select{padding:0 12px!important;font-size:14px!important}
+.cf input::placeholder{color:#747474!important}
+.cf.sel small{top:7px!important;font-size:10px!important;line-height:12px!important}
+.cf.sel select{padding-top:16px!important;font-size:14px!important}
+.cf .chevd{right:16px!important;top:16px!important;width:16px;height:16px}
+.cf.ico span{right:16px!important;top:15px!important}
+.cf.ico span svg{width:18px;height:18px}
+.cx-form>.cf{margin-top:11px!important}
+.cx-cb{margin-top:12px!important;gap:12px!important;font-size:14px!important;line-height:20px}
+.cx-cb input{-webkit-appearance:none;appearance:none;flex:none;width:15px!important;height:15px!important;margin:0 0 0 2px!important;border:1px solid #d6d6d6;border-radius:2px;background:#fff;display:grid;place-content:center;cursor:pointer}
+.cx-cb input:checked{background:#000;border-color:#000}
+.cx-cb input:checked::before{content:"";width:8px;height:4px;margin-top:-2px;border:solid #fff;border-width:0 0 1.5px 1.5px;transform:rotate(-45deg)}
+.cx-cb input:focus-visible{outline:2px solid #0677aa;outline-offset:2px}
+.cx-fields{gap:12px!important;margin-top:19px!important}
+.cx-two{grid-template-columns:1fr!important;gap:12px!important}
+.cx-phone{margin-top:12px!important}
+
+/* radios (delivery / payment / shipping) */
+.cx-radios{margin-top:10px!important;border-color:#d6d6d6!important}
+.crad{min-height:48px!important;padding:0 11px 0 13px!important;gap:12px!important;font-size:14px!important;border-top-color:#d6d6d6}
+.crad input{-webkit-appearance:none;appearance:none;flex:none;width:20px!important;height:20px!important;border:1px solid #000;border-radius:50%;background:#fff;cursor:pointer}
+.crad input:checked{border-color:#f60;box-shadow:inset 0 0 0 6.5px #f60}
+.crad input:focus-visible{outline:2px solid #0677aa;outline-offset:2px}
+.crad.on{box-shadow:inset 0 0 0 1px #f60!important}
+.crad.on+.crad{border-top-color:transparent!important}
+.crad svg{width:18px;height:18px}
+.cx-note{height:67px!important;margin-top:12px!important;padding:0 24px;text-align:center;font-size:14px!important;line-height:22px;color:#747474!important;background:#f5f5f5!important}
+.cx-sub{margin-top:2px!important;font-size:14px!important;line-height:20px;color:#747474!important}
+.cx-box{margin-top:12px!important;border-color:#d6d6d6!important}
+.cx-box .crad,.cx-box .crad.on,#paybox>.crad:not(:first-child){min-height:48px!important}
+.cx-detail{gap:12px!important;padding:12px 12px 12px!important;background:#f5f5f5!important;border-top-color:#d6d6d6!important}
+.cx-detail .cx-cb{margin:0!important;padding:0!important}
+
+/* payment logos: Amex · Mastercard · Discover · +18 */
+.cx-logos{gap:9px!important}
+.cx-logos .pm{width:37px!important;height:24px!important;border-radius:3px!important}
+.cx-logos .pm:first-child,.cx-logos .pm:last-child{display:none!important}
+.cx-logos::after{content:"+18";display:flex;align-items:center;justify-content:center;width:37px;height:24px;border:1px solid #d9d9d9;border-radius:3px;background:#fff;color:#f60;font-size:12px;font-weight:500;box-sizing:border-box}
+.lg-affirm,.lg-pp,.lg-sol i{width:37px!important;height:24px!important}
+.lg-sol{gap:9px!important}
+
+.cx-box.bill .cx-cb.row{height:46px!important;padding:0 16px 0 13px!important;margin:0!important}
+.cx-secure{margin-top:13px!important;height:20px!important;font-size:14px!important}
+.cx-secure span{gap:6px!important}
+.cx-secure b{font-size:18px!important}
+
+/* bottom order summary */
+.cx-mh{display:block!important;margin-top:32px}
+.cx-side .cx-item{margin-top:12px}
+.cx-mpanel .cx-item+.cx-item{margin-top:12px}
+.cx-item{grid-template-columns:64px 1fr auto!important;gap:16px!important}
+.cx-item .th{width:64px!important;height:64px!important}
+.cx-item .th img{width:52px!important}
+.cx-item h4{margin:4px 0 4px!important}
+.cx-promo{gap:12px!important;margin-top:24px!important}
+.cx-promo input{height:48px!important;font-size:14px!important;border-color:#d6d6d6!important;min-width:0}
+.cx-promo input::placeholder{color:#747474}
+.cx-promo button{width:80px!important;height:48px!important;font-size:14px!important}
+.cx-dl{margin-top:24px!important;gap:8px!important;font-size:14px!important;line-height:20px!important}
+.cx-dl dd{color:#747474!important}
+.cx-total{margin-top:24px!important;font-size:21px!important}
+
+.cx-pay{order:2;margin-top:29px!important;height:48px!important;font-size:16px!important;border-radius:3px!important}
+.cx .err{order:2}
+.cx-links{margin-top:32px!important;padding-top:20px!important;margin-bottom:40px;gap:16px!important;font-size:14px!important;flex-wrap:wrap}

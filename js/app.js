@@ -82,6 +82,8 @@ function renderNav() {
   const link = (href, label, key) => `<a href="${href}"${page === key ? ' class="on"' : ''}>${label}</a>`;
   nav.className = `nav nav-${theme}`;
   nav.innerHTML = `
+    <button class="m-ic m-burger" type="button" data-menu-open hidden aria-label="Menu">${MI.burger}</button>
+    <button class="m-ic m-srch" type="button" data-search-open hidden aria-label="Search"><img src="${A('8f56c.svg')}" alt="" width="24" height="24"></button>
     <a class="logo" href="index.html"${page === 'home' ? '' : ' style="width:188px"'}><img src="${A('12a3b.svg')}" alt="" width="24" height="20"><span>umanoid</span></a>
     <div class="links up">${link('product.html', 'Shop', 'shop')}${link('contact.html', 'Contact', 'contact')}${link('about.html', 'About', 'about')}</div>
     <div class="right">
@@ -92,6 +94,36 @@ function renderNav() {
       <a class="ic" href="account.html" title="Account"><img src="${A('e8437.svg')}" alt="Account" width="20" height="20"></a>
       <a class="ic" href="cart.html" title="Cart"><img src="${A('961dd.svg')}" alt="Cart" width="20" height="20"><b data-cart-count hidden></b></a>
     </div>`;
+}
+
+// ---------- mobile menu (hanya tampil di layar <768px; di desktop elemen tetap [hidden]) ----------
+const MI = {
+  burger: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18" stroke="currentColor" stroke-width="2"/></svg>',
+  x: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.8"/></svg>'
+};
+function setupMenu() {
+  const page = document.body.dataset.page;
+  const m = document.createElement('div');
+  m.className = 'm-menu'; m.hidden = true; m.setAttribute('data-lenis-prevent', '');
+  m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-label', 'Menu');
+  const l = (href, label, key, ic) => `<a href="${href}"${page === key ? ' class="on"' : ''}>${ic ? `<img src="${A(ic)}" alt="" width="24" height="24">` : ''}${label}</a>`;
+  m.innerHTML = `<button class="m-ic m-x" type="button" data-menu-close aria-label="Close menu">${MI.x}</button>
+    <div class="m-links up">${l('product.html', 'Shop', 'shop')}${l('contact.html', 'Contact', 'contact')}${l('about.html', 'About', 'about')}${l('wishlist.html', 'Favorite', 'wishlist', '986ad.svg')}${l('account.html', 'Account', 'account', 'e8437.svg')}</div>
+    <label class="m-cur"><span>UNITED STATES ( US $ )</span><img src="${A('51188.svg')}" alt="" width="20" height="20">
+      <select aria-label="Country / currency"><option>UNITED STATES ( US $ )</option><option>INDONESIA ( IDR )</option></select></label>`;
+  document.body.appendChild(m);
+  const sel = m.querySelector('select');
+  sel.addEventListener('change', () => { m.querySelector('.m-cur span').textContent = sel.value; });
+  const lock = on => document.documentElement.classList.toggle('m-lock', on);
+  const open = () => { m.hidden = false; requestAnimationFrame(() => m.classList.add('open')); lock(true); };
+  const close = () => { if (!m.classList.contains('open')) return; m.classList.remove('open'); lock(false); setTimeout(() => { if (!m.classList.contains('open')) m.hidden = true; }, 350); };
+  document.addEventListener('click', e => {
+    if (e.target.closest('[data-menu-open]')) open();
+    else if (e.target.closest('[data-menu-close]')) close();
+    else if (e.target.closest('[data-search-open]')) close();
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+  addEventListener('resize', () => { if (innerWidth > 767) close(); });
 }
 
 // ---------- footer ----------
@@ -110,7 +142,7 @@ function renderFooter() {
     <p class="abs big">umanoid</p>
     <div class="abs ftop"><span>Humanoid 2025 @All Rights Reserved</span>
       <div class="fl up"><a href="product.html">Shop</a><a href="contact.html">Contact</a><a href="about.html">About</a><a href="#" style="text-transform:none"><img src="${A('89cbb.svg')}" alt="" width="12" height="12"> EN/ID</a></div></div>
-    <p class="abs fcopy">Humanoid redefines eyewear with bold design, everyday comfort, and future ready style.<br>More than just glasses it’s a statement.</p>
+    <p class="abs fcopy">Humanoid redefines eyewear with bold design, everyday comfort, and future ready style. <br>More than just glasses it’s a statement.</p>
     <div class="abs fbot">
       <form class="nl" data-newsletter><span>Join Our News Letter</span>
         <label><input type="email" required placeholder="Enter your email address"><button type="submit" aria-label="Subscribe"><img src="${A('3f09a.svg')}" alt="" width="16" height="16"></button></label></form>
@@ -139,17 +171,25 @@ function setupSearch() {
   ov.innerHTML = `<form class="search-box" action="product.html">
     <img src="${A('8f56c.svg')}" alt="" width="20" height="20">
     <input name="q" type="search" placeholder="Search glasses, collections, sports…" autocomplete="off">
-    <button type="button" data-search-close>Close</button></form><div class="search-res"></div>`;
+    <button type="button" data-search-close>Close</button>
+    <button class="m-ic m-sx" type="button" data-search-close hidden aria-label="Close search">${MI.x}</button></form><div class="search-res"></div>
+    <div class="m-pop" hidden><b>Popular</b>${['Holbrook XS (Youth Fit)', 'Inner Spark Collection', 'Encoder Strike Inner'].map(t => `<a href="product.html?q=${encodeURIComponent(t)}">${t}</a>`).join('')}</div>`;
   document.body.appendChild(ov);
   const inp = ov.querySelector('input'), res = ov.querySelector('.search-res');
-  const close = () => ov.classList.remove('show');
+  const mq = matchMedia('(max-width:767px)'), ph = inp.placeholder;
+  const close = () => { ov.classList.remove('show'); document.documentElement.classList.remove('m-slock'); };
   document.addEventListener('click', e => {
-    if (e.target.closest('[data-search-open]')) { ov.classList.add('show'); setTimeout(() => inp.focus(), 30); }
+    if (e.target.closest('[data-search-open]')) {
+      inp.placeholder = mq.matches ? 'Search...' : ph;
+      ov.classList.add('show'); if (mq.matches) document.documentElement.classList.add('m-slock');
+      setTimeout(() => inp.focus(), 30);
+    }
     else if (e.target.closest('[data-search-close]') || e.target === ov) close();
   });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
   inp.addEventListener('input', () => {
     const q = inp.value.trim().toLowerCase();
+    ov.classList.toggle('has-q', !!q);
     const hits = q ? PRODUCTS.filter(p => !p.hidden && matches(p, q)).slice(0, 6) : [];
     res.innerHTML = !q ? '' : hits.length ? hits.map(p => `<a href="detail.html?id=${p.id}"><img src="${A(p.img)}" alt=""><span>${esc(p.name)}<small>${esc(p.collection)}</small></span><b>${money(p.price)}</b></a>`).join('')
       : `<p>No products found for “${esc(inp.value)}”.</p>`;
@@ -175,4 +215,4 @@ document.addEventListener('click', e => {
 });
 
 window.addEventListener('storage', updateBadges);
-renderNav(); renderFooter(); setupSearch(); updateBadges();
+renderNav(); renderFooter(); setupSearch(); setupMenu(); updateBadges();
