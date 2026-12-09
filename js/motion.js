@@ -626,6 +626,82 @@
       if (e.target.closest('.m-hot-x')) close();
       if (e.target.closest('.m-hot-add')) Cart.add(p.id, { lens, size: p.sizes[0] });
     });
+
+    // "View detail": kamera menyelam ke lensa goggle → kilatan cahaya dari lensa membuka
+    // "studio" putih (iris), goggle produk muncul dari lensa, berputar & melayang ke tengah,
+    // lalu mendarat di foto utama halaman Detail (disambung oleh bagian 18b).
+    let airGoing = false;
+    const vd = panel.querySelector('.m-hot-btns a');
+    vd.addEventListener('click', e => {
+      if (airGoing || e.metaKey || e.ctrlKey || e.shiftKey) return;
+      e.preventDefault(); airGoing = true;
+      const MOBV = matchMedia('(max-width:767px)').matches, EZ = 'cubic-bezier(.76,0,.18,1)', DUR = 1150;
+      // titik lensa goggle di layar (ikut skala zoom foto saat ini)
+      const br = bg.getBoundingClientRect(), fxr = MOBV ? [.5797, .154] : [.4856, .432];
+      const gx = br.left + br.width * fxr[0], gy = br.top + br.height * fxr[1];
+      // tombol ditekan: terisi putih
+      vd.animate([{ transform: 'scale(1)', background: 'rgba(255,255,255,0)', color: '#fff' }, { transform: 'scale(.95)', background: '#fff', color: '#000', offset: .4 },
+        { transform: 'scale(1)', background: '#fff', color: '#000' }], { duration: 380, easing: 'cubic-bezier(.3,1.4,.5,1)', fill: 'forwards' });
+      // panel & titik pergi
+      panel.animate([{ opacity: 1, transform: 'none', filter: 'blur(0px)' }, { opacity: 0, transform: 'translateY(14px) scale(.97)', filter: 'blur(6px)' }],
+        { duration: 420, delay: 160, easing: 'cubic-bezier(.5,0,.75,0)', fill: 'forwards' });
+      [dot, tag, air.querySelector('.air-copy')].forEach(el => el && el.animate([{ opacity: getComputedStyle(el).opacity }, { opacity: 0 }], { duration: 300, delay: 120, fill: 'forwards' }));
+      // kamera menyelam ke lensa
+      // (zoom tambahan k di sekitar titik lensa tanpa mengubah transform-origin zoom yang sedang aktif)
+      const gl = air.querySelector('.air-glint'), sr = air.getBoundingClientRect(), K = 1.9;
+      const [ox, oy] = getComputedStyle(bg).transformOrigin.split(' ').map(parseFloat);
+      const Ox = sr.left + bg.offsetLeft + ox, Oy = sr.top + bg.offsetTop + oy;
+      const tx = (gx - Ox) * (1 - K), ty = (gy - Oy) * (1 - K);
+      [bg, gl].forEach(el => el && el.animate([{ translate: '0px 0px', scale: '1', filter: 'brightness(1) blur(0px)' }, { translate: `${tx}px ${ty}px`, scale: String(K), filter: 'brightness(1.25) blur(5px)' }],
+        { duration: DUR, delay: 120, easing: EZ, fill: 'forwards' }));
+      // kilatan dari lensa
+      const flare = document.createElement('i'); flare.className = 'm-air-flare';
+      Object.assign(flare.style, { left: gx + 'px', top: gy + 'px' }); document.body.appendChild(flare);
+      flare.animate([{ transform: 'translate(-50%,-50%) scale(.1)', opacity: 0 }, { transform: 'translate(-50%,-50%) scale(1)', opacity: 1, offset: .35 },
+        { transform: 'translate(-50%,-50%) scale(3.2)', opacity: 0 }], { duration: 900, delay: 260, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'both' });
+      // iris studio putih terbuka dari lensa
+      const stage = document.createElement('div'); stage.className = 'm-stage';
+      stage.innerHTML = '<i class="m-stage-beam"></i><i class="m-stage-streak"></i>'; document.body.appendChild(stage);
+      const R = Math.hypot(Math.max(gx, innerWidth - gx), Math.max(gy, innerHeight - gy)) + 40;
+      stage.animate([{ clipPath: `circle(0px at ${gx}px ${gy}px)`, backgroundColor: 'rgba(246,246,246,.6)' },
+        { clipPath: `circle(${R}px at ${gx}px ${gy}px)`, backgroundColor: '#f6f6f6' }], { duration: 900, delay: 420, easing: 'cubic-bezier(.65,0,.25,1)', fill: 'both' });
+      stage.querySelector('.m-stage-beam').animate([{ opacity: 0, transform: 'scaleY(.4)' }, { opacity: 1, transform: 'scaleY(1)', offset: .5 }, { opacity: .9 }],
+        { duration: 800, delay: 700, easing: 'ease-out', fill: 'both' });
+      // goggle produk lahir dari lensa → berputar & melayang ke tengah
+      const W = Math.min(innerWidth * (MOBV ? .86 : .52), 760), H = W / 2;
+      const end = { left: (innerWidth - W) / 2, top: (innerHeight - H) / 2 - 20, width: W, height: H };
+      const streak = stage.querySelector('.m-stage-streak'); streak.style.top = end.top + end.height * .42 + 'px';
+      streak.animate([{ opacity: 0, transform: 'scaleX(0)' }, { opacity: 1, transform: 'scaleX(1)', offset: .35 }, { opacity: 0, transform: 'scaleX(1.2)' }],
+        { duration: 520, delay: DUR + 120, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'both' });
+      const sh = document.createElement('i'); sh.className = 'm-fly-sh';
+      Object.assign(sh.style, { left: end.left + end.width * .12 + 'px', top: end.top + end.height * .92 + 'px', width: end.width * .76 + 'px', height: end.height * .22 + 'px' });
+      document.body.appendChild(sh);
+      sh.animate([{ opacity: 0, transform: 'scale(.4)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 600, delay: DUR + 60, easing: EZ, fill: 'both' });
+      const src = new URL('assets/' + (p.detailImg || p.img), location.href).href;
+      const fly = document.createElement('div'); fly.className = 'm-fly-p';
+      Object.assign(fly.style, { left: end.left + 'px', top: end.top + 'px', width: W + 'px', height: H + 'px' });
+      const fi = new Image(); fi.src = src; fi.alt = '';
+      const fg = document.createElement('i'); fg.className = 'm-glint'; fg.style.webkitMaskImage = fg.style.maskImage = `url("${src}")`;
+      fly.append(fi, fg); document.body.appendChild(fly);
+      const s0 = .16, dx = gx - end.left - W * s0 / 2, dy = gy - end.top - H * s0 / 2;
+      fly.animate([
+        { transform: `translate(${dx}px,${dy}px) scale(${s0}) perspective(1200px) rotateY(70deg) rotateZ(-12deg)`, filter: 'blur(6px) brightness(2)', opacity: 0 },
+        { transform: `translate(${dx}px,${dy}px) scale(${s0 * 1.4}) perspective(1200px) rotateY(55deg) rotateZ(-10deg)`, filter: 'blur(3px) brightness(1.6)', opacity: 1, offset: .22 },
+        { transform: `translate(${dx * .35}px,${dy * .35 - 90}px) scale(.7) perspective(1200px) rotateY(-24deg) rotateZ(4deg)`, filter: 'blur(1.2px) brightness(1.1)', opacity: 1, offset: .62 },
+        { transform: 'translate(0px,0px) scale(1) perspective(1200px) rotateY(0deg) rotateZ(0deg)', filter: 'blur(0px) brightness(1)', opacity: 1 }],
+        { duration: DUR + 150, delay: 330, easing: 'cubic-bezier(.55,0,.2,1)', fill: 'both' });
+      setTimeout(() => fg.classList.add('m-sweep'), DUR + 150);
+      try { sessionStorage.setItem('m-prod', JSON.stringify({ src, rect: end, t: Date.now() })); } catch (_) {}
+      const nvt = document.createElement('style'); nvt.className = 'm-nvt'; nvt.textContent = '@view-transition{navigation:none}'; document.head.appendChild(nvt);
+      document.documentElement.classList.add('m-going');
+      setTimeout(() => { location.href = vd.href; }, DUR + 700);
+    });
+    addEventListener('pageshow', e => {
+      if (!e.persisted || !airGoing) return;
+      airGoing = false; document.documentElement.classList.toggle('m-going', false);
+      $$('.m-stage,.m-fly-p,.m-fly-sh,.m-air-flare,style.m-nvt').forEach(x => x.parentNode.removeChild(x));
+      [vd, panel, dot, tag, bg, air.querySelector('.air-glint'), air.querySelector('.air-copy')].forEach(el => el && el.getAnimations().forEach(a => a.cancel()));
+    });
     document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
     // keluar dari section → zoom kembali normal
     new IntersectionObserver(es => es.forEach(en => { if (!en.isIntersecting) close(); }), { threshold: .25 }).observe(air);

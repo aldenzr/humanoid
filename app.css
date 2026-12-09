@@ -1052,3 +1052,9 @@ html.m-intro{overflow:hidden}
 }
 .sec.air.m-zoom .air-glint{transform:scale(1.42)}
 @media (prefers-reduced-motion:reduce){.sec.air .air-glint{animation:none;--gx:-10%}}
+
+/* Airbrake "View detail": kilatan cahaya dari lensa goggle */
+.m-air-flare{position:fixed;z-index:9998;width:340px;height:340px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(closest-side,#fff 0,rgba(255,246,236,.95) 18%,rgba(255,170,120,.45) 42%,rgba(255,120,80,.12) 66%,transparent)}
+.m-air-flare::before{content:"";position:absolute;left:-60%;right:-60%;top:50%;height:3px;margin-top:-1.5px;border-radius:2px;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.9) 40%,#fff 50%,rgba(255,255,255,.9) 60%,transparent)}
