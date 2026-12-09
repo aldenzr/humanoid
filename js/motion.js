@@ -48,9 +48,10 @@
   const SHOP_SEL = '.sec.hero .hero-copy .btn, .sec.air .air-copy .btn, .sec.find .btn, .golf .btn';
   const words = t => t.trim().split(/\s+/).map(w => `<span class="m-shw"><span>${w.replace(/[<&]/g, '')}</span></span>`).join(' ');
   const shopPanel = title => {
+    const bg = document.createElement('div'); bg.className = 'm-shop-bg';
     const pn = document.createElement('div'); pn.className = 'm-shop';
     pn.innerHTML = `<div class="m-shop-in"><small>Shop the collection</small><h2>${words(title)}</h2><i class="m-shop-bar"></i></div>`;
-    document.body.appendChild(pn); return pn;
+    document.body.append(bg, pn); pn.bg = bg; return pn;
   };
   let shopGoing = false;
   document.addEventListener('click', e => {
@@ -71,8 +72,8 @@
     const cs = getComputedStyle(a); Object.assign(lb.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', font: cs.font, letterSpacing: cs.letterSpacing, textTransform: cs.textTransform });
     pn.appendChild(lb);
     lb.animate([{ opacity: 1, transform: 'none' }, { opacity: 1, offset: .3 }, { opacity: 0, transform: 'translateY(-14px)' }], { duration: 520, delay: 60, easing: 'cubic-bezier(.5,0,.75,0)', fill: 'forwards' });
-    const ins = `inset(${r.top}px ${innerWidth - r.right}px ${innerHeight - r.bottom}px ${r.left}px round ${br}px)`;
-    pn.animate([{ clipPath: ins }, { clipPath: ins, offset: .12 }, { clipPath: 'inset(0px 0px 0px 0px round 0px)' }], { duration: 900, easing: EZ, fill: 'forwards' });
+    const from = `translate(${r.left}px,${r.top}px) scale(${r.width / innerWidth},${r.height / innerHeight})`;
+    pn.bg.animate([{ transform: from }, { transform: from, offset: .12 }, { transform: 'translate(0px,0px) scale(1,1)' }], { duration: 900, easing: EZ, fill: 'forwards' });
     // 3) section di belakang terdorong mundur
     if (sec) sec.animate([{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(.93)', opacity: .5 }], { duration: 900, easing: EZ, fill: 'forwards' });
     // 4) isi tirai: label, judul per kata, garis progres
@@ -88,7 +89,7 @@
   addEventListener('pageshow', e => {
     if (!e.persisted || !shopGoing) return;
     shopGoing = false; root.classList.remove('m-going');
-    $$('.m-shop,style.m-nvt').forEach(x => x.remove());
+    $$('.m-shop,.m-shop-bg,style.m-nvt').forEach(x => x.remove());
     $$(SHOP_SEL).forEach(a => { a.getAnimations().forEach(x => x.cancel()); const s = a.closest('.sec, .golf'); s && s.getAnimations().forEach(x => x.cancel()); });
   });
   // kedatangan: tirai yang sama tersibak
@@ -98,6 +99,7 @@
     if (sh && Date.now() - sh.t < 5000) {
       addEventListener('pagereveal', e => { try { e.viewTransition && e.viewTransition.skipTransition(); } catch (_) {} });
       const pn = shopPanel(sh.title);
+      pn.bg.style.transform = 'none';
       $$('.m-shw>span', pn).forEach(w => { w.style.transform = 'none'; });
       pn.querySelector('small').style.opacity = '.6';
       root.classList.remove('m-shop-pre');
@@ -108,8 +110,8 @@
         pn.querySelector('small').animate([{ opacity: .6 }, { opacity: 0 }], { duration: 300, fill: 'forwards' });
         pn.querySelector('.m-shop-bar').animate([{ transform: 'scaleX(1)', transformOrigin: '100% 50%' }, { transform: 'scaleX(0)', transformOrigin: '100% 50%' }], { duration: 500, easing: EZ, fill: 'forwards' });
         const d = 360 + ws.length * 45;
-        pn.animate([{ clipPath: 'inset(0px 0px 0px 0px round 0px)' }, { clipPath: 'inset(0px 0px 100% 0px round 0px 0px 40px 40px)' }], { duration: 950, delay: d, easing: EZ, fill: 'forwards' })
-          .onfinish = () => pn.remove();
+        pn.bg.animate([{ transform: 'translateY(0%)' }, { transform: 'translateY(-100%)' }], { duration: 950, delay: d, easing: EZ, fill: 'forwards' })
+          .onfinish = () => { pn.bg.remove(); pn.remove(); };
         // halaman di bawah ikut naik sedikit → terasa satu gerakan
         const main = document.querySelector('main, .shop, #pd, body > section') || document.body;
         main.animate([{ transform: 'translateY(60px)' }, { transform: 'none' }], { duration: 1200, delay: d, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' });
@@ -366,8 +368,8 @@
       cards.forEach((o, i) => {
         if (o === c) return;
         const d = i - idx, dist = Math.abs(d);
-        o.animate([{ transform: o.style.transform || 'none', opacity: 1, filter: 'blur(0px)' },
-          { transform: `translateY(${140 + dist * 40}px) rotate(${Math.sign(d) * (18 + dist * 6)}deg) scale(.88)`, opacity: 0, filter: 'blur(8px)' }],
+        o.animate([{ transform: o.style.transform || 'none', opacity: 1 },
+          { transform: `translateY(${140 + dist * 40}px) rotate(${Math.sign(d) * (18 + dist * 6)}deg) scale(.88)`, opacity: 0 }],
           { duration: 700, delay: dist * 60, easing: 'cubic-bezier(.55,0,.1,1)', fill: 'forwards' });
       });
       title.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-12px)' }], { duration: 400, easing: 'ease-in', fill: 'forwards' });
@@ -492,6 +494,7 @@
       const all = $$('.card', showroom), idx = all.indexOf(c), img = c.querySelector('.ph>img');
       // klik: sorotan, lampu, debu & kilau padam cepat -> kacamata berangkat tanpa cahaya
       c.querySelectorAll('.m-beam,.m-shelf,.m-dust,.m-glint').forEach(el => el.animate([{ opacity: getComputedStyle(el).opacity }, { opacity: 0 }], { duration: 220, easing: 'ease-out', fill: 'forwards' }));
+      showroom.classList.remove('m-any');
       all.forEach((o, i) => {
         if (o === c) return;
         const d = i - idx;
@@ -508,14 +511,19 @@
       const W = Math.min(innerWidth * (matchMedia('(max-width:767px)').matches ? .86 : .52), 760), H = W * r.height / r.width;
       const end = { left: (innerWidth - W) / 2, top: (innerHeight - H) / 2 - 20, width: W, height: H };
       const EZ = 'cubic-bezier(.76,0,.18,1)', DUR = 1050;
+      // panggung: kotak solid yang membesar dari kartu ke layar penuh lewat transform (GPU, tanpa repaint)
       const stage = document.createElement('div'); stage.className = 'm-stage';
-      stage.innerHTML = '<i class="m-stage-beam"></i><i class="m-stage-streak"></i>';
+      Object.assign(stage.style, { transformOrigin: '0 0', willChange: 'transform,opacity' });
       document.body.appendChild(stage);
       stage.animate([
-        { clipPath: `inset(${pr.top}px ${innerWidth - pr.right}px ${innerHeight - pr.bottom}px ${pr.left}px round 10px)`, backgroundColor: 'rgba(216,212,207,0)' },
-        { backgroundColor: '#d8d4cf', offset: .5 },
-        { clipPath: 'inset(0px 0px 0px 0px round 0px)', backgroundColor: '#f6f6f6' }], { duration: DUR, delay: 60, easing: EZ, fill: 'both' });
-      const beam = stage.querySelector('.m-stage-beam'), streak = stage.querySelector('.m-stage-streak');
+        { transform: `translate(${pr.left}px,${pr.top}px) scale(${pr.width / innerWidth},${pr.height / innerHeight})`, opacity: 0 },
+        { opacity: 1, offset: .35 },
+        { transform: 'translate(0px,0px) scale(1,1)', opacity: 1 }], { duration: DUR, delay: 60, easing: EZ, fill: 'both' });
+      // cahaya studio di lapisan terpisah (tidak ikut diskalakan)
+      const fx = document.createElement('div'); fx.className = 'm-stage m-stage-fx';
+      fx.innerHTML = '<i class="m-stage-beam"></i><i class="m-stage-streak"></i>';
+      document.body.appendChild(fx);
+      const beam = fx.querySelector('.m-stage-beam'), streak = fx.querySelector('.m-stage-streak');
       beam.animate([{ opacity: 0, transform: 'scaleY(.4)' }, { opacity: 1, transform: 'scaleY(1)', offset: .45 }, { opacity: 1, offset: .7 }, { opacity: 0, transform: 'scaleY(1.05)' }],
         { duration: DUR, delay: 60, easing: 'ease-in-out', fill: 'both' });
       streak.style.top = end.top + end.height * .42 + 'px';
@@ -533,10 +541,10 @@
       fly.append(fi, fg); document.body.appendChild(fly); img.style.visibility = 'hidden';
       const sx = r.width / W, dx = r.left - end.left, dy = r.top - end.top;
       fly.animate([
-        { transform: `translate(${dx}px,${dy}px) scale(${sx}) perspective(1200px) rotateY(0deg) rotateZ(0deg)`, filter: 'blur(0px)' },
-        { transform: `translate(${dx}px,${dy + 14}px) scale(${sx * .95}) perspective(1200px) rotateY(0deg) rotateZ(0deg)`, filter: 'blur(0px)', offset: .14 },
-        { transform: `translate(${dx * .4}px,${dy * .4 - 70}px) scale(${(sx + 1) * .5}) perspective(1200px) rotateY(-28deg) rotateZ(-5deg)`, filter: 'blur(1.5px)', offset: .55 },
-        { transform: 'translate(0px,0px) scale(1) perspective(1200px) rotateY(0deg) rotateZ(0deg)', filter: 'blur(0px)' }],
+        { transform: `translate(${dx}px,${dy}px) scale(${sx}) perspective(1200px) rotateY(0deg) rotateZ(0deg)` },
+        { transform: `translate(${dx}px,${dy + 14}px) scale(${sx * .95}) perspective(1200px) rotateY(0deg) rotateZ(0deg)`, offset: .14 },
+        { transform: `translate(${dx * .4}px,${dy * .4 - 70}px) scale(${(sx + 1) * .5}) perspective(1200px) rotateY(-28deg) rotateZ(-5deg)`, offset: .55 },
+        { transform: 'translate(0px,0px) scale(1) perspective(1200px) rotateY(0deg) rotateZ(0deg)' }],
         { duration: DUR, delay: 60, easing: 'cubic-bezier(.6,0,.25,1)', fill: 'both' });
       setTimeout(() => fg.classList.add('m-sweep'), DUR - 300);
       try { sessionStorage.setItem('m-prod', JSON.stringify({ src: img.currentSrc || img.src, rect: end, t: Date.now() })); } catch (_) {}
@@ -1358,6 +1366,7 @@ gl_FragColor=vec4(heroCol(ip,texture2D(uPh,ip/uI).rgb,vec4(0.)),1.);}`, HU + ' u
     let run = false, vis = true, raf = 0, lastVT = -1, live = 0, t0 = 0;
     const draw = now => {
       raf = 0; if (!run || !vis || !texOk) return;
+      if (root.classList.contains('m-going')) { vid.pause(); return; }
       if (vid.paused) vid.play().catch(() => {});
       if (vid.readyState >= 2 && vid.currentTime !== lastVT) { lastVT = vid.currentTime; gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, vtx); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, vid); }
       if (live < 1) live = Math.min(1, (now - t0) / 1600);

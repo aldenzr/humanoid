@@ -1112,3 +1112,12 @@ html.m-intro{overflow:hidden}
 /* Showroom: transform kacamata sepenuhnya dikendalikan pegas JS (tanpa transisi/hover CSS yang bentrok) */
 .m-show .ph>img,.m-show .card:hover .ph>img{transition:none}
 .m-show .card:hover .ph>img:not([style*="transform"]){transform:none}
+/* ===== Performa transisi klik: hanya transform & opacity ===== */
+.m-stage-fx{background:transparent!important}
+/* sorotan studio: cahaya lembut dari gradien (tanpa filter blur yang berat di GPU) */
+.m-stage-beam{filter:none;clip-path:none;left:0;right:0;width:auto;margin-left:0;top:-4vh;height:96vh;
+  background:radial-gradient(ellipse 24% 100% at 50% 0,rgba(255,255,255,.95),rgba(255,253,248,.55) 45%,rgba(255,255,255,0) 78%);will-change:transform,opacity}
+.m-stage-streak{will-change:transform,opacity}
+.m-shop{background:transparent;will-change:auto}
+.m-shop-bg{position:fixed;inset:0;z-index:9997;background:#0d0d0d;pointer-events:none;transform-origin:0 0;will-change:transform}
+.m-fly-p{will-change:transform}

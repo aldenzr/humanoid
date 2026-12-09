@@ -10,8 +10,9 @@ function lensFX(media, name, lenses) {
   const meta = LENS_META[name];
   if (!meta || !media) return null;
   const cv = document.createElement('canvas'); cv.className = 'pdx-lcv'; cv.setAttribute('aria-hidden', 'true');
-  const gl = cv.getContext('webgl', { premultipliedAlpha: true, preserveDrawingBuffer: true, alpha: true, antialias: false });
-  if (!gl) return null;
+  if (!window.WebGLRenderingContext) return null;
+  // WebGL dibuat MALAS (lazy): tidak ada kerja GPU saat halaman dibuka / animasi mendarat berjalan.
+  let gl = null, pr, U = {};
   const best = lenses.slice().sort((a, b) => meta.d[a] - meta.d[b])[0];
   const photo = meta.d[best] <= 45 ? best : null;   // warna lensa di foto asli (null = tidak ada yang mirip)
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -54,14 +55,16 @@ void main(){
   gl_FragColor=vec4(res*o.a,o.a);
 }`;
   const sh = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x)); return x; };
-  let pr;
-  try { pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr); }
-  catch (e) { console.warn(e); return null; }
-  gl.useProgram(pr);
-  const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
-  const pl = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(pl); gl.vertexAttribPointer(pl, 2, gl.FLOAT, false, 0, 0);
-  const U = {}; ['uI', 'uM', 'uA', 'uB', 'uOA', 'uOB', 'uP', 'uS', 'uL', 'uT', 'uAsp', 'uR', 'uBx', 'uO'].forEach(k => { U[k] = gl.getUniformLocation(pr, k); });
+  const initGL = () => {
+    gl = cv.getContext('webgl', { premultipliedAlpha: true, preserveDrawingBuffer: true, alpha: true, antialias: false });
+    if (!gl) throw new Error('no webgl');
+    pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr);
+    gl.useProgram(pr);
+    const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    const pl = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(pl); gl.vertexAttribPointer(pl, 2, gl.FLOAT, false, 0, 0);
+    ['uI', 'uM', 'uA', 'uB', 'uOA', 'uOB', 'uP', 'uS', 'uL', 'uT', 'uAsp', 'uR', 'uBx', 'uO'].forEach(k => { U[k] = gl.getUniformLocation(pr, k); });
+  };
   const tex = (unit, src) => {
     const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
@@ -83,16 +86,25 @@ void main(){
   const load = src => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
   const GT = {};
   let iw = 0, ih = 0, asp = 2;
-  const ready = Promise.all([load(A(name)), load(A('lm/lm-' + name))]).then(([im, mk]) => {
+  // gambar didekode & diperkecil di luar thread utama (createImageBitmap) → unggah tekstur ringan
+  const bitmap = (im, w) => window.createImageBitmap ? createImageBitmap(im, { resizeWidth: w, resizeHeight: Math.round(w * im.naturalHeight / im.naturalWidth), resizeQuality: 'high' }).catch(() => im) : Promise.resolve(im);
+  let readyP = null;
+  const boot = () => readyP || (readyP = Promise.all([load(A(name)), load(A('lm/lm-' + name))]).then(async ([im, mk]) => {
     iw = im.naturalWidth; ih = im.naturalHeight; asp = iw / ih;
-    const sc = Math.min(1, 2000 / iw); cv.width = Math.round(iw * sc); cv.height = Math.round(ih * sc);
+    const sc = Math.min(1, 1600 / iw); cv.width = Math.round(iw * sc); cv.height = Math.round(ih * sc);
+    const [bi, bm] = await Promise.all([bitmap(im, cv.width), bitmap(mk, Math.min(mk.naturalWidth, cv.width))]);
+    initGL();
     gl.viewport(0, 0, cv.width, cv.height);
-    tex(0, im); tex(1, mk);
+    tex(0, bi); tex(1, bm);
     gl.uniform1i(U.uI, 0); gl.uniform1i(U.uM, 1); gl.uniform1i(U.uA, 2); gl.uniform1i(U.uB, 3);
     gl.uniform1f(U.uL, meta.L); gl.uniform4f(U.uBx, ...meta.b); gl.uniform1f(U.uAsp, asp);
-    lenses.forEach(l => { GT[l] = gradCv(l); });
+    lenses.forEach(l => { GT[l] = gradCv(l); bindGrad(2, l); });
+    render(cur, cur, 1, 0, 0, [.5, .5]);   // shader & tekstur "dipanaskan" sekarang, bukan saat klik
     return true;
-  });
+  }));
+  // siapkan saat browser senggang (setelah animasi mendarat selesai)
+  const idle = window.requestIdleCallback || (f => setTimeout(f, 200));
+  addEventListener('load', () => setTimeout(() => idle(() => boot().catch(() => {}), { timeout: 3000 }), 2200), { once: true });
   const bindGrad = (unit, l) => { gl.activeTexture(gl.TEXTURE0 + unit); if (!GT[l].t) { GT[l].t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, GT[l].t);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
@@ -158,16 +170,16 @@ void main(){
   };
 
   return {
-    photo, ready, get lens() { return cur; }, get busy() { return busy; },
+    photo, warm: () => boot().catch(() => {}), get lens() { return cur; }, get busy() { return busy; },
     // langsung tampilkan warna tanpa animasi (mis. saat halaman dibuka)
     async jump(main, thumbs, l) {
-      await ready; const tok = ++job; cur = l;
+      await boot(); const tok = ++job; cur = l;
       if (l === photo) { main.src = A(name); thumbs.forEach(t => { t.src = main.src; }); return; }
       render(l, l, 1, 0, 0, [.5, .5]); await show(main, thumbs, l, tok);
     },
     async set(main, thumbs, l, from) {
       if (l === cur) return;
-      await ready;
+      await boot();
       const prev = cur; cur = l; const tok = ++job; cancelAnimationFrame(raf); busy = true;
       if (!cv.isConnected) main.parentNode.insertBefore(cv, main.nextSibling);
       place(main); cv.style.opacity = '1';

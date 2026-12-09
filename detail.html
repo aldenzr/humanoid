@@ -10,7 +10,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Product Detail · Humanoid</title>
 <link rel="stylesheet" href="styles.css?v=12">
-<link rel="stylesheet" href="app.css?v=27">
+<link rel="stylesheet" href="app.css?v=28">
 <link rel="stylesheet" href="m/base.css?v=2" media="(max-width:767px)">
 <link rel="stylesheet" href="m/detail.css?v=2" media="(max-width:767px)">
 </head>
@@ -35,9 +35,9 @@
 
 <script src="js/data.js?v=14"></script>
 <script src="js/app.js?v=12"></script>
-<script src="js/lensfx.js?v=1"></script>
+<script src="js/lensfx.js?v=2"></script>
 <script src="js/vendor/lenis.min.js" defer></script>
-<script src="js/motion.js?v=30" defer></script>
+<script src="js/motion.js?v=31" defer></script>
 <script>
 // Tanpa ?id= tampil Airbrake® MX Goggles seperti desain
 const p = findProduct(qs('id')) || findProduct('airbrake-mx');
@@ -141,7 +141,12 @@ document.addEventListener('click', e => {
 });
 
 draw();
-if (fx && !fx.photo) fx.jump(mainEl(), thumbEls(), sel.lens);
+if (fx) {
+  // efek warna lensa disiapkan saat pengguna mendekati tombol warna (tanpa membebani animasi masuk)
+  const cols = document.querySelector('.pdx-cols');
+  ['pointerenter', 'touchstart', 'focusin'].forEach(n => cols && cols.addEventListener(n, () => fx.warm(), { once: true, passive: true }));
+  if (!fx.photo) addEventListener('load', () => setTimeout(() => fx.jump(mainEl(), thumbEls(), sel.lens).catch(() => {}), 1600), { once: true });
+}
 // "You may also like" sesuai desain
 document.getElementById('related').innerHTML = ['s1', 's2', 's3', 's14'].map(findProduct)
   .map(x => x.id === 's2' ? { ...x } : x).map(productCard).join('');
