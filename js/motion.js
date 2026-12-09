@@ -151,15 +151,81 @@
 
   // ---------- 4. Section Sutro: lihat bagian 20 (ganti kacamata + bar) ----------
 
-  // ---------- 5. Carousel kartu "Express yourself": geser halus ----------
+  // ---------- 5. Carousel kartu "Express yourself": slide FLIP sinematik ----------
+  //   Kartu yang tetap tampil meluncur 1 slot, kartu lama keluar dari tepi,
+  //   kartu baru masuk berayun; kacamata punya "inersia" 3D lalu settle.
+  //   Hanya transform + opacity (ringan, di-compose GPU).
   const cards = document.getElementById('cards');
   if (cards && document.querySelector('[data-scroll]')) {
-    let dir = 1;
-    document.addEventListener('click', e => { const b = e.target.closest('[data-scroll]'); if (b) dir = +b.dataset.scroll; }, true);
+    const SL = 'cubic-bezier(.22,1,.36,1)';
+    let dir = 1, snap = null;
+    const key = c => c.getAttribute('href');
+    document.addEventListener('click', e => {
+      const b = e.target.closest('[data-scroll]'); if (!b) return;
+      dir = +b.dataset.scroll;
+      const pr = cards.parentNode.getBoundingClientRect();
+      snap = { pr, list: $$('.card', cards).map(c => ({ k: key(c), r: c.getBoundingClientRect(), el: c })) };
+      $$('.m-cghost', cards.parentNode).forEach(g => g.parentNode.removeChild(g));
+    }, true);
     new MutationObserver(() => {
-      cards.style.setProperty('--dir', dir);
-      cards.classList.remove('m-slide'); void cards.offsetWidth; cards.classList.add('m-slide');
+      const sn = snap; snap = null; if (!sn) return;
+      const now = $$('.card', cards), keys = new Set(now.map(key));
+      const slot = now.length > 1 ? now[1].getBoundingClientRect().left - now[0].getBoundingClientRect().left : 300;
+      // kartu yang keluar: hantu absolut di posisi lama, meluncur keluar
+      sn.list.filter(o => !keys.has(o.k)).forEach((o, i) => {
+        const g = o.el; g.classList.remove('m-on'); g.classList.add('m-cghost');
+        const cs = getComputedStyle(cards.firstElementChild || g);
+        Object.assign(g.style, { position: 'absolute', margin: 0, pointerEvents: 'none', left: (o.r.left - sn.pr.left) + 'px', top: (o.r.top - sn.pr.top) + 'px',
+          width: o.r.width + 'px', height: o.r.height + 'px', boxSizing: 'border-box', willChange: 'transform,opacity', zIndex: 0 });
+        cards.parentNode.appendChild(g);
+        const a = g.animate([{ transform: 'none', opacity: 1 }, { opacity: .35, offset: .3 }, { transform: `translateX(${-dir * slot * .7}px) scale(.92)`, opacity: 0, offset: .62 }, { transform: `translateX(${-dir * slot * .7}px) scale(.92)`, opacity: 0 }],
+          { duration: 620, delay: i * 30, easing: 'cubic-bezier(.4,0,.6,1)', fill: 'forwards' });
+        const gm = g.querySelector('.meta'); gm && gm.animate([{ opacity: 1 }, { opacity: 0, offset: .25 }, { opacity: 0 }], { duration: 620, fill: 'forwards' });
+        const ph = g.querySelector('.ph');
+        ph && ph.animate([{ transform: 'none' }, { transform: `perspective(800px) rotateY(${dir * 38}deg) translateX(${-dir * 30}px)` }],
+          { duration: 620, delay: i * 30, easing: 'cubic-bezier(.4,0,.6,1)', fill: 'forwards' });
+        a.onfinish = () => g.parentNode && g.parentNode.removeChild(g);
+      });
+      const old = new Map(sn.list.map(o => [o.k, o.r]));
+      let n = 0; const base = now.some(c => old.has(key(c))) ? 140 : 230;
+      now.forEach((c, i) => {
+        const ph = c.querySelector('.ph'), meta = c.querySelector('.meta'), r = c.getBoundingClientRect(), o = old.get(key(c));
+        if (o) {
+          // FLIP: dari posisi lama ke slot baru, kacamata tertinggal sedikit (inersia) lalu memantul pelan
+          const dx = o.left - r.left;
+          c.animate([{ transform: `translateX(${dx}px)` }, { transform: 'none' }], { duration: 820, delay: 40 + Math.abs(i - (dir > 0 ? 0 : 3)) * 35, easing: SL, fill: 'backwards' });
+          ph && ph.animate([
+            { transform: 'none' },
+            { transform: `perspective(800px) translateX(${dir * 14}px) rotateY(${-dir * 16}deg)`, offset: .3 },
+            { transform: `perspective(800px) translateX(${-dir * 3}px) rotateY(${dir * 4}deg)`, offset: .72 },
+            { transform: 'none' }], { duration: 1000, delay: 40, easing: 'cubic-bezier(.33,0,.2,1)' });
+        } else {
+          // kartu baru: masuk dari tepi, berayun 3D, teks menyusul
+          const d = base + n++ * 70;
+          c.animate([{ transform: `translateX(${dir * slot * .6}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 900, delay: d, easing: SL, fill: 'backwards' });
+          ph && ph.animate([
+            { transform: `perspective(800px) translateX(${dir * 60}px) rotateY(${-dir * 42}deg) scale(.9)` },
+            { transform: `perspective(800px) translateX(${-dir * 4}px) rotateY(${dir * 6}deg) scale(1.01)`, offset: .7 },
+            { transform: 'none' }], { duration: 1100, delay: d, easing: 'cubic-bezier(.2,.8,.25,1)', fill: 'backwards' });
+          meta && meta.animate([{ transform: 'translateY(10px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 600, delay: d + 260, easing: SL, fill: 'backwards' });
+        }
+      });
     }).observe(cards, { childList: true });
+
+    // Layar sentuh: saat baris digeser, kacamata "berayun" mengikuti kecepatan geser (pegas)
+    if (!matchMedia('(pointer:fine)').matches) {
+      let lx = cards.scrollLeft, v = 0, a = 0, va = 0, raf = 0, lt = 0;
+      const tick = t => {
+        const dt = Math.min(48, t - (lt || t - 16)) / 16.67; lt = t;
+        const x = cards.scrollLeft; v = (x - lx) / dt; lx = x;
+        const tgt = Math.max(-14, Math.min(14, -v * .6));
+        va += ((tgt - a) * .12 - va * .32) * dt; a += va * dt;
+        const tf = Math.abs(a) < .05 && Math.abs(va) < .05 && Math.abs(v) < .1 ? '' : `perspective(800px) rotateY(${a.toFixed(2)}deg)`;
+        $$('.card>.ph', cards).forEach(p => { p.style.transform = tf; });
+        raf = tf ? requestAnimationFrame(tick) : 0; if (!raf) lt = 0;
+      };
+      cards.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(tick); }, { passive: true });
+    }
   }
 
   // ---------- 6. Review: teks berganti dengan fade ----------
