@@ -9,7 +9,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Product Detail · Humanoid</title>
 <link rel="stylesheet" href="styles.css?v=12">
-<link rel="stylesheet" href="app.css?v=23">
+<link rel="stylesheet" href="app.css?v=24">
 <link rel="stylesheet" href="m/base.css?v=2" media="(max-width:767px)">
 <link rel="stylesheet" href="m/detail.css?v=2" media="(max-width:767px)">
 </head>
@@ -34,14 +34,19 @@
 
 <script src="js/data.js?v=13"></script>
 <script src="js/app.js?v=12"></script>
+<script src="js/lensfx.js?v=1"></script>
 <script src="js/vendor/lenis.min.js" defer></script>
 <script src="js/motion.js?v=25" defer></script>
 <script>
 // Tanpa ?id= tampil Airbrake® MX Goggles seperti desain
 const p = findProduct(qs('id')) || findProduct('airbrake-mx');
 document.title = `${p.name} · Humanoid`;
-const sel = { lens: p.lenses[0], size: p.sizes[0], view: 0 };
 const img = p.detailImg || p.img;
+// warna lensa bisa diganti (WebGL) — warna awal = warna lensa di foto asli
+const fx = lensFX(document.getElementById('pd'), img, p.lenses);
+const sel = { lens: (fx && fx.photo) || p.lenses[0], size: p.sizes[0], view: 0 };
+const mainEl = () => document.querySelector('.pdx-media .main');
+const thumbEls = () => [...document.querySelectorAll('.pdx-thumbs img')];
 // 4 thumbnail (foto sudut lain belum tersedia → variasi dari foto utama)
 const VIEWS = ['', 'zoom-l', 'mirror', 'zoom-r'];
 const CHEV = '<svg width="12" height="12" viewBox="0 0 24 24"><path d="M13.17 12 8.22 7.05l1.42-1.41L16 12l-6.36 6.36-1.42-1.41L13.17 12Z"/></svg>';
@@ -83,6 +88,7 @@ let ghostT = 0;
 function setView(i) {
   i = (i + VIEWS.length) % VIEWS.length;
   if (i === sel.view) return;
+  if (fx) fx.finish(mainEl(), thumbEls());
   const media = document.querySelector('.pdx-media'), m = media.querySelector('.main');
   const dir = i > sel.view ? 1 : -1;
   sel.view = i;
@@ -117,7 +123,11 @@ document.addEventListener('keydown', e => {
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-lens],[data-size],[data-view]');
   // perubahan kecil diperbarui di tempat (tanpa membangun ulang seluruh halaman) → tetap mulus
-  if (t?.dataset.lens) { sel.lens = t.dataset.lens; pick('[data-lens]', 'lens', sel.lens); }
+  if (t?.dataset.lens) {
+    if (t.dataset.lens !== sel.lens) { t.classList.remove('m-pop'); void t.offsetWidth; t.classList.add('m-pop'); }
+    sel.lens = t.dataset.lens; pick('[data-lens]', 'lens', sel.lens);
+    if (fx) fx.set(mainEl(), thumbEls(), sel.lens, t);
+  }
   else if (t?.dataset.size) { sel.size = t.dataset.size; pick('[data-size]', 'size', sel.size); }
   else if (t?.dataset.view) setView(+t.dataset.view);
   if (e.target.closest('#addc')) Cart.add(p.id, { lens: sel.lens, size: sel.size });
@@ -130,6 +140,7 @@ document.addEventListener('click', e => {
 });
 
 draw();
+if (fx && !fx.photo) fx.jump(mainEl(), thumbEls(), sel.lens);
 // "You may also like" sesuai desain
 document.getElementById('related').innerHTML = ['s1', 's2', 's3', 's14'].map(findProduct)
   .map(x => x.id === 's2' ? { ...x } : x).map(productCard).join('');

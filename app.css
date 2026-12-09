@@ -1092,3 +1092,9 @@ html.m-intro{overflow:hidden}
 .sec.air.m-air-hs .dot{transition:opacity .3s,transform .7s cubic-bezier(.34,1.56,.64,1)}
 .sec.air.m-air-hs .abs[src$="23e4a.svg"]{transition:opacity .2s linear .25s,clip-path .8s cubic-bezier(.65,0,.35,1) .25s}
 .sec.air.m-air-hs .tag{transition:opacity .7s cubic-bezier(.16,1,.3,1) .75s,transform 1s cubic-bezier(.16,1,.3,1) .75s}
+/* Detail — ganti warna lensa (js/lensfx.js) */
+.pdx-media .pdx-lcv{position:absolute;margin:0;pointer-events:none;z-index:2;opacity:0;max-width:none;max-height:none}
+.pdx-drop{position:fixed;z-index:60;pointer-events:none;box-shadow:0 8px 22px rgba(0,0,0,.22),inset 0 0 0 1px rgba(255,255,255,.35);will-change:transform}
+.pdx-splash{position:fixed;z-index:60;width:80px;height:80px;border:2px solid #fff;border-radius:50%;pointer-events:none;will-change:transform,opacity}
+.pdx-cols button.m-pop{animation:mSwPop .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes mSwPop{0%{transform:scale(.78)}55%{transform:scale(1.22)}100%{transform:scale(1)}}
