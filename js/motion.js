@@ -1281,34 +1281,36 @@ void main(){
     });
   }
   // ======================================================================
-  // 24. SUTRO — video aksi berputar di dalam lensa pesepeda (seperti hero)
-  //     Kotak lensa dihitung dari matematika object-fit:cover foto 1280×1920,
-  //     dimasker bentuk lensa, blend "screen" → tampak seperti pantulan.
-  //     Video hanya dimuat/diputar saat seksi terlihat.
+  // 24. ABOUT — video aksi berputar di dalam lensa model banner (seperti hero)
+  //     Kotak lensa dihitung dari object-fit:cover + object-position foto
+  //     1536×864, dimasker bentuk lensa, blend "screen" → tampak seperti
+  //     pantulan. Video hanya dimuat/diputar saat banner terlihat.
   // ======================================================================
   (() => {
-    const side = document.querySelector('.sec.sutro .side'), img = side?.querySelector('img');
-    if (!side || !img) return;
-    const BB = [398, 643, 792, 813], IW = 1280, IH = 1920;
+    const img = document.querySelector('.hero.banner .bg[src*="about-front"]');
+    if (!img) return;
+    const BB = [625, 207, 911, 320], IW = 1536, IH = 864;
     const box = document.createElement('div'); box.className = 'm-sl'; box.setAttribute('aria-hidden', 'true');
     const v = document.createElement('video');
     v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'none';
     v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('disablepictureinpicture', '');
     box.append(v, document.createElement('i'));
-    side.insertBefore(box, side.querySelector('.mark'));
+    img.after(box);
     const lay = () => {
-      const w = side.clientWidth, h = side.clientHeight, s = Math.max(w / IW, h / IH), ox = (w - IW * s) / 2, oy = (h - IH * s) / 2;
+      const w = img.clientWidth, h = img.clientHeight, s = Math.max(w / IW, h / IH);
+      const op = getComputedStyle(img).objectPosition.split(' ').map(x => parseFloat(x) / 100);
+      const ox = img.offsetLeft + (w - IW * s) * (isNaN(op[0]) ? .5 : op[0]), oy = img.offsetTop + (h - IH * s) * (isNaN(op[1]) ? .5 : op[1]);
       Object.assign(box.style, { left: ox + BB[0] * s + 'px', top: oy + BB[1] * s + 'px', width: (BB[2] - BB[0]) * s + 'px', height: (BB[3] - BB[1]) * s + 'px' });
     };
-    lay(); new ResizeObserver(lay).observe(side);
+    lay(); new ResizeObserver(lay).observe(img);
     let vis = false;
     const run = () => {
       if (vis && !document.hidden && !root.classList.contains('m-going')) {
-        if (!v.src) { v.src = 'assets/m-sutro-reel.mp4'; v.addEventListener('playing', () => box.classList.add('m-on'), { once: true }); }
+        if (!v.src) { v.src = 'assets/m-about-reel.mp4'; v.addEventListener('playing', () => box.classList.add('m-on'), { once: true }); }
         v.play().catch(() => {});
       } else if (v.src) v.pause();
     };
-    new IntersectionObserver(es => { vis = es[0].isIntersecting; run(); }, { rootMargin: '150px 0px' }).observe(side);
+    new IntersectionObserver(es => { vis = es[0].isIntersecting; run(); }).observe(img);
     document.addEventListener('visibilitychange', run);
     new MutationObserver(run).observe(root, { attributes: true, attributeFilter: ['class'] });
   })();

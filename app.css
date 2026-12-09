@@ -1153,8 +1153,8 @@ html.m-intro{overflow:hidden}
 /* ===== Detail: thumbnail ikut berganti warna dengan animasi (lensfx.js flowThumbs) ===== */
 .pdx-thumbs button{position:relative}
 .pdx-tglint{position:absolute;pointer-events:none;z-index:2;mix-blend-mode:screen;-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
-/* Sutro — video aksi di lensa pesepeda */
-.m-sl{position:absolute;pointer-events:none;overflow:hidden;opacity:0;transition:opacity 1.2s ease;mix-blend-mode:screen;-webkit-mask:url(assets/m-sutrolens.png?v=2) 0 0/100% 100% no-repeat;mask:url(assets/m-sutrolens.png?v=2) 0 0/100% 100% no-repeat}
+/* About — video aksi di lensa model banner */
+.m-sl{position:absolute;pointer-events:none;overflow:hidden;opacity:0;transition:opacity 1.2s ease;mix-blend-mode:screen;-webkit-mask:url(assets/m-aboutlens.png) 0 0/100% 100% no-repeat;mask:url(assets/m-aboutlens.png) 0 0/100% 100% no-repeat}
 .m-sl.m-on{opacity:.82}
 .m-going .m-sl{opacity:0;transition-duration:.3s}
 .m-sl video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:saturate(1.25) contrast(1.15) brightness(.9);transform:scaleX(-1)}
