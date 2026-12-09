@@ -420,12 +420,17 @@
   if (showroom && showroom.closest('.sec.frames')) {
     const sec = showroom.closest('.sec.frames');
     sec.classList.add('m-show');
+    const DUST = Array.from({ length: 14 }, (_, i) =>
+      `<b style="left:${(8 + Math.random() * 84).toFixed(1)}%;--d:${(3 + Math.random() * 4).toFixed(2)}s;--w:${(-Math.random() * 6).toFixed(2)}s;--x:${(Math.random() * 40 - 20).toFixed(0)}px;--z:${(.5 + Math.random()).toFixed(2)}"></b>`).join('');
     const S = new Map(); // state pegas per kartu
 
     const dress = () => $$('.card', showroom).forEach(c => {
       const ph = c.querySelector('.ph'), img = ph && ph.querySelector(':scope>img');
       if (!img || ph.querySelector('.m-floor')) return;
-      ph.insertAdjacentHTML('afterbegin', '<i class="m-floor"></i>');
+      ph.insertAdjacentHTML('afterbegin', `<i class="m-beam"></i><i class="m-shelf"></i><i class="m-dust">${DUST}</i><i class="m-floor"></i>`);
+      const glint = document.createElement('i'); glint.className = 'm-glint';
+      glint.style.webkitMaskImage = glint.style.maskImage = `url("${img.currentSrc || img.src}")`;
+      ph.append(glint);
       S.set(c, { y: 0, vy: 0, s: 1, vs: 0, rx: 0, vrx: 0, ry: 0, vry: 0, h: 0, vh: 0, ty: 0, ts: 1, trx: 0, try: 0, th: 0 });
     });
     dress(); new MutationObserver(dress).observe(showroom, { childList: true });
@@ -439,9 +444,11 @@
     const settle = st => { st.y = st.ty; st.s = st.ts; st.rx = st.trx; st.ry = st.try; st.h = st.th; st.vy = st.vs = st.vrx = st.vry = st.vh = 0; };
     let raf3 = 0, t0 = performance.now(), last3 = 0;
     const place = (c, st) => {
-      const img = c.querySelector('.ph>img');
+      const img = c.querySelector('.ph>img'), glint = c.querySelector('.ph>.m-glint');
       if (!img) return;
-      img.style.transform = `translate3d(0,${st.y.toFixed(3)}px,0) perspective(900px) rotateX(${st.rx.toFixed(3)}deg) rotateY(${st.ry.toFixed(3)}deg) scale(${st.s.toFixed(5)})`;
+      const tf = `translate3d(0,${st.y.toFixed(3)}px,0) perspective(900px) rotateX(${st.rx.toFixed(3)}deg) rotateY(${st.ry.toFixed(3)}deg) scale(${st.s.toFixed(5)})`;
+      img.style.transform = tf;   // selalu terpasang (tak pernah dilepas) -> tanpa lompatan saat berhenti
+      if (glint) Object.assign(glint.style, { left: img.offsetLeft + 'px', top: img.offsetTop + 'px', width: img.offsetWidth + 'px', height: img.offsetHeight + 'px', transform: tf });
       c.style.setProperty('--h', st.h.toFixed(3));
     };
     const tick3 = now => {
@@ -467,7 +474,8 @@
     let cur = null;
     showroom.addEventListener('pointermove', e => {
       const c = e.target.closest('.card'); if (!c || !S.has(c)) return;
-      if (cur !== c) { cur && cur.classList.remove('m-on'); cur = c; c.classList.add('m-on'); showroom.classList.add('m-any'); }
+      if (cur !== c) { cur && cur.classList.remove('m-on'); cur = c; c.classList.add('m-on'); showroom.classList.add('m-any');
+        const g = c.querySelector('.m-glint'); if (g) { g.classList.remove('m-sweep'); void g.offsetWidth; g.classList.add('m-sweep'); } }
       const r = c.querySelector('.ph').getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
       const st = S.get(c); st.try = (x - .5) * 26; st.trx = (.5 - y) * 16;
       c.style.setProperty('--sx', (x * 100).toFixed(1) + '%'); c.style.setProperty('--sk', ((.5 - x) * 16).toFixed(1) + 'deg');
@@ -482,6 +490,8 @@
       if (!c || going || e.metaKey || e.ctrlKey || e.shiftKey) return;
       e.preventDefault(); e.stopPropagation(); going = true;
       const all = $$('.card', showroom), idx = all.indexOf(c), img = c.querySelector('.ph>img');
+      // klik: sorotan, lampu, debu & kilau padam cepat -> kacamata berangkat tanpa cahaya
+      c.querySelectorAll('.m-beam,.m-shelf,.m-dust,.m-glint').forEach(el => el.animate([{ opacity: getComputedStyle(el).opacity }, { opacity: 0 }], { duration: 220, easing: 'ease-out', fill: 'forwards' }));
       all.forEach((o, i) => {
         if (o === c) return;
         const d = i - idx;
@@ -543,7 +553,7 @@
         if (best !== cur) {
           cur && cur.classList.remove('m-on'); cur = best;
           if (best && S.has(best)) { best.classList.add('m-on'); showroom.classList.add('m-any'); best.style.setProperty('--sx', '50%'); best.style.setProperty('--sk', '0deg');
-          }
+            const g = best.querySelector('.m-glint'); if (g) { g.classList.remove('m-sweep'); void g.offsetWidth; g.classList.add('m-sweep'); } }
           else showroom.classList.remove('m-any');
         }
         if (best && S.has(best)) { const r = best.getBoundingClientRect(), off = (r.left + r.width / 2 - cx) / r.width; const st = S.get(best); st.try = Math.max(-14, Math.min(14, off * 30)); st.trx = 4; }
