@@ -1401,7 +1401,7 @@ void main(){
     // kurva kamera mundur: halus (kecepatan kontinu) tapi tetap cepat di tengah
     const pullE = p => { const q = Math.pow(p, .78); return q * q * q * (q * (q * 6 - 15) + 10); };   // smootherstep miring: tanpa sentakan di awal & akhir
     // detik setelah sapuan dimulai (≈ waktu video)
-    const R = { wipe: .8, tint0: 3.55, tint1: 4.15, sm0: 6.3, sm1: 6.75, pull: 6.6, pullD: 2.1, ui: 7.9, end: 8.75 };
+    const R = { wipe: .8, tint0: 3.55, tint1: 4.15, sm0: 6.3, sm1: 6.75, pull: 6.6, pullD: 1.4, ui: 7.55, end: 8.05 };
     let velS = 0, t = 0, last = performance.now(), speed = 1, p = 0, t0 = -1, prevLZ = LZ, uiOn = false, played = false, lastVT = -1;
     const skip = () => { speed = 3.2; vid.playbackRate = 3.2; };
     ['pointerdown', 'wheel', 'keydown', 'touchstart'].forEach(e => addEventListener(e, skip, { passive: true, once: true }));
