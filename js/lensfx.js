@@ -148,7 +148,7 @@ void main(){
       btn.appendChild(gl);
       const d = 60 + i * 95;
       n.animate([{ clipPath: 'circle(0% at 50% -10%)', translate: '0 -3px' }, { clipPath: 'circle(140% at 50% -10%)', translate: '0 0' }],
-        { duration: 620, delay: d, easing: 'cubic-bezier(.33,0,.2,1)', fill: 'backwards' }).onfinish = () => { t.src = url; requestAnimationFrame(() => n.remove()); };
+        { duration: 720, delay: d, easing: 'cubic-bezier(.33,0,.2,1)', fill: 'backwards' }).onfinish = () => { if (!n.isConnected) return; t.src = url; requestAnimationFrame(() => n.remove()); };
       gl.animate([{ backgroundPosition: '100% 0' }, { backgroundPosition: '0% 0' }], { duration: 650, delay: d + 260, easing: 'cubic-bezier(.3,.6,.2,1)', fill: 'both' }).onfinish = () => gl.remove();
       btn.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.1) translateY(-3px)', offset: .4 }, { transform: 'scale(.97)', offset: .72 }, { transform: 'scale(1)' }],
         { duration: 560, delay: d + 80, easing: 'ease-out' });
@@ -160,7 +160,8 @@ void main(){
     const im = new Image(); im.src = url; try { await im.decode(); } catch (_) {}
     if (tok !== job) return;
     main.src = url;
-    if (anim && !reduce) flowThumbs(thumbs, url, l);
+    if (anim === 'skip') { /* thumbnail sudah dianimasikan bersamaan dengan foto utama */ }
+    else if (anim && !reduce) flowThumbs(thumbs, url, l);
     else thumbs.forEach(t => { t.parentNode && t.parentNode.querySelectorAll('.pdx-tnew,.pdx-tglint').forEach(x => x.remove()); t.src = url; });
     try { await main.decode(); } catch (_) {}
     if (tok !== job) return;
@@ -210,12 +211,20 @@ void main(){
       const prev = cur; cur = l; const tok = ++job; cancelAnimationFrame(raf); busy = true;
       if (!cv.isConnected) main.parentNode.insertBefore(cv, main.nextSibling);
       place(main); cv.style.opacity = '1';
+      // hasil akhir dirender & di-snapshot dulu → thumbnail bisa ikut berganti BERSAMAAN dengan foto utama
+      render(l, l, 1, 0, 0, [.5, .5]); const pre = l === photo ? Promise.resolve(A(name)) : snapshot(l);
       render(prev, prev, 1, 0, 0, [.5, .5]); main.style.visibility = 'hidden';
       const o = dropPoint(from), r = cv.getBoundingClientRect();
       const DROP = reduce ? 0 : 380, WAVE = reduce ? 1 : 950, SWEEP = reduce ? 1 : 700;
       if (!reduce) droplet(from, l, r.left + o[0] * r.width, r.top + o[1] * r.height, DROP);
       if (!reduce) cv.animate([{ scale: '1' }, { scale: '.985', offset: .2 }, { scale: '1.012', offset: .55 }, { scale: '1' }],
         { duration: 900, delay: DROP - 40, easing: 'cubic-bezier(.3,.7,.3,1)' });
+      let tdone = false;
+      if (!reduce) setTimeout(async () => {
+        const url = await pre; if (tok !== job) return;
+        const im = new Image(); im.src = url; try { await im.decode(); } catch (_) {}
+        if (tok !== job) return; tdone = true; flowThumbs(thumbs, url, l);
+      }, DROP + WAVE * .35);
       const t0 = performance.now() + DROP;
       const eo = x => 1 - Math.pow(1 - x, 3), eio = x => x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
       const step = now => {
@@ -223,7 +232,7 @@ void main(){
         const t = now - t0, p = Math.min(1, Math.max(0, t / WAVE)), s = Math.min(1, Math.max(0, (t - WAVE * .75) / SWEEP));
         render(prev, l, p <= 0 ? 0 : eo(p), s <= 0 || s >= 1 ? 0 : eio(s), now / 1000, o);
         if (s < 1) raf = requestAnimationFrame(step);
-        else { render(l, l, 1, 0, 0, o); show(main, thumbs, l, tok, true); }
+        else { render(l, l, 1, 0, 0, o); show(main, thumbs, l, tok, tdone ? 'skip' : true); }
       };
       raf = requestAnimationFrame(step);
     },
