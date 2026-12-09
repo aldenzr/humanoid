@@ -420,40 +420,33 @@
   if (showroom && showroom.closest('.sec.frames')) {
     const sec = showroom.closest('.sec.frames');
     sec.classList.add('m-show');
-    const DUST = Array.from({ length: 14 }, (_, i) =>
-      `<b style="left:${(8 + Math.random() * 84).toFixed(1)}%;--d:${(3 + Math.random() * 4).toFixed(2)}s;--w:${(-Math.random() * 6).toFixed(2)}s;--x:${(Math.random() * 40 - 20).toFixed(0)}px;--z:${(.5 + Math.random()).toFixed(2)}"></b>`).join('');
     const S = new Map(); // state pegas per kartu
 
     const dress = () => $$('.card', showroom).forEach(c => {
       const ph = c.querySelector('.ph'), img = ph && ph.querySelector(':scope>img');
-      if (!img || ph.querySelector('.m-beam')) return;
-      ph.insertAdjacentHTML('afterbegin', `<i class="m-beam"></i><i class="m-shelf"></i><i class="m-dust">${DUST}</i><i class="m-floor"></i>`);
-      const refl = img.cloneNode(); refl.className = 'm-refl'; refl.alt = ''; refl.removeAttribute('style');
-      const glint = document.createElement('i'); glint.className = 'm-glint';
-      glint.style.webkitMaskImage = glint.style.maskImage = `url("${img.currentSrc || img.src}")`;
-      ph.append(refl, glint);
+      if (!img || ph.querySelector('.m-floor')) return;
+      ph.insertAdjacentHTML('afterbegin', '<i class="m-floor"></i>');
       S.set(c, { y: 0, vy: 0, s: 1, vs: 0, rx: 0, vrx: 0, ry: 0, vry: 0, h: 0, vh: 0, ty: 0, ts: 1, trx: 0, try: 0, th: 0 });
     });
     dress(); new MutationObserver(dress).observe(showroom, { childList: true });
 
     // pegas: kaku & redaman dipilih agar ada sedikit "bounce" yang alami
-    const spring = (st, k, v, t, K = .075, D = .8) => { st[v] = st[v] * D + (st[t] - st[k]) * K; st[k] += st[v]; return Math.abs(st[v]) + Math.abs(st[t] - st[k]); };
-    let raf3 = 0, t0 = performance.now();
+    let fdt = 1;   // langkah waktu relatif 60fps
+    const spring = (st, k, v, t, K = .075, D = .8) => {
+      for (let i = 0, n = Math.max(1, Math.round(fdt)); i < n; i++) { st[v] = st[v] * D + (st[t] - st[k]) * K; st[k] += st[v]; }
+      return Math.abs(st[v]) + Math.abs(st[t] - st[k]);
+    };
+    const settle = st => { st.y = st.ty; st.s = st.ts; st.rx = st.trx; st.ry = st.try; st.h = st.th; st.vy = st.vs = st.vrx = st.vry = st.vh = 0; };
+    let raf3 = 0, t0 = performance.now(), last3 = 0;
     const place = (c, st) => {
-      const ph = c.querySelector('.ph'), img = ph.querySelector(':scope>img'), refl = ph.querySelector('.m-refl'), glint = ph.querySelector('.m-glint');
+      const img = c.querySelector('.ph>img');
       if (!img) return;
-      const box = { l: img.offsetLeft, t: img.offsetTop, w: img.offsetWidth, h: img.offsetHeight };
-      const tf = `translate3d(0,${st.y.toFixed(2)}px,0) perspective(900px) rotateX(${st.rx.toFixed(2)}deg) rotateY(${st.ry.toFixed(2)}deg) scale(${st.s.toFixed(4)})`;
-      const rest = st.h < .002 && Math.abs(st.y) < .05 && Math.abs(st.s - 1) < .0005 && Math.abs(st.rx) < .02 && Math.abs(st.ry) < .02;
-      img.style.transform = rest ? '' : tf;
-      Object.assign(glint.style, { left: box.l + 'px', top: box.t + 'px', width: box.w + 'px', height: box.h + 'px', transform: rest ? '' : tf });
-      // pantulan: di bawah kacamata, bergerak berlawanan saat melayang
-      Object.assign(refl.style, { left: box.l + 'px', top: box.t + box.h + 6 + 'px', width: box.w + 'px', height: box.h + 'px',
-        opacity: (st.h * .22).toFixed(3), transform: `translate3d(0,${(-st.y * .6).toFixed(2)}px,0) perspective(900px) rotateX(${(-st.rx).toFixed(2)}deg) rotateY(${st.ry.toFixed(2)}deg) scale(${st.s.toFixed(4)},${(-st.s).toFixed(4)})` });
+      img.style.transform = `translate3d(0,${st.y.toFixed(3)}px,0) perspective(900px) rotateX(${st.rx.toFixed(3)}deg) rotateY(${st.ry.toFixed(3)}deg) scale(${st.s.toFixed(5)})`;
       c.style.setProperty('--h', st.h.toFixed(3));
     };
     const tick3 = now => {
       raf3 = 0; let busy = false; const t = (now - t0) / 1000;
+      fdt = last3 ? Math.min(3, (now - last3) / 16.667) : 1; last3 = now;
       S.forEach((st, c) => {
         if (!c.isConnected) { S.delete(c); return; }
         const on = c.classList.contains('m-on');
@@ -463,18 +456,18 @@
         if (!on) { st.trx = 0; st.try = 0; }
         let e = spring(st, 'y', 'vy', 'ty') + spring(st, 's', 'vs', 'ts', .07, .78) * 40 +
           spring(st, 'rx', 'vrx', 'trx', .06, .8) + spring(st, 'ry', 'vry', 'try', .06, .8) + spring(st, 'h', 'vh', 'th', .06, .82) * 20;
+        if (!on && e < .004) settle(st);   // sangat dekat: kunci ke posisi akhir
         place(c, st);
-        if (on || e > .02) busy = true;
+        if (on || e >= .004) busy = true;
       });
-      if (busy) raf3 = requestAnimationFrame(tick3);
+      if (busy) raf3 = requestAnimationFrame(tick3); else last3 = 0;
     };
     const kick3 = () => { if (!raf3) raf3 = requestAnimationFrame(tick3); };
 
     let cur = null;
     showroom.addEventListener('pointermove', e => {
       const c = e.target.closest('.card'); if (!c || !S.has(c)) return;
-      if (cur !== c) { cur && cur.classList.remove('m-on'); cur = c; c.classList.add('m-on'); showroom.classList.add('m-any');
-        const g = c.querySelector('.m-glint'); g.classList.remove('m-sweep'); void g.offsetWidth; g.classList.add('m-sweep'); }
+      if (cur !== c) { cur && cur.classList.remove('m-on'); cur = c; c.classList.add('m-on'); showroom.classList.add('m-any'); }
       const r = c.querySelector('.ph').getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
       const st = S.get(c); st.try = (x - .5) * 26; st.trx = (.5 - y) * 16;
       c.style.setProperty('--sx', (x * 100).toFixed(1) + '%'); c.style.setProperty('--sk', ((.5 - x) * 16).toFixed(1) + 'deg');
@@ -498,8 +491,6 @@
       });
       [c.querySelector('.meta'), c.querySelector('.tags'), sec.querySelector('.row-head')].forEach(el => el && el.animate(
         [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(12px)' }], { duration: 300, easing: 'ease-in', fill: 'forwards' }));
-      // kilau terakhir sebelum berangkat
-      const g = c.querySelector('.m-glint'); g.classList.remove('m-sweep'); void g.offsetWidth; g.classList.add('m-sweep');
 
       // Sinematik (semua browser): kartu meluas jadi "studio foto", lampu meredup -> sorotan,
       // kacamata melambung ke tengah sambil memutar, kilatan cahaya, lalu pindah ke Detail.
@@ -508,18 +499,11 @@
       const end = { left: (innerWidth - W) / 2, top: (innerHeight - H) / 2 - 20, width: W, height: H };
       const EZ = 'cubic-bezier(.76,0,.18,1)', DUR = 1050;
       const stage = document.createElement('div'); stage.className = 'm-stage';
-      stage.innerHTML = '<i class="m-stage-beam"></i><i class="m-stage-streak"></i>';
       document.body.appendChild(stage);
       stage.animate([
         { clipPath: `inset(${pr.top}px ${innerWidth - pr.right}px ${innerHeight - pr.bottom}px ${pr.left}px round 10px)`, backgroundColor: 'rgba(216,212,207,0)' },
         { backgroundColor: '#d8d4cf', offset: .5 },
         { clipPath: 'inset(0px 0px 0px 0px round 0px)', backgroundColor: '#f6f6f6' }], { duration: DUR, delay: 60, easing: EZ, fill: 'both' });
-      const beam = stage.querySelector('.m-stage-beam'), streak = stage.querySelector('.m-stage-streak');
-      beam.animate([{ opacity: 0, transform: 'scaleY(.4)' }, { opacity: 1, transform: 'scaleY(1)', offset: .45 }, { opacity: 1, offset: .7 }, { opacity: 0, transform: 'scaleY(1.05)' }],
-        { duration: DUR, delay: 60, easing: 'ease-in-out', fill: 'both' });
-      streak.style.top = end.top + end.height * .42 + 'px';
-      streak.animate([{ opacity: 0, transform: 'scaleX(0)' }, { opacity: 1, transform: 'scaleX(1)', offset: .35 }, { opacity: 0, transform: 'scaleX(1.2)' }],
-        { duration: 520, delay: DUR - 260, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'both' });
       const sh = document.createElement('i'); sh.className = 'm-fly-sh';
       Object.assign(sh.style, { left: end.left + end.width * .12 + 'px', top: end.top + end.height * .92 + 'px', width: end.width * .76 + 'px', height: end.height * .22 + 'px' });
       document.body.appendChild(sh);
@@ -527,9 +511,7 @@
       const fly = document.createElement('div'); fly.className = 'm-fly-p';
       Object.assign(fly.style, { left: end.left + 'px', top: end.top + 'px', width: W + 'px', height: H + 'px' });
       const fi = img.cloneNode(); fi.removeAttribute('style'); fi.removeAttribute('class'); fi.alt = '';
-      const fg = document.createElement('i'); fg.className = 'm-glint';
-      fg.style.webkitMaskImage = fg.style.maskImage = `url("${img.currentSrc || img.src}")`;
-      fly.append(fi, fg); document.body.appendChild(fly); img.style.visibility = 'hidden';
+      fly.append(fi); document.body.appendChild(fly); img.style.visibility = 'hidden';
       const sx = r.width / W, dx = r.left - end.left, dy = r.top - end.top;
       fly.animate([
         { transform: `translate(${dx}px,${dy}px) scale(${sx}) perspective(1200px) rotateY(0deg) rotateZ(0deg)`, filter: 'blur(0px)' },
@@ -537,7 +519,6 @@
         { transform: `translate(${dx * .4}px,${dy * .4 - 70}px) scale(${(sx + 1) * .5}) perspective(1200px) rotateY(-28deg) rotateZ(-5deg)`, filter: 'blur(1.5px)', offset: .55 },
         { transform: 'translate(0px,0px) scale(1) perspective(1200px) rotateY(0deg) rotateZ(0deg)', filter: 'blur(0px)' }],
         { duration: DUR, delay: 60, easing: 'cubic-bezier(.6,0,.25,1)', fill: 'both' });
-      setTimeout(() => fg.classList.add('m-sweep'), DUR - 300);
       try { sessionStorage.setItem('m-prod', JSON.stringify({ src: img.currentSrc || img.src, rect: end, t: Date.now() })); } catch (_) {}
       // transisi bawaan browser dimatikan untuk navigasi ini (panggung kita yang menyambung ke Detail)
       const nvt = document.createElement('style'); nvt.className = 'm-nvt'; nvt.textContent = '@view-transition{navigation:none}'; document.head.appendChild(nvt);
@@ -562,7 +543,7 @@
         if (best !== cur) {
           cur && cur.classList.remove('m-on'); cur = best;
           if (best && S.has(best)) { best.classList.add('m-on'); showroom.classList.add('m-any'); best.style.setProperty('--sx', '50%'); best.style.setProperty('--sk', '0deg');
-            const g = best.querySelector('.m-glint'); if (g) { g.classList.remove('m-sweep'); void g.offsetWidth; g.classList.add('m-sweep'); } }
+          }
           else showroom.classList.remove('m-any');
         }
         if (best && S.has(best)) { const r = best.getBoundingClientRect(), off = (r.left + r.width / 2 - cx) / r.width; const st = S.get(best); st.try = Math.max(-14, Math.min(14, off * 30)); st.trx = 4; }

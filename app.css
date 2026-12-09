@@ -1109,3 +1109,6 @@ html.m-intro{overflow:hidden}
 .m-shop-pre body::before{content:"";position:fixed;inset:0;z-index:9997;background:#0d0d0d;pointer-events:none;animation:mShopFail .4s 4s forwards}
 @keyframes mShopFail{to{opacity:0;visibility:hidden}}
 .m-shop-lb{position:fixed;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:inherit;white-space:nowrap}
+/* Showroom: transform kacamata sepenuhnya dikendalikan pegas JS (tanpa transisi/hover CSS yang bentrok) */
+.m-show .ph>img,.m-show .card:hover .ph>img{transition:none}
+.m-show .card:hover .ph>img:not([style*="transform"]){transform:none}
