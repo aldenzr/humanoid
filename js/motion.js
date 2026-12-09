@@ -1051,6 +1051,82 @@ void main(){
       else { const x0 = st.ax, a0 = st.aa, t0 = performance.now(); const back = now => { const p = clamp((now - t0) / 650), e = 1 - Math.pow(1 - p, 3) * Math.cos(p * 4.5); st.ax = x0 * (1 - e); st.aa = a0 * (1 - p); if (p < 1 && !drag.on) requestAnimationFrame(back); }; requestAnimationFrame(back); }
     };
     sg.addEventListener('pointerup', up); sg.addEventListener('pointercancel', up);
+
+    // "Shop Now" → Detail: "Prizm Shift".
+    // Tombol ditekan, teks runtuh per kata, foto model menyelam; kacamata terangkat lalu
+    // berputar 360° ke tengah sementara gelombang warna lensa produk (Prizm) meledak dari
+    // kacamata dan menyapu layar jadi studio putih; kilatan cahaya, lalu mendarat di
+    // foto utama halaman Detail (disambung bagian 18b). Hanya transform & opacity.
+    let sGoing = false;
+    btn.addEventListener('click', e => {
+      if (sGoing || e.metaKey || e.ctrlKey || e.shiftKey) return;
+      e.preventDefault(); sGoing = true;
+      if (tr) finish();
+      sutroSec.classList.add('m-hold'); bars.forEach(b => b.classList.remove('m-run'));
+      const MOB = matchMedia('(max-width:767px)').matches, EZ = 'cubic-bezier(.76,0,.18,1)', DUR = 1250, v = V[cur];
+      const rgb = (c, k = 1, w = 0) => `rgb(${c.map(x => Math.round((x * k * (1 - w) + w) * 255)).join(',')})`;
+      // 1) tombol menekan lalu pudar
+      btn.animate([{ transform: 'scale(1)' }, { transform: 'scale(.93)', offset: .35 }, { transform: 'scale(1)' }], { duration: 420, easing: 'cubic-bezier(.3,1.4,.5,1)' });
+      btn.animate([{ opacity: 1 }, { opacity: 1, offset: .5 }, { opacity: 0 }], { duration: 640, easing: 'ease-in', fill: 'forwards' });
+      // 2) kata-kata runtuh bergelombang
+      tTok++; tEls.forEach(t => { t.el.innerHTML = t.wrapped; });
+      $$('.m-w', copy).forEach((w, i) => w.animate([{ transform: 'translateY(0px) rotate(0deg)', opacity: 1 }, { transform: `translateY(${34 + (i % 3) * 8}px) rotate(${(i % 2 ? 1 : -1) * 6}deg)`, opacity: 0 }],
+        { duration: 520, delay: 40 + Math.min(i, 36) * 9, easing: 'cubic-bezier(.55,0,.8,.3)', fill: 'forwards' }));
+      $$('.bars', sutroSec).forEach(b => b.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: 'forwards' }));
+      // 3) foto model menyelam & meredup
+      [sideImg, side.querySelector('.m-side-cv')].forEach(el => el && el.animate([{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(1.22)', opacity: .35 }],
+        { duration: DUR, easing: EZ, fill: 'forwards' }));
+      // 4) kacamata terbang
+      const r = sg.getBoundingClientRect();
+      const W = Math.min(innerWidth * (MOB ? .86 : .52), 760), H = W * r.height / r.width;
+      const end = { left: (innerWidth - W) / 2, top: (innerHeight - H) / 2 - 20, width: W, height: H };
+      const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      // gelombang Prizm: warna lensa → warna lensa terang → studio putih
+      const R = Math.hypot(Math.max(cx, innerWidth - cx), Math.max(cy, innerHeight - cy)) + 40;
+      [[rgb(v.c, .55), 0], [rgb(v.c, 1, .15), 120], ['#f6f6f6', 250]].forEach(([col, dl], i) => {
+        const w = document.createElement('div'); w.className = 'm-stage m-prizm';
+        Object.assign(w.style, { inset: 'auto', left: cx - R + 'px', top: cy - R + 'px', width: 2 * R + 'px', height: 2 * R + 'px', borderRadius: '50%', background: col, zIndex: 9995 + i, willChange: 'transform' });
+        document.body.appendChild(w);
+        w.animate([{ transform: 'scale(0)' }, { transform: 'scale(1)' }], { duration: 900, delay: 260 + dl, easing: 'cubic-bezier(.6,0,.2,1)', fill: 'both' });
+      });
+      const streak = document.createElement('div'); streak.className = 'm-stage m-prizm'; streak.style.background = 'transparent'; streak.style.zIndex = 9998;
+      streak.innerHTML = '<i class="m-stage-streak"></i>'; document.body.appendChild(streak);
+      const sk = streak.firstChild; sk.style.top = end.top + end.height * .42 + 'px';
+      sk.animate([{ opacity: 0, transform: 'scaleX(0)' }, { opacity: 1, transform: 'scaleX(1)', offset: .35 }, { opacity: 0, transform: 'scaleX(1.2)' }],
+        { duration: 560, delay: DUR - 220, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'both' });
+      const sh = document.createElement('i'); sh.className = 'm-fly-sh';
+      Object.assign(sh.style, { left: end.left + end.width * .12 + 'px', top: end.top + end.height * .92 + 'px', width: end.width * .76 + 'px', height: end.height * .22 + 'px' });
+      document.body.appendChild(sh);
+      sh.animate([{ opacity: 0, transform: 'scale(.4)' }, { opacity: 0, offset: .55 }, { opacity: 1, transform: 'scale(1)' }], { duration: DUR, delay: 80, easing: EZ, fill: 'both' });
+      const fly = document.createElement('div'); fly.className = 'm-fly-p';
+      Object.assign(fly.style, { left: end.left + 'px', top: end.top + 'px', width: W + 'px', height: H + 'px' });
+      const fi = new Image(); fi.src = new URL(v.src, location.href).href; fi.alt = '';
+      const fg = document.createElement('i'); fg.className = 'm-glint';
+      fg.style.webkitMaskImage = fg.style.maskImage = `url("${fi.src}")`;
+      fly.append(fi, fg); document.body.appendChild(fly);
+      sg.style.visibility = 'hidden'; cv.style.visibility = 'hidden';
+      const sx = r.width / W, dx = r.left - end.left, dy = r.top - end.top;
+      const T = (x, y, s, ry, rz) => `translate(${x}px,${y}px) scale(${s}) perspective(1200px) rotateY(${ry}deg) rotateZ(${rz}deg)`;
+      fly.animate([
+        { transform: T(dx, dy, sx, 0, 0) },
+        { transform: T(dx, dy + 12, sx * .94, 0, 0), offset: .12 },
+        { transform: T(dx, dy - 40, sx * 1.08, -20, -4), offset: .3 },
+        { transform: T(dx * .35, dy * .35 - 60, (sx + 1) * .55, -250, 3), offset: .7 },
+        { transform: T(0, 0, 1, -360, 0) }],
+        { duration: DUR, delay: 80, easing: 'cubic-bezier(.55,0,.2,1)', fill: 'both' });
+      setTimeout(() => fg.classList.add('m-sweep'), DUR - 200);
+      try { sessionStorage.setItem('m-prod', JSON.stringify({ src: fi.src, rect: end, t: Date.now() })); } catch (_) {}
+      const nvt = document.createElement('style'); nvt.className = 'm-nvt'; nvt.textContent = '@view-transition{navigation:none}'; document.head.appendChild(nvt);
+      document.documentElement.classList.add('m-going');
+      setTimeout(() => { location.href = btn.href; }, DUR + 420);
+    });
+    addEventListener('pageshow', e => {
+      if (!e.persisted || !sGoing) return;
+      sGoing = false; document.documentElement.classList.toggle('m-going', false); sutroSec.classList.remove('m-hold');
+      $$('.m-prizm,.m-fly-p,.m-fly-sh,style.m-nvt').forEach(x => x.remove());
+      [btn, sideImg, side.querySelector('.m-side-cv'), ...$$('.bars', sutroSec)].forEach(el => el && el.getAnimations().forEach(a => a.cancel()));
+      tEls.forEach(t => { t.el.innerHTML = t.orig; }); sg.style.visibility = cv.style.visibility = ''; setBar(cur);
+    });
   }
   // ======================================================================
   // 21. HERO — "Hero hidup" + INTRO sinematik (semirip jjettas.com)
