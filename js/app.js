@@ -3,6 +3,16 @@
 ['pageswap', 'pagereveal'].forEach(ev => addEventListener(ev, e => {
   const vt = e.viewTransition; if (vt) ['ready', 'finished', 'updateCallbackDone'].forEach(k => vt[k] && vt[k].catch(() => {}));
 }));
+addEventListener('pagereveal', e => {
+  if (!e.viewTransition) return;
+  const r = document.documentElement; r.classList.add('m-vt-arrive');
+  e.viewTransition.finished.then(() => r.classList.remove('m-vt-arrive'), () => r.classList.remove('m-vt-arrive'));
+});
+// navbar: garis bawah langsung pindah ke link yang diklik (umpan balik instan saat halaman berikut dimuat)
+document.addEventListener('click', e => {
+  const a = e.target.closest('.nav .links a'); if (!a || a.classList.contains('on') || e.metaKey || e.ctrlKey || e.shiftKey) return;
+  a.parentElement.querySelectorAll('a.on').forEach(x => x.classList.remove('on')); a.classList.add('on');
+});
 const A = n => `assets/${n}`;
 const money = n => '$' + Number(n).toFixed(2);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

@@ -896,10 +896,27 @@ html.lenis,html.lenis body{height:auto}
   @view-transition{navigation:auto}
 }
 .m-vt body.m-page-in{animation:none}
-::view-transition-old(root){animation:mVtOut .55s cubic-bezier(.4,0,.2,1) both}
-::view-transition-new(root){animation:mVtIn .75s cubic-bezier(.2,.75,.15,1) .08s both}
-@keyframes mVtOut{to{opacity:0;transform:scale(.985)}}
-@keyframes mVtIn{from{opacity:0;transform:translateY(28px)}}
+/* halaman: berurutan (keluar dulu, lalu masuk) → tidak ada dua layout bertumpuk */
+::view-transition-old(root){animation:mVtOut .26s cubic-bezier(.4,0,1,1) both}
+::view-transition-new(root){animation:mVtIn .6s cubic-bezier(.16,1,.3,1) .3s both}
+@keyframes mVtOut{to{opacity:0;transform:translateY(-10px)}}
+@keyframes mVtIn{from{opacity:0;transform:translateY(18px)}}
+/* banner foto (Shop ↔ About): foto melebur di tempat; dari/ke halaman tanpa banner: pudar */
+.hero.banner{view-transition-name:m-banner}
+::view-transition-group(m-banner){animation-duration:.7s;animation-timing-function:cubic-bezier(.65,0,.35,1)}
+::view-transition-old(m-banner),::view-transition-new(m-banner){height:100%;width:100%;object-fit:cover;animation-duration:.7s;animation-timing-function:cubic-bezier(.65,0,.35,1)}
+::view-transition-old(m-banner):only-child{animation:mVtOut .26s cubic-bezier(.4,0,1,1) both}
+::view-transition-new(m-banner):only-child{animation:mVtBanIn .7s cubic-bezier(.16,1,.3,1) .3s both}
+@keyframes mVtBanIn{from{opacity:0;transform:scale(1.03)}}
+/* judul banner: yang lama naik keluar, yang baru naik masuk (tidak bertumpuk) */
+.hero.banner h1{view-transition-name:m-title}
+::view-transition-group(m-title){animation-duration:.6s}
+::view-transition-old(m-title){animation:mVtTitOut .3s cubic-bezier(.4,0,1,1) both}
+::view-transition-new(m-title){animation:mVtTitIn .65s cubic-bezier(.16,1,.3,1) .28s both}
+@keyframes mVtTitOut{to{opacity:0;transform:translateY(-22px)}}
+@keyframes mVtTitIn{from{opacity:0;transform:translateY(26px)}}
+/* datang lewat transisi: animasi masuk bawaan tidak diputar dua kali */
+.m-vt-arrive .nav-overlay,.m-vt-arrive .hero.banner h1{animation:none!important}
 /* kacamata: Home → foto utama Detail */
 .m-vt-prod .pdx-media .main{view-transition-name:m-prod}
 ::view-transition-group(m-prod){animation-duration:1.05s;animation-timing-function:cubic-bezier(.75,0,.12,1);z-index:50}
