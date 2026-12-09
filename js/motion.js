@@ -509,11 +509,18 @@
       const end = { left: (innerWidth - W) / 2, top: (innerHeight - H) / 2 - 20, width: W, height: H };
       const EZ = 'cubic-bezier(.76,0,.18,1)', DUR = 1050;
       const stage = document.createElement('div'); stage.className = 'm-stage';
+      stage.innerHTML = '<i class="m-stage-beam"></i><i class="m-stage-streak"></i>';
       document.body.appendChild(stage);
       stage.animate([
         { clipPath: `inset(${pr.top}px ${innerWidth - pr.right}px ${innerHeight - pr.bottom}px ${pr.left}px round 10px)`, backgroundColor: 'rgba(216,212,207,0)' },
         { backgroundColor: '#d8d4cf', offset: .5 },
         { clipPath: 'inset(0px 0px 0px 0px round 0px)', backgroundColor: '#f6f6f6' }], { duration: DUR, delay: 60, easing: EZ, fill: 'both' });
+      const beam = stage.querySelector('.m-stage-beam'), streak = stage.querySelector('.m-stage-streak');
+      beam.animate([{ opacity: 0, transform: 'scaleY(.4)' }, { opacity: 1, transform: 'scaleY(1)', offset: .45 }, { opacity: 1, offset: .7 }, { opacity: 0, transform: 'scaleY(1.05)' }],
+        { duration: DUR, delay: 60, easing: 'ease-in-out', fill: 'both' });
+      streak.style.top = end.top + end.height * .42 + 'px';
+      streak.animate([{ opacity: 0, transform: 'scaleX(0)' }, { opacity: 1, transform: 'scaleX(1)', offset: .35 }, { opacity: 0, transform: 'scaleX(1.2)' }],
+        { duration: 520, delay: DUR - 260, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'both' });
       const sh = document.createElement('i'); sh.className = 'm-fly-sh';
       Object.assign(sh.style, { left: end.left + end.width * .12 + 'px', top: end.top + end.height * .92 + 'px', width: end.width * .76 + 'px', height: end.height * .22 + 'px' });
       document.body.appendChild(sh);
@@ -521,7 +528,9 @@
       const fly = document.createElement('div'); fly.className = 'm-fly-p';
       Object.assign(fly.style, { left: end.left + 'px', top: end.top + 'px', width: W + 'px', height: H + 'px' });
       const fi = img.cloneNode(); fi.removeAttribute('style'); fi.removeAttribute('class'); fi.alt = '';
-      fly.append(fi); document.body.appendChild(fly); img.style.visibility = 'hidden';
+      const fg = document.createElement('i'); fg.className = 'm-glint';
+      fg.style.webkitMaskImage = fg.style.maskImage = `url("${img.currentSrc || img.src}")`;
+      fly.append(fi, fg); document.body.appendChild(fly); img.style.visibility = 'hidden';
       const sx = r.width / W, dx = r.left - end.left, dy = r.top - end.top;
       fly.animate([
         { transform: `translate(${dx}px,${dy}px) scale(${sx}) perspective(1200px) rotateY(0deg) rotateZ(0deg)`, filter: 'blur(0px)' },
@@ -529,6 +538,7 @@
         { transform: `translate(${dx * .4}px,${dy * .4 - 70}px) scale(${(sx + 1) * .5}) perspective(1200px) rotateY(-28deg) rotateZ(-5deg)`, filter: 'blur(1.5px)', offset: .55 },
         { transform: 'translate(0px,0px) scale(1) perspective(1200px) rotateY(0deg) rotateZ(0deg)', filter: 'blur(0px)' }],
         { duration: DUR, delay: 60, easing: 'cubic-bezier(.6,0,.25,1)', fill: 'both' });
+      setTimeout(() => fg.classList.add('m-sweep'), DUR - 300);
       try { sessionStorage.setItem('m-prod', JSON.stringify({ src: img.currentSrc || img.src, rect: end, t: Date.now() })); } catch (_) {}
       // transisi bawaan browser dimatikan untuk navigasi ini (panggung kita yang menyambung ke Detail)
       const nvt = document.createElement('style'); nvt.className = 'm-nvt'; nvt.textContent = '@view-transition{navigation:none}'; document.head.appendChild(nvt);
