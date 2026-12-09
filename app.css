@@ -1022,3 +1022,12 @@ html.m-intro{overflow:hidden}
 /* Airbrake: masuk sinematik saat section terlihat */
 .motion .sec.air.m-air-wait .air-copy>*,.motion .sec.air.m-air-wait .tag,.motion .sec.air.m-air-wait .dot,.motion .sec.air.m-air-wait .abs[src$="23e4a.svg"]{opacity:0}
 .m-air-ring{position:absolute;inset:0;border-radius:50%;border:1.5px solid rgba(255,255,255,.9);box-shadow:0 0 14px rgba(255,255,255,.6);pointer-events:none}
+
+/* Airbrake (desktop): foto dibalik & di-crop sesuai desain Figma (wajah + goggle di kiri).
+   Ukuran foto mengikuti grid 1440 yang sama dengan teks/garis hotspot, jadi goggle selalu
+   tepat di ujung garis di semua lebar layar; layar > ~1700px foto membesar dari titik goggle. */
+@media (min-width:768px){
+  .sec.air{--aw:max(2193px,calc(97.2vw + 533px));--ao:max(0px,calc(50% - 720px))}
+  .sec.air .bg{inset:auto;left:calc(var(--ao) + 446px - var(--aw) * .4856);top:calc(326px - var(--aw) * .2075);
+    width:var(--aw);height:auto;max-width:none;object-fit:fill;transform-origin:61% 17%}
+}
