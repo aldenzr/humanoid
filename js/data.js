@@ -22,9 +22,9 @@ const base = {
 };
 // [id, gambar, w, h, new, sale, uses, genders, sizes, tiers]
 const SHOP = [
-  ['s1', '07437.webp', 328, 164, 0, 0, ['Cycling', 'Running'], ['Male', 'Female'], ['S', 'M', 'L'], [15]],
-  ['s2', '48c8b.webp', 328, 164, 1, 1, ['Cycling', 'Casual'], ['Male'], ['S', 'M'], [15, 30]],
-  ['s3', '31d06.webp', 340, 194, 1, 0, ['Cycling', 'Casual'], ['Male', 'Female'], ['S', 'L', 'XL'], [15]],
+  ['s1', '07437-nr.webp', 328, 164, 0, 0, ['Cycling', 'Running'], ['Male', 'Female'], ['S', 'M', 'L'], [15]],
+  ['s2', '48c8b-nr.webp', 328, 164, 1, 1, ['Cycling', 'Casual'], ['Male'], ['S', 'M'], [15, 30]],
+  ['s3', '31d06-nr.webp', 340, 194, 1, 0, ['Cycling', 'Casual'], ['Male', 'Female'], ['S', 'L', 'XL'], [15]],
   ['s4', '1945c.webp', 220, 132, 0, 1, ['Cycling', 'Motorbike'], ['Male'], ['S', 'M', 'L', 'XL'], [15, 50]],
   ['s5', '299f7.webp', 220, 132, 0, 0, ['Cycling', 'Ice Skating'], ['Male', 'Female'], ['S', 'M'], [15]],
   ['s6', 'dd7d3.webp', 220, 132, 1, 1, ['Cycling', 'Motorbike'], ['Male'], ['S', 'XL'], [15, 30]],
@@ -42,12 +42,12 @@ const SHOP = [
 
 // Produk yang tidak tampil di grid Shop, tapi dipakai di Detail / Cart (sesuai desain)
 const EXTRA = [
-  { id: 's14', img: 'e0260.webp', w: 328, h: 164, isNew: 0, name: 'Sutro Lite Players', price: 89, base: 128, discount: 15 },
-  { id: 'airbrake-mx', img: '07437.webp', detailImg: 'b5f7f.webp', w: 328, h: 164, isNew: 0, name: 'Airbrake® MX Goggles', price: 180, base: 210, discount: 15, collection: 'Players Collection' },
+  { id: 's14', img: 'e0260-nr.webp', w: 328, h: 164, isNew: 0, name: 'Sutro Lite Players', price: 89, base: 128, discount: 15 },
+  { id: 'airbrake-mx', img: '07437-nr.webp', detailImg: 'b5f7f.webp', w: 328, h: 164, isNew: 0, name: 'Airbrake® MX Goggles', price: 180, base: 210, discount: 15, collection: 'Players Collection' },
   { id: 'frogskins-hybrid', img: '1945c.webp', w: 220, h: 132, isNew: 0, name: 'Frogskins™ Hybrid Fabio Quartararo Signature Series', price: 180, base: 210, discount: 15 },
   { id: 'airbrake-50th', img: '299f7.webp', w: 220, h: 132, isNew: 0, name: 'Airbrake® MX Goggles 50th Anniversary', price: 180, base: 210, discount: 15, lenses: ['Sunrise coming', 'Blue Lagoon', 'Orange'] },
   { id: 'oframe-mx', img: 'dd7d3.webp', w: 220, h: 132, isNew: 0, name: 'O-Frame® MX Goggles', price: 180, base: 210, discount: 15, lenses: ['Red Black', 'Blue Lagoon', 'Orange'] },
-  { id: 'bxtr-motogp', img: '48c8b.webp', w: 328, h: 164, isNew: 0, name: 'BXTR MotoGP™ Collection', price: 180, base: 210, discount: 15 }
+  { id: 'bxtr-motogp', img: '48c8b-nr.webp', w: 328, h: 164, isNew: 0, name: 'BXTR MotoGP™ Collection', price: 180, base: 210, discount: 15 }
 ].map(p => ({ ...base, uses: ['Motorbike'], genders: GENDERS, tiers: [15], use: 'Motorbike', hidden: true, ...p }));
 
 const PRODUCTS = [...SHOP, ...EXTRA];

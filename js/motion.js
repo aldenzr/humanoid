@@ -762,7 +762,7 @@
     const V = [
       // kacamata + palet lensa (gelap, tengah, terang, aksen tepi) untuk lensa di wajah model
       { id: 's1', src: sg.getAttribute('src'), c: [1, .28, .62], pal: null },
-      { id: 's2', src: 'assets/48c8b.webp', c: [.25, .75, 1], pal: [[.05, .2, .58], [.2, .66, 1], [.66, 1, 1], [.66, .45, 1]] },
+      { id: 's2', src: 'assets/48c8b-nr.webp', c: [.25, .75, 1], pal: [[.05, .2, .58], [.2, .66, 1], [.66, 1, 1], [.66, .45, 1]] },
       { id: 's10', src: 'assets/c914d.webp', c: [1, .62, .12], pal: [[.55, .27, .02], [.98, .66, .14], [1, .94, .6], [1, .5, .1]] }
     ];
     const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
