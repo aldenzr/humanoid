@@ -82,3 +82,15 @@
 
 /* design buttons: 270x52 in Sutro / Airbrake, full width in Find */
 .sec.sutro .btn,.sec.air .btn,.sec.find .btn{height:52px}
+
+/* ===== Animasi versi sentuh (sama seperti desktop, disesuaikan untuk HP) ===== */
+/* Shop by category: ruang untuk kipas kartu supaya tidak terpotong saat berayun */
+.sec.cats .catrow{padding-top:16px;padding-bottom:96px;margin-top:8px;margin-bottom:-96px}
+/* Airbrake: titik hotspot di goggle → ketuk untuk zoom + panel produk */
+.sec.air .dot{display:block;left:calc(50% + 2px);top:226px;width:36px;height:36px;z-index:3}
+.sec.air .m-vig{display:block}
+.sec.air .m-hot{display:block;left:16px!important;right:16px;top:auto!important;bottom:16px;width:auto;padding:18px;z-index:4}
+.sec.air .m-hot h3{font-size:20px;line-height:26px;margin-top:8px}
+.sec.air .m-hot p{display:none}
+.sec.air.m-zoom .tag{opacity:0;transform:translateY(-12px);pointer-events:none;transition:opacity .4s,transform .5s}
+.sec.air.m-zoom .bg{transform:scale(1.5)}

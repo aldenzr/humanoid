@@ -190,7 +190,7 @@
     title.innerHTML = title.textContent.trim().split(/\s+/).map((w, i) => `<span class="m-word" style="--i:${i}">${w}</span>`).join(' ');
     new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting) { title.classList.add('m-words-in'); o.disconnect(); } }), { threshold: .6 }).observe(title);
 
-    const mid = (cards.length - 1) / 2;
+    const mid = (cards.length - 1) / 2, CMOB = matchMedia('(max-width:767px)').matches;
     const st = cards.map(() => ({ p: 0, rx: 0, ry: 0, tx: 0, ty: 0, hov: 0, th: 0 }));
     let target = 0, raf = 0;
     const ease = t => 1 - Math.pow(1 - t, 3);
@@ -210,7 +210,7 @@
         if (k < .001 && Math.abs(s.rx) < .01 && Math.abs(s.ry) < .01 && s.hov < .001) {
           c.style.transform = ''; c.style.filter = ''; c.style.opacity = ''; c.style.removeProperty('--hov'); return;
         }
-        const rot = d * 14 * k, lift = (90 + Math.abs(d) * 50) * k, blur = 10 * k;
+        const rot = d * (CMOB ? 7 : 14) * k, lift = (CMOB ? 46 + Math.abs(d) * 18 : 90 + Math.abs(d) * 50) * k, blur = 10 * k;
         c.style.transform = `translateY(${lift - s.hov * 10}px) rotate(${rot}deg) perspective(900px) rotateX(${s.rx}deg) rotateY(${s.ry}deg) scale(${1 - .08 * k + s.hov * .02})`;
         c.style.filter = blur > .05 ? `blur(${blur}px)` : '';
         c.style.opacity = String(Math.min(1, .15 + ease(s.p) * 1.2));
@@ -231,6 +231,22 @@
       });
       c.addEventListener('pointerleave', () => { st[i].tx = st[i].ty = 0; st[i].th = 0; kick(); });
     });
+    // Layar sentuh: kartu di tengah baris otomatis 'disorot' (miring 3D + kilau) seperti hover di desktop
+    if (!matchMedia('(pointer:fine)').matches) {
+      let cq = 0;
+      const pickC = () => {
+        cq = 0; const sr = cats.getBoundingClientRect(), vis = sr.top < innerHeight * .7 && sr.bottom > innerHeight * .3, cx = innerWidth / 2;
+        let bi = -1, bd = 1e9;
+        if (vis) cards.forEach((c, i) => { const r = c.getBoundingClientRect(), d = Math.abs(r.left + r.width / 2 - cx); if (d < bd) { bd = d; bi = i; } });
+        cards.forEach((c, i) => { const on = i === bi; st[i].th = on ? 1 : 0;
+          if (on) { const r = c.getBoundingClientRect(), off = (r.left + r.width / 2 - cx) / r.width; st[i].ty = Math.max(-8, Math.min(8, off * 18)); st[i].tx = 3;
+            c.style.setProperty('--mx', (50 - off * 60) + '%'); c.style.setProperty('--my', '30%'); }
+          else { st[i].tx = st[i].ty = 0; } });
+        kick();
+      };
+      const qc = () => { if (!cq) cq = requestAnimationFrame(pickC); };
+      row.addEventListener('scroll', qc, { passive: true }); addEventListener('scroll', qc, { passive: true }); qc();
+    }
 
     // ---------- 16. Klik kartu: kartu "terbang" jadi banner halaman Shop ----------
     let flying = false;
@@ -456,6 +472,29 @@
       going = false; root.classList.toggle('m-going', false); $$('.m-prod-fly,.m-veil,.m-stage,.m-fly-p,.m-fly-sh,style.m-nvt').forEach(x => x.parentNode.removeChild(x));
       $$('.card, .card *, .row-head', sec).forEach(x => { x.getAnimations().forEach(a => a.cancel()); x.style.visibility = ''; x.style.viewTransitionName = ''; });
     });
+
+    // Layar sentuh (tanpa hover): sorotan lampu otomatis pada kartu yang ada di tengah
+    // layar saat baris digeser / halaman di-scroll — efek sama seperti hover di desktop.
+    if (!matchMedia('(pointer:fine)').matches) {
+      let pq = 0;
+      const pick = () => {
+        pq = 0; if (going) return;
+        const sr = sec.getBoundingClientRect(), vis = sr.top < innerHeight * .72 && sr.bottom > innerHeight * .3;
+        let best = null, bd = 1e9; const cx = innerWidth / 2;
+        if (vis) $$('.card', showroom).forEach(c => { const r = c.getBoundingClientRect(), d = Math.abs(r.left + r.width / 2 - cx); if (d < bd) { bd = d; best = c; } });
+        if (best !== cur) {
+          cur && cur.classList.remove('m-on'); cur = best;
+          if (best && S.has(best)) { best.classList.add('m-on'); showroom.classList.add('m-any'); best.style.setProperty('--sx', '50%'); best.style.setProperty('--sk', '0deg');
+            const g = best.querySelector('.m-glint'); if (g) { g.classList.remove('m-sweep'); void g.offsetWidth; g.classList.add('m-sweep'); } }
+          else showroom.classList.remove('m-any');
+        }
+        if (best && S.has(best)) { const r = best.getBoundingClientRect(), off = (r.left + r.width / 2 - cx) / r.width; const st = S.get(best); st.try = Math.max(-14, Math.min(14, off * 30)); st.trx = 4; }
+        kick3();
+      };
+      const q = () => { if (!pq) pq = requestAnimationFrame(pick); };
+      showroom.addEventListener('scroll', q, { passive: true }); addEventListener('scroll', q, { passive: true });
+      new MutationObserver(q).observe(showroom, { childList: true }); q();
+    }
   }
 
   // ---------- Kursor "View" di atas kartu (hanya mouse) ----------
@@ -564,7 +603,8 @@
     const open = () => {
       const ar = air.getBoundingClientRect(), dr = dot.getBoundingClientRect();
       const fx = dr.left - ar.left + dr.width / 2, fy = dr.top - ar.top + dr.height / 2;
-      bg.style.transformOrigin = `${fx - 120}px ${fy + 40}px`;
+      const amob = matchMedia('(max-width:767px)').matches; // mobile: foto digeser/di-crop → titik fokus relatif ke foto
+      bg.style.transformOrigin = `${fx - bg.offsetLeft - (amob ? 0 : 120)}px ${fy - bg.offsetTop + (amob ? 0 : 40)}px`;
       air.style.setProperty('--fx', fx + 'px'); air.style.setProperty('--fy', fy + 'px');
       air.classList.add('m-zoom');
       // riak cahaya dari titik
@@ -874,7 +914,11 @@ void main(){
     const pos = e => { const r = cv.getBoundingClientRect(); st.mx = e.clientX - r.left; st.my = e.clientY - r.top; };
     sg.addEventListener('pointerenter', e => { if (!draw || !matchMedia('(pointer:fine)').matches) return; pos(e); st.tmz = 1; kick(); });
     sg.addEventListener('pointermove', e => { if (draw) pos(e); });
-    sg.addEventListener('pointerleave', () => { st.tmz = 0; });
+    sg.addEventListener('pointerleave', e => { if (e.pointerType !== 'touch') st.tmz = 0; });
+    // layar sentuh: riak muncul di titik sentuhan & mengikuti jari, memudar setelah dilepas
+    let rt = 0;
+    sg.addEventListener('pointerdown', e => { if (!draw || e.pointerType === 'mouse') return; clearTimeout(rt); pos(e); st.tmz = 1; kick(); });
+    ['pointerup', 'pointercancel'].forEach(n => sg.addEventListener(n, e => { if (e.pointerType === 'mouse') return; clearTimeout(rt); rt = setTimeout(() => { st.tmz = 0; }, 700); }));
 
     // drag / swipe: kaca molor mengikuti tangan, lepas → lanjut ke berikutnya
     const drag = { on: false, sx: 0, dx: 0, lx: 0, lt: 0, v: 0 };
