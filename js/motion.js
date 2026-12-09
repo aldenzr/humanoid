@@ -1635,6 +1635,83 @@ void main(){
     requestAnimationFrame(frame);
   })();
   // ======================================================================
+  // 23. AIRBRAKE — salju
+  //     Sebelum "Open": salju tipis turun pelan (3 lapis kedalaman).
+  //     Setelah "Open" (m-zoom): angin menerpa — salju makin rapat & cepat,
+  //     butiran jadi garis gerak (streak), beberapa kepingan besar buram
+  //     melayang dekat "kamera". Close → kembali tenang (transisi halus).
+  //     Satu kanvas 2D, sprite pra-render, berhenti saat section tak terlihat.
+  // ======================================================================
+  (() => {
+    const air = document.querySelector('.sec.air'); if (!air) return;
+    const cv = document.createElement('canvas'); cv.className = 'm-snow'; cv.setAttribute('aria-hidden', 'true');
+    const anchor = air.querySelector('.in'); air.insertBefore(cv, anchor);
+    const ctx = cv.getContext('2d');
+    const MOB = matchMedia('(max-width:767px)').matches, DPR = Math.min(devicePixelRatio || 1, 1.5);
+    // sprite kepingan (lembut) — digambar sekali
+    const sp = document.createElement('canvas'); sp.width = sp.height = 64; const sx = sp.getContext('2d');
+    const g = sx.createRadialGradient(32, 32, 0, 32, 32, 32);
+    g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.35, 'rgba(255,255,255,.85)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+    sx.fillStyle = g; sx.fillRect(0, 0, 64, 64);
+    let W = 0, H = 0;
+    const size = () => { W = air.clientWidth; H = air.clientHeight; cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); };
+    size(); addEventListener('resize', size, { passive: true });
+    const N = MOB ? 70 : 140, BASE = MOB ? 34 : 64, NB = MOB ? 4 : 7;
+    const rnd = (a, b) => a + Math.random() * (b - a);
+    const mk = (f, top) => {
+      const z = Math.random() ** 1.6;                      // 0 = jauh, 1 = dekat
+      Object.assign(f, { x: rnd(-40, W + 40), y: top ? rnd(-40, -4) : rnd(-20, H), z,
+        r: .9 + z * 2.5, vy: 14 + z * 34, sw: rnd(0, 6.28), sf: rnd(.4, 1.1), sa: rnd(6, 18) * (.4 + z), a: .32 + z * .55 });
+      return f;
+    };
+    const F = Array.from({ length: N }, (_, i) => Object.assign(mk({}, false), { i }));
+    const B = Array.from({ length: NB }, () => ({ x: rnd(0, W), y: rnd(0, H), r: rnd(14, 34), vx: rnd(30, 70), vy: rnd(18, 40), a: rnd(.08, .2), ph: rnd(0, 6.28) }));
+    let k = 0, kt = 0, run = false, vis = false, raf = 0, lt = 0, t = 0;
+    const draw = now => {
+      raf = 0; if (!run) return;
+      const dt = Math.min(.05, (now - (lt || now)) / 1000); lt = now; t += dt;
+      k += (kt - k) * Math.min(1, dt * (kt > k ? 1.6 : 1.1));
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, W, H);
+      const active = Math.round(BASE + (N - BASE) * k), wind = 40 + 260 * k, gust = Math.sin(t * .7) * 40 * k;
+      ctx.lineCap = 'round';
+      for (let i = 0; i < N; i++) {
+        const f = F[i];
+        const on = i < BASE ? 1 : Math.max(0, Math.min(1, (active - i) / 6));
+        const spd = 1 + k * (2.6 + f.z * 2.2);
+        const vx = Math.sin(f.sw + t * f.sf) * f.sa * (1 - k * .6) + (wind + gust) * (.25 + f.z) * k + 6 * (1 - k);
+        const vy = f.vy * spd;
+        f.x += vx * dt; f.y += vy * dt;
+        if (f.y > H + 20 || f.x > W + 60 || f.x < -60) { mk(f, true); if (k > .3 && Math.random() < .5) { f.x = rnd(-60, -10); f.y = rnd(-20, H * .8); } }
+        if (!on) continue;
+        const al = f.a * on * (1 + k * .25);
+        const L = k * (.018 + f.z * .03);                 // panjang streak (detik gerak)
+        if (L * Math.hypot(vx, vy) > 2.2) {
+          ctx.globalAlpha = Math.min(1, al * .9); ctx.strokeStyle = '#fff'; ctx.lineWidth = f.r * 1.15;
+          ctx.beginPath(); ctx.moveTo(f.x - vx * L, f.y - vy * L); ctx.lineTo(f.x, f.y); ctx.stroke();
+        } else {
+          ctx.globalAlpha = Math.min(1, al); const d = f.r * 3.2; ctx.drawImage(sp, f.x - d / 2, f.y - d / 2, d, d);
+        }
+      }
+      // kepingan besar buram dekat kamera (hanya saat dibuka)
+      if (k > .02) for (const b of B) {
+        b.x += (b.vx + wind * .35) * k * dt; b.y += b.vy * (.6 + k) * dt; b.ph += dt;
+        if (b.x - b.r > W || b.y - b.r > H) { b.x = rnd(-80, W * .5); b.y = -b.r; }
+        ctx.globalAlpha = b.a * k * (.7 + .3 * Math.sin(b.ph * 1.3)); const d = b.r * 2.6; ctx.drawImage(sp, b.x - d / 2, b.y - d / 2, d, d);
+      }
+      ctx.globalAlpha = 1;
+      raf = requestAnimationFrame(draw);
+    };
+    const sync = () => {
+      const want = vis && !document.hidden && !root.classList.contains('m-going');
+      if (want && !run) { run = true; lt = 0; if (!raf) raf = requestAnimationFrame(draw); }
+      if (!want && run) { run = false; if (raf) cancelAnimationFrame(raf); raf = 0; }
+    };
+    new IntersectionObserver(es => { vis = es[0].isIntersecting; sync(); }, { rootMargin: '80px 0px' }).observe(air);
+    document.addEventListener('visibilitychange', sync);
+    new MutationObserver(() => { kt = air.classList.contains('m-zoom') ? 1 : 0; air.classList.toggle('m-snow-on', kt === 1); }).observe(air, { attributes: true, attributeFilter: ['class'] });
+    new MutationObserver(sync).observe(root, { attributes: true, attributeFilter: ['class'] });
+  })();
+  // ======================================================================
   // 22. SHOP GRID (Shop / Wishlist / "More products" di Detail)
   //     Klik kartu : kartu lain tersibak menjauh, latar kartu (abu #f6f6f6)
   //                  meluas jadi studio penuh layar, kacamata melambung ke
