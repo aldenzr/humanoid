@@ -51,6 +51,8 @@ const EXTRA = [
 ].map(p => ({ ...base, uses: ['Motorbike'], genders: GENDERS, tiers: [15], use: 'Motorbike', hidden: true, ...p }));
 
 const PRODUCTS = [...SHOP, ...EXTRA];
+// Koleksi banner (Shop Now di Home/Shop) → produk yang ditampilkan
+const COLLECTIONS = { 'Kato Lunar Collection': ['s1', 's4', 's7', 's10', 's13'], 'Golf Collection': ['s3', 's8', 's11', 's12'] };
 const findProduct = id => PRODUCTS.find(p => p.id === id);
 
 // Isi keranjang contoh (seperti desain Cart) saat pertama kali dibuka

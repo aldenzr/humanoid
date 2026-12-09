@@ -1098,3 +1098,14 @@ html.m-intro{overflow:hidden}
 .pdx-splash{position:fixed;z-index:60;width:80px;height:80px;border:2px solid #fff;border-radius:50%;pointer-events:none;will-change:transform,opacity}
 .pdx-cols button.m-pop{animation:mSwPop .5s cubic-bezier(.3,1.6,.5,1)}
 @keyframes mSwPop{0%{transform:scale(.78)}55%{transform:scale(1.22)}100%{transform:scale(1)}}
+/* "Shop Now" → tirai koleksi (motion.js §1b) */
+.m-shop{position:fixed;inset:0;z-index:9998;background:#0d0d0d;color:#fff;display:flex;align-items:center;justify-content:center;pointer-events:none;will-change:clip-path}
+.m-shop-in{display:flex;flex-direction:column;align-items:center;gap:18px;padding:0 24px;text-align:center}
+.m-shop small{font-size:12px;letter-spacing:.24em;text-transform:uppercase;opacity:.6}
+.m-shop h2{font-size:clamp(36px,6vw,88px);line-height:1.02;letter-spacing:-.03em;font-weight:500;max-width:14ch}
+.m-shw{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.08em;margin-bottom:-.08em}
+.m-shw>span{display:inline-block;transform-origin:0 100%}
+.m-shop-bar{display:block;width:min(260px,50vw);height:1px;background:rgba(255,255,255,.5);margin-top:10px;transform-origin:0 50%}
+.m-shop-pre body::before{content:"";position:fixed;inset:0;z-index:9997;background:#0d0d0d;pointer-events:none;animation:mShopFail .4s 4s forwards}
+@keyframes mShopFail{to{opacity:0;visibility:hidden}}
+.m-shop-lb{position:fixed;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:inherit;white-space:nowrap}

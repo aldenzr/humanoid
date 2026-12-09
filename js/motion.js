@@ -41,6 +41,83 @@
   });
   addEventListener('pageshow', e => { if (e.persisted) document.body.classList.remove('m-page-out'); });
 
+  // ---------- 1b. "Shop Now" → tirai koleksi ----------
+  // Tombol ditekan & terisi hitam, lalu MEMBESAR jadi tirai hitam selayar (morph dari bentuk tombol);
+  // section di belakang terdorong mundur; nama koleksi naik per kata + garis progres.
+  // Halaman tujuan dibuka dengan tirai & judul yang sama → judul naik keluar, tirai tersibak ke atas.
+  const SHOP_SEL = '.sec.hero .hero-copy .btn, .sec.air .air-copy .btn, .sec.find .btn, .golf .btn';
+  const words = t => t.trim().split(/\s+/).map(w => `<span class="m-shw"><span>${w.replace(/[<&]/g, '')}</span></span>`).join(' ');
+  const shopPanel = title => {
+    const pn = document.createElement('div'); pn.className = 'm-shop';
+    pn.innerHTML = `<div class="m-shop-in"><small>Shop the collection</small><h2>${words(title)}</h2><i class="m-shop-bar"></i></div>`;
+    document.body.appendChild(pn); return pn;
+  };
+  let shopGoing = false;
+  document.addEventListener('click', e => {
+    const a = e.target.closest(SHOP_SEL);
+    if (!a || shopGoing || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+    e.preventDefault(); e.stopPropagation(); shopGoing = true;
+    const sec = a.closest('.sec, .golf');
+    const hd = sec && sec.querySelector('h1, h2, .h1');
+    const title = (hd && hd.innerHTML.replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim()) || 'Shop';
+    const r = a.getBoundingClientRect(), br = parseFloat(getComputedStyle(a).borderRadius) || 0;
+    const EZ = 'cubic-bezier(.76,0,.24,1)', OUT = 'cubic-bezier(.16,1,.3,1)';
+    // 1) tombol: tekan + terisi hitam
+    a.animate([{ transform: 'scale(1)' }, { transform: 'scale(.94)', offset: .4 }, { transform: 'scale(1)' }], { duration: 380, easing: 'cubic-bezier(.3,1.4,.5,1)' });
+    a.animate([{ backgroundColor: getComputedStyle(a).backgroundColor, color: getComputedStyle(a).color }, { backgroundColor: '#0d0d0d', color: '#fff' }], { duration: 160, fill: 'forwards' });
+    // 2) tirai tumbuh dari bentuk tombol
+    const pn = shopPanel(title);
+    const lb = document.createElement('b'); lb.className = 'm-shop-lb'; lb.textContent = a.textContent.trim();
+    const cs = getComputedStyle(a); Object.assign(lb.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', font: cs.font, letterSpacing: cs.letterSpacing, textTransform: cs.textTransform });
+    pn.appendChild(lb);
+    lb.animate([{ opacity: 1, transform: 'none' }, { opacity: 1, offset: .3 }, { opacity: 0, transform: 'translateY(-14px)' }], { duration: 520, delay: 60, easing: 'cubic-bezier(.5,0,.75,0)', fill: 'forwards' });
+    const ins = `inset(${r.top}px ${innerWidth - r.right}px ${innerHeight - r.bottom}px ${r.left}px round ${br}px)`;
+    pn.animate([{ clipPath: ins }, { clipPath: ins, offset: .12 }, { clipPath: 'inset(0px 0px 0px 0px round 0px)' }], { duration: 900, easing: EZ, fill: 'forwards' });
+    // 3) section di belakang terdorong mundur
+    if (sec) sec.animate([{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(.93)', opacity: .5 }], { duration: 900, easing: EZ, fill: 'forwards' });
+    // 4) isi tirai: label, judul per kata, garis progres
+    const sm = pn.querySelector('small'), bar = pn.querySelector('.m-shop-bar');
+    sm.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: .6, transform: 'none' }], { duration: 600, delay: 520, easing: OUT, fill: 'both' });
+    $$('.m-shw>span', pn).forEach((w, i) => w.animate([{ transform: 'translateY(110%) rotate(4deg)' }, { transform: 'none' }], { duration: 900, delay: 560 + i * 70, easing: OUT, fill: 'both' }));
+    bar.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: 900, delay: 600, easing: 'cubic-bezier(.65,0,.35,1)', fill: 'both' });
+    try { sessionStorage.setItem('m-shop', JSON.stringify({ title, t: Date.now() })); } catch (_) {}
+    const nvt = document.createElement('style'); nvt.className = 'm-nvt'; nvt.textContent = '@view-transition{navigation:none}'; document.head.appendChild(nvt);
+    root.classList.add('m-going');
+    setTimeout(() => { location.href = a.href; }, 1450);
+  }, true);
+  addEventListener('pageshow', e => {
+    if (!e.persisted || !shopGoing) return;
+    shopGoing = false; root.classList.remove('m-going');
+    $$('.m-shop,style.m-nvt').forEach(x => x.remove());
+    $$(SHOP_SEL).forEach(a => { a.getAnimations().forEach(x => x.cancel()); const s = a.closest('.sec, .golf'); s && s.getAnimations().forEach(x => x.cancel()); });
+  });
+  // kedatangan: tirai yang sama tersibak
+  {
+    let sh = null;
+    try { sh = JSON.parse(sessionStorage.getItem('m-shop') || 'null'); sessionStorage.removeItem('m-shop'); } catch (_) {}
+    if (sh && Date.now() - sh.t < 5000) {
+      addEventListener('pagereveal', e => { try { e.viewTransition && e.viewTransition.skipTransition(); } catch (_) {} });
+      const pn = shopPanel(sh.title);
+      $$('.m-shw>span', pn).forEach(w => { w.style.transform = 'none'; });
+      pn.querySelector('small').style.opacity = '.6';
+      root.classList.remove('m-shop-pre');
+      const EZ = 'cubic-bezier(.76,0,.24,1)';
+      const go = () => {
+        const ws = $$('.m-shw>span', pn);
+        ws.forEach((w, i) => w.animate([{ transform: 'none' }, { transform: 'translateY(-110%) rotate(-3deg)' }], { duration: 650, delay: i * 45, easing: 'cubic-bezier(.7,0,.84,0)', fill: 'forwards' }));
+        pn.querySelector('small').animate([{ opacity: .6 }, { opacity: 0 }], { duration: 300, fill: 'forwards' });
+        pn.querySelector('.m-shop-bar').animate([{ transform: 'scaleX(1)', transformOrigin: '100% 50%' }, { transform: 'scaleX(0)', transformOrigin: '100% 50%' }], { duration: 500, easing: EZ, fill: 'forwards' });
+        const d = 360 + ws.length * 45;
+        pn.animate([{ clipPath: 'inset(0px 0px 0px 0px round 0px)' }, { clipPath: 'inset(0px 0px 100% 0px round 0px 0px 40px 40px)' }], { duration: 950, delay: d, easing: EZ, fill: 'forwards' })
+          .onfinish = () => pn.remove();
+        // halaman di bawah ikut naik sedikit → terasa satu gerakan
+        const main = document.querySelector('main, .shop, #pd, body > section') || document.body;
+        main.animate([{ transform: 'translateY(60px)' }, { transform: 'none' }], { duration: 1200, delay: d, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' });
+      };
+      (document.readyState === 'complete' ? Promise.resolve() : new Promise(r => addEventListener('load', r, { once: true }))).then(() => setTimeout(go, 120));
+    }
+  }
+
   // ---------- 2. Muncul saat di-scroll (reveal) ----------
   const REVEAL = [
     '.sec.frames .row-head', '.sec.frames .cards', '.sutro-copy', '.sec.sutro .side',
