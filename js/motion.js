@@ -1281,6 +1281,38 @@ void main(){
     });
   }
   // ======================================================================
+  // 24. SUTRO — video aksi berputar di dalam lensa pesepeda (seperti hero)
+  //     Kotak lensa dihitung dari matematika object-fit:cover foto 1280×1920,
+  //     dimasker bentuk lensa, blend "screen" → tampak seperti pantulan.
+  //     Video hanya dimuat/diputar saat seksi terlihat.
+  // ======================================================================
+  (() => {
+    const side = document.querySelector('.sec.sutro .side'), img = side?.querySelector('img');
+    if (!side || !img) return;
+    const BB = [398, 643, 792, 813], IW = 1280, IH = 1920;
+    const box = document.createElement('div'); box.className = 'm-sl'; box.setAttribute('aria-hidden', 'true');
+    const v = document.createElement('video');
+    v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'none';
+    v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('disablepictureinpicture', '');
+    box.append(v, document.createElement('i'));
+    side.insertBefore(box, side.querySelector('.mark'));
+    const lay = () => {
+      const w = side.clientWidth, h = side.clientHeight, s = Math.max(w / IW, h / IH), ox = (w - IW * s) / 2, oy = (h - IH * s) / 2;
+      Object.assign(box.style, { left: ox + BB[0] * s + 'px', top: oy + BB[1] * s + 'px', width: (BB[2] - BB[0]) * s + 'px', height: (BB[3] - BB[1]) * s + 'px' });
+    };
+    lay(); new ResizeObserver(lay).observe(side);
+    let vis = false;
+    const run = () => {
+      if (vis && !document.hidden && !root.classList.contains('m-going')) {
+        if (!v.src) { v.src = 'assets/m-sutro-reel.mp4'; v.addEventListener('playing', () => box.classList.add('m-on'), { once: true }); }
+        v.play().catch(() => {});
+      } else if (v.src) v.pause();
+    };
+    new IntersectionObserver(es => { vis = es[0].isIntersecting; run(); }, { rootMargin: '150px 0px' }).observe(side);
+    document.addEventListener('visibilitychange', run);
+    new MutationObserver(run).observe(root, { attributes: true, attributeFilter: ['class'] });
+  })();
+  // ======================================================================
   // 21. HERO — "Hero hidup" + INTRO sinematik (semirip jjettas.com)
   //     Loader: logo terisi putih dari bawah + persen unduhan nyata. Sapuan
   //     miring membuka video main salju berkacamata ber-grade biru berkabut +
