@@ -601,46 +601,6 @@
     let lens = p.lenses[0];
     // spotlight: gelap di sekeliling, terang di titik fokus
     const vig = document.createElement('i'); vig.className = 'm-vig'; air.querySelector('.shade').after(vig);
-
-    // Salju halus: kepingan dengan kedalaman (jauh = kecil & redup, dekat = besar & lembut),
-    // tertiup angin searah rambut di foto (desktop → kanan, foto mobile tidak dibalik → kiri),
-    // angin berhembus naik-turun pelan. Hanya jalan saat section terlihat.
-    (() => {
-      const cv = document.createElement('canvas'); cv.className = 'm-snow'; cv.setAttribute('aria-hidden', 'true');
-      vig.after(cv);
-      const ctx = cv.getContext('2d'); if (!ctx) return;
-      const sp = document.createElement('canvas'); sp.width = sp.height = 32;
-      const sx = sp.getContext('2d'), gr = sx.createRadialGradient(16, 16, 0, 16, 16, 16);
-      gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.3, 'rgba(255,255,255,.9)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
-      sx.fillStyle = gr; sx.fillRect(0, 0, 32, 32);
-      const MQ = matchMedia('(max-width:767px)');
-      let W = 0, H = 0, flakes = [], on = false, raf = 0, last = 0, fade = 0;
-      const mk = top => { const z = Math.random();
-        return { x: Math.random() * (W + 240) - 120, y: top ? -12 - Math.random() * 40 : Math.random() * H, z,
-          r: .7 + z * z * 2.8, vy: 14 + z * 42, vx: 10 + z * 30, ph: Math.random() * 6.3, sw: .5 + Math.random() * .9, a: .28 + z * .5 }; };
-      const size = () => {
-        const dpr = Math.min(devicePixelRatio || 1, 2); W = air.clientWidth; H = air.clientHeight;
-        cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        const n = Math.round(Math.min(130, W * H / 7000)); while (flakes.length < n) flakes.push(mk(false)); flakes.length = n;
-      };
-      const frame = t => {
-        raf = 0; const dt = Math.min(.05, (t - (last || t)) / 1000); last = t;
-        fade = Math.max(0, Math.min(1, fade + (on ? dt : -dt * 2) / .9));
-        ctx.clearRect(0, 0, W, H);
-        const w = MQ.matches ? -1 : 1, gust = .55 + .45 * Math.sin(t / 2600) + .2 * Math.sin(t / 900);
-        for (const f of flakes) {
-          f.ph += dt * f.sw; f.y += f.vy * dt; f.x += (w * f.vx * gust + Math.sin(f.ph) * 9 * (.4 + f.z)) * dt;
-          if (f.y > H + 12 || f.x > W + 130 || f.x < -130) Object.assign(f, mk(true));
-          const s = f.r * 4; ctx.globalAlpha = f.a * fade;
-          ctx.drawImage(sp, f.x - s / 2, f.y - s / 2, s, s);
-        }
-        if (on || fade > 0) raf = requestAnimationFrame(frame); else last = 0;
-      };
-      const kick = () => { if (!raf) raf = requestAnimationFrame(frame); };
-      size(); addEventListener('resize', size);
-      new IntersectionObserver(es => es.forEach(en => { on = en.isIntersecting; if (on) kick(); }), { threshold: .05 }).observe(air);
-    })();
-
     const open = () => {
       const ar = air.getBoundingClientRect(), dr = dot.getBoundingClientRect();
       const fx = dr.left - ar.left + dr.width / 2, fy = dr.top - ar.top + dr.height / 2;
