@@ -1281,118 +1281,19 @@ void main(){
     });
   }
   // ======================================================================
-  // 24. ABOUT — banner hidup: video aksi di lensa, garis kecepatan dari balik
-  //     kepala model, parallax mouse/scroll berlapis, intro sinematik
-  //     Kotak lensa dihitung dari object-fit:cover + object-position foto
-  //     1536×864, dimasker bentuk lensa, blend "screen" → tampak seperti
-  //     pantulan. Video hanya dimuat/diputar saat banner terlihat.
+  // 24. ABOUT — judul banner: huruf demi huruf naik berputar
   // ======================================================================
   (() => {
-    const img = document.querySelector('.hero.banner .bg[src*="about-front"]');
-    if (!img) return;
-    const BB = [625, 207, 911, 320], IW = 1536, IH = 864;
-    const box = document.createElement('div'); box.className = 'm-sl'; box.setAttribute('aria-hidden', 'true');
-    const v = document.createElement('video');
-    v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'none';
-    v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('disablepictureinpicture', '');
-    box.append(v, document.createElement('i'));
-    // foto + lensa dalam satu lapisan → zoom intro & drift halus selalu sejajar
-    const sec = img.closest('.hero.banner'), wrap = document.createElement('div'); wrap.className = 'm-abg';
-    img.before(wrap); wrap.append(img, box);
-    // latar hidup: langit (tanpa model) bergeser pelan, kabut melintas di belakang model,
-    // model + lensa tetap di depan. Foto asli tetap di bawah sampai semua lapisan siap.
-    const mk = (src, cls) => { const e = img.cloneNode(); e.src = src; e.className = 'bg ' + cls; e.alt = ''; e.setAttribute('aria-hidden', 'true'); return e; };
-    const sky = mk('assets/about-sky.webp', 'm-ab-sky'), rider = mk('assets/about-rider.webp', 'm-ab-rider');
-    const fog = document.createElement('div'); fog.className = 'm-ab-fog'; fog.setAttribute('aria-hidden', 'true');
-    // depan: model + lensa (bergerak bersama). Di antara langit & model: kanvas garis kecepatan.
-    const front = document.createElement('div'); front.className = 'm-ab-front';
-    const cv = document.createElement('canvas'); cv.className = 'm-ab-warp'; cv.setAttribute('aria-hidden', 'true');
-    img.after(sky, fog, cv, front); front.append(rider, box);
-    const ctx = cv.getContext('2d');
-    // judul: huruf demi huruf naik berputar
-    const h1 = sec.querySelector('h1');
-    if (h1) {
-      const txt = h1.textContent; h1.setAttribute('aria-label', txt); h1.textContent = '';
-      let i = 0;
-      txt.split(/(\s+)/).forEach(w => {
-        if (/^\s+$/.test(w) || !w) { h1.append(w); return; }
-        const ws = document.createElement('span'); ws.className = 'm-ab-w'; ws.setAttribute('aria-hidden', 'true');
-        [...w].forEach(c => { const sp = document.createElement('span'); sp.className = 'm-ab-ch'; sp.textContent = c; sp.style.animationDelay = (.35 + i++ * .045) + 's'; ws.append(sp); });
-        h1.append(ws);
-      });
-    }
-    sec.classList.add('m-ab-wait');
-    const fail = setTimeout(() => sec.classList.remove('m-ab-wait'), 2500);
-    let geo = { x: 0, y: 0, s: 1, w: 1, h: 1, d: 1 };
-    const N = matchMedia('(max-width:767px)').matches ? 80 : 170;
-    const spawn = (p, init) => { p.a = Math.random() * Math.PI * 2; p.r = init ? Math.random() * 900 : 10 + Math.random() * 60; p.v = .4 + Math.random() * .6; p.w = .5 + Math.random() * 1.1; return p; };
-    const P = Array.from({ length: N }, () => spawn({}, true));
-    let k = 1, kT = 1, burst = 0, raf = 0, last = 0, mx = 0, my = 0, tx = 0, ty = 0, live = false;
-    const frame = now => {
-      raf = requestAnimationFrame(frame);
-      const dt = Math.min(.05, (now - (last || now)) / 1000); last = now;
-      k += (kT - k) * Math.min(1, dt * 1.3); burst = Math.max(0, burst - dt * .6);
-      mx += (tx - mx) * Math.min(1, dt * 3.5); my += (ty - my) * Math.min(1, dt * 3.5);
-      const { x: cx0, y: cy0, w: W, h: H, d: D } = geo, sy = Math.min(Math.max(scrollY, 0), H);
-      // kedalaman: langit, garis, kabut & model bergeser berbeda (mouse + scroll)
-      sky.style.translate = `${-mx * 20}px ${sy * .35 - my * 10}px`;
-      cv.style.translate = `${-mx * 32}px ${sy * .3 - my * 14}px`;
-      fog.style.translate = `${-mx * 40}px ${sy * .22 - my * 16}px`;
-      front.style.translate = `${mx * 12}px ${-sy * .05 + my * 6}px`;
-      front.style.scale = String(1 + sy / H * .09);
-      ctx.setTransform(D, 0, 0, D, 0, 0); ctx.clearRect(0, 0, W, H);
-      const cx = cx0 + mx * 40, cy = cy0 + my * 20, maxR = Math.hypot(W, H) * .9;
-      if (burst > 0) {
-        const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, 420 * geo.s * (1.6 - burst * .6));
-        g.addColorStop(0, `rgba(255,236,250,${(burst * .85).toFixed(3)})`); g.addColorStop(.4, `rgba(190,150,255,${(burst * .35).toFixed(3)})`); g.addColorStop(1, 'rgba(160,120,255,0)');
-        ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-      }
-      ctx.lineCap = 'round';
-      for (const p of P) {
-        const sp = (40 + p.r * 1.25) * p.v * k;
-        p.r += sp * dt; if (p.r > maxR) spawn(p);
-        const fa = Math.min(1, (p.r - 50) / 180); if (fa <= 0) continue;
-        const len = Math.min(320, 6 + sp * .07 + p.r * .05 * k);
-        const c = Math.cos(p.a), sn = Math.sin(p.a) * .55;
-        ctx.strokeStyle = `rgba(255,255,255,${Math.min(.95, fa * (.35 + p.v * .65) * (.5 + k * .25)).toFixed(3)})`;
-        ctx.lineWidth = p.w * (.9 + p.r / maxR * 2.2);
-        ctx.beginPath(); ctx.moveTo(cx + c * p.r, cy + sn * p.r); ctx.lineTo(cx + c * (p.r + len), cy + sn * (p.r + len)); ctx.stroke();
-      }
-    };
-    const kick = () => { k = 5.5; kT = 1; burst = 1; };
-    Promise.all([sky, rider].map(e => e.decode())).then(() => {
-      clearTimeout(fail); sec.classList.add('m-ab-live'); sec.classList.remove('m-ab-wait'); live = true; kick(); run();
-    }).catch(() => { clearTimeout(fail); sec.classList.remove('m-ab-wait'); });
-    if (matchMedia('(hover:hover) and (pointer:fine)').matches) {
-      sec.addEventListener('pointermove', e => { const r = sec.getBoundingClientRect(); tx = (e.clientX - r.left) / r.width * 2 - 1; ty = (e.clientY - r.top) / r.height * 2 - 1; });
-      sec.addEventListener('pointerleave', () => { tx = ty = 0; });
-    }
-    // klik/tap di banner → hentakan kecepatan lagi
-    sec.addEventListener('click', e => { if (live && !e.target.closest('a,button,input,nav')) kick(); });
-    const lay = () => {
-      const w = img.clientWidth, h = img.clientHeight, s = Math.max(w / IW, h / IH);
-      const op = getComputedStyle(img).objectPosition.split(' ').map(x => parseFloat(x) / 100);
-      const ox = img.offsetLeft + (w - IW * s) * (isNaN(op[0]) ? .5 : op[0]), oy = img.offsetTop + (h - IH * s) * (isNaN(op[1]) ? .5 : op[1]);
-      Object.assign(box.style, { left: ox + BB[0] * s + 'px', top: oy + BB[1] * s + 'px', width: (BB[2] - BB[0]) * s + 'px', height: (BB[3] - BB[1]) * s + 'px' });
-      const W = wrap.clientWidth, H = sec.clientHeight, D = Math.min(1.5, devicePixelRatio || 1);
-      geo = { x: ox + 768 * s, y: oy + 300 * s, s, w: W, h: H, d: D };
-      cv.width = Math.round(W * D); cv.height = Math.round(H * D);
-    };
-    lay(); new ResizeObserver(lay).observe(img);
-    let vis = false;
-    const run = () => {
-      if (vis && !document.hidden && !root.classList.contains('m-going')) {
-        if (!v.src) { v.src = 'assets/m-about-reel.mp4'; v.addEventListener('playing', () => box.classList.add('m-on'), { once: true }); }
-        v.play().catch(() => {});
-      } else if (v.src) v.pause();
-      const on = vis && !document.hidden;
-      sec.classList.toggle('m-ab-off', !on);
-      if (on && live && !raf) { last = 0; raf = requestAnimationFrame(frame); }
-      else if ((!on || !live) && raf) { cancelAnimationFrame(raf); raf = 0; }
-    };
-    new IntersectionObserver(es => { vis = es[0].isIntersecting; run(); }).observe(sec);
-    document.addEventListener('visibilitychange', run);
-    new MutationObserver(run).observe(root, { attributes: true, attributeFilter: ['class'] });
+    const h1 = document.querySelector('body[data-page="about"] .hero.banner h1');
+    if (!h1) return;
+    const txt = h1.textContent; h1.setAttribute('aria-label', txt); h1.textContent = '';
+    let i = 0;
+    txt.split(/(\s+)/).forEach(w => {
+      if (!w || /^\s+$/.test(w)) { h1.append(w); return; }
+      const ws = document.createElement('span'); ws.className = 'm-ab-w'; ws.setAttribute('aria-hidden', 'true');
+      [...w].forEach(c => { const sp = document.createElement('span'); sp.className = 'm-ab-ch'; sp.textContent = c; sp.style.animationDelay = (.35 + i++ * .045) + 's'; ws.append(sp); });
+      h1.append(ws);
+    });
   })();
   // ======================================================================
   // 21. HERO — "Hero hidup" + INTRO sinematik (semirip jjettas.com)
