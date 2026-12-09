@@ -572,6 +572,7 @@
         if (!en.isIntersecting) return; o.disconnect();
         const EO = 'cubic-bezier(.16,1,.3,1)', go = (el, kf, o) => el && el.animate(kf, { easing: EO, fill: 'backwards', ...o });
         go(bg, [{ scale: '1.18', filter: 'brightness(.5) blur(6px)' }, { scale: '1', filter: 'brightness(1) blur(0px)' }], { duration: 2000 });
+        go(air.querySelector('.air-glint'), [{ scale: '1.18', opacity: 0 }, { scale: '1', opacity: 1 }], { duration: 2000 });
         go(shade, [{ opacity: 0 }, { opacity: 1 }], { duration: 1400, delay: 200 });
         copyEls.forEach((el, i) => go(el, i === 0
           ? [{ clipPath: 'inset(0 0 100% 0)', transform: 'translateY(48px)' }, { clipPath: 'inset(0 0 -20% 0)', transform: 'translateY(0px)' }]
@@ -605,6 +606,7 @@
       const fx = dr.left - ar.left + dr.width / 2, fy = dr.top - ar.top + dr.height / 2;
       const amob = matchMedia('(max-width:767px)').matches; // mobile: foto digeser/di-crop → titik fokus relatif ke foto
       bg.style.transformOrigin = `${fx - bg.offsetLeft - (amob ? 0 : 120)}px ${fy - bg.offsetTop + (amob ? 0 : 40)}px`;
+      const gl = air.querySelector('.air-glint'); if (gl) gl.style.transformOrigin = bg.style.transformOrigin; // kilau lensa ikut zoom
       air.style.setProperty('--fx', fx + 'px'); air.style.setProperty('--fy', fy + 'px');
       air.classList.add('m-zoom');
       // riak cahaya dari titik

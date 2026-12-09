@@ -1031,3 +1031,24 @@ html.m-intro{overflow:hidden}
   .sec.air .bg{inset:auto;left:calc(var(--ao) + 446px - var(--aw) * .4856);top:calc(326px - var(--aw) * .2075);
     width:var(--aw);height:auto;max-width:none;object-fit:fill;transform-origin:61% 17%}
 }
+
+/* Airbrake: kilau di lensa goggle — kilap halus + garis cahaya yang menyapu lensa berkala.
+   Lapisan punya kotak & transform yang sama dengan foto, lalu di-mask ke bentuk lensa. */
+@property --gx{syntax:'<percentage>';inherits:false;initial-value:0%}
+.sec.air .air-glint{position:absolute;inset:0;pointer-events:none;z-index:0;mix-blend-mode:screen;
+  --g0:38%;--g1:54%;--hx:42.5%;--hy:35%;
+  -webkit-mask:url(assets/m-airlens-d.webp) 0 0/100% 100% no-repeat;mask:url(assets/m-airlens-d.webp) 0 0/100% 100% no-repeat;
+  background:
+    linear-gradient(100deg,transparent calc(var(--gx) - 2.2%),rgba(255,255,255,.16) calc(var(--gx) - 1%),rgba(255,250,240,.85) var(--gx),rgba(255,255,255,.16) calc(var(--gx) + .8%),transparent calc(var(--gx) + 1.8%)),
+    linear-gradient(100deg,transparent calc(var(--gx) + 2.4%),rgba(255,255,255,.45) calc(var(--gx) + 2.9%),transparent calc(var(--gx) + 3.4%)),
+    radial-gradient(ellipse 2.6% 3.2% at var(--hx) var(--hy),rgba(255,255,255,.7),rgba(255,255,255,0) 100%),
+    linear-gradient(168deg,rgba(255,255,255,.32),rgba(255,255,255,0) 42%);
+  transition:transform 1.6s cubic-bezier(.7,0,.15,1);
+  animation:mAirGlint 4.8s cubic-bezier(.45,0,.2,1) 2.4s infinite both}
+@keyframes mAirGlint{0%{--gx:var(--g0)}38%,100%{--gx:var(--g1)}}
+@media (min-width:768px){
+  .sec.air .air-glint{inset:auto;left:calc(var(--ao) + 446px - var(--aw) * .4856);top:calc(326px - var(--aw) * .2075);
+    width:var(--aw);aspect-ratio:3331/1600;height:auto;transform-origin:61% 17%}
+}
+.sec.air.m-zoom .air-glint{transform:scale(1.42)}
+@media (prefers-reduced-motion:reduce){.sec.air .air-glint{animation:none;--gx:-10%}}
