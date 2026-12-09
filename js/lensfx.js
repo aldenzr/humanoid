@@ -129,12 +129,39 @@ void main(){
   const cache = {};
   let cur = photo || lenses[0], job = 0, raf = 0, busy = false;
   const snapshot = l => cache[l] || (cache[l] = new Promise(res => cv.toBlob(b => res(b ? URL.createObjectURL(b) : cv.toDataURL()), 'image/webp', .92)));
-  const show = async (main, thumbs, l, tok) => {
+  // thumbnail: warna "mengalir" dari foto utama ke tiap thumbnail — isi cair dari atas,
+  // berurutan, tombol memantul kecil + kilau. Kecil (±48px) → clip-path murah.
+  const flowThumbs = (thumbs, url, l) => {
+    const col = (LENSES[l].match(/#[0-9a-f]{6}/gi) || ['#fff']);
+    thumbs.forEach((t, i) => {
+      const btn = t.parentNode; if (!btn) return;
+      btn.querySelectorAll('.pdx-tnew,.pdx-tglint').forEach(x => x.remove());
+      if (getComputedStyle(btn).position === 'static') btn.style.position = 'relative';
+      const n = t.cloneNode(); n.src = url; n.classList.add('pdx-tnew'); n.removeAttribute('style');
+      Object.assign(n.style, { position: 'absolute', left: t.offsetLeft + 'px', top: t.offsetTop + 'px', width: t.offsetWidth + 'px', height: t.offsetHeight + 'px', margin: 0, pointerEvents: 'none' });
+      btn.appendChild(n);
+      // kilau hanya di bentuk kacamata (mask = gambar), ikut kelas sudut foto (zoom/mirror)
+      const gl = document.createElement('i'); gl.className = 'pdx-tglint ' + [...t.classList].join(' ');
+      Object.assign(gl.style, { left: n.style.left, top: n.style.top, width: n.style.width, height: n.style.height,
+        background: `linear-gradient(100deg,transparent 35%,${col[0]}66 45%,rgba(255,255,255,.95) 50%,${col[col.length - 1]}66 55%,transparent 65%) 0 0/300% 100% no-repeat` });
+      gl.style.webkitMaskImage = gl.style.maskImage = `url("${url}")`;
+      btn.appendChild(gl);
+      const d = 60 + i * 95;
+      n.animate([{ clipPath: 'circle(0% at 50% -10%)', translate: '0 -3px' }, { clipPath: 'circle(140% at 50% -10%)', translate: '0 0' }],
+        { duration: 620, delay: d, easing: 'cubic-bezier(.33,0,.2,1)', fill: 'backwards' }).onfinish = () => { t.src = url; requestAnimationFrame(() => n.remove()); };
+      gl.animate([{ backgroundPosition: '100% 0' }, { backgroundPosition: '0% 0' }], { duration: 650, delay: d + 260, easing: 'cubic-bezier(.3,.6,.2,1)', fill: 'both' }).onfinish = () => gl.remove();
+      btn.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.1) translateY(-3px)', offset: .4 }, { transform: 'scale(.97)', offset: .72 }, { transform: 'scale(1)' }],
+        { duration: 560, delay: d + 80, easing: 'ease-out' });
+    });
+  };
+  const show = async (main, thumbs, l, tok, anim) => {
     const url = l === photo ? A(name) : await snapshot(l);
     if (tok !== job) return;
     const im = new Image(); im.src = url; try { await im.decode(); } catch (_) {}
     if (tok !== job) return;
-    main.src = url; thumbs.forEach(t => { t.src = url; });
+    main.src = url;
+    if (anim && !reduce) flowThumbs(thumbs, url, l);
+    else thumbs.forEach(t => { t.parentNode && t.parentNode.querySelectorAll('.pdx-tnew,.pdx-tglint').forEach(x => x.remove()); t.src = url; });
     try { await main.decode(); } catch (_) {}
     if (tok !== job) return;
     requestAnimationFrame(() => { if (tok !== job) return; cv.style.opacity = '0'; main.style.visibility = ''; busy = false; });
@@ -196,7 +223,7 @@ void main(){
         const t = now - t0, p = Math.min(1, Math.max(0, t / WAVE)), s = Math.min(1, Math.max(0, (t - WAVE * .75) / SWEEP));
         render(prev, l, p <= 0 ? 0 : eo(p), s <= 0 || s >= 1 ? 0 : eio(s), now / 1000, o);
         if (s < 1) raf = requestAnimationFrame(step);
-        else { render(l, l, 1, 0, 0, o); show(main, thumbs, l, tok); }
+        else { render(l, l, 1, 0, 0, o); show(main, thumbs, l, tok, true); }
       };
       raf = requestAnimationFrame(step);
     },

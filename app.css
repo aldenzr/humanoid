@@ -1149,3 +1149,7 @@ html.m-intro{overflow:hidden}
 .sec.air.m-zoom .m-hot::before{display:block}
 .sec.air.m-zoom-done .m-hot::before{opacity:1}
 .m-hot{transition:opacity .5s var(--ease),transform .7s var(--ease),background-color 1s cubic-bezier(.4,0,.2,1)}
+
+/* ===== Detail: thumbnail ikut berganti warna dengan animasi (lensfx.js flowThumbs) ===== */
+.pdx-thumbs button{position:relative}
+.pdx-tglint{position:absolute;pointer-events:none;z-index:2;mix-blend-mode:screen;-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
