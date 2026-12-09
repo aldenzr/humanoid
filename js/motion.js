@@ -1295,7 +1295,11 @@ void main(){
     v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'none';
     v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('disablepictureinpicture', '');
     box.append(v, document.createElement('i'));
-    img.after(box);
+    // foto + lensa dalam satu lapisan → zoom intro & drift halus selalu sejajar
+    const sec = img.closest('.hero.banner'), wrap = document.createElement('div'); wrap.className = 'm-abg';
+    img.before(wrap); wrap.append(img, box);
+    const mist = document.createElement('div'); mist.className = 'm-amist'; mist.setAttribute('aria-hidden', 'true');
+    mist.append(document.createElement('i'), document.createElement('i')); wrap.after(mist);
     const lay = () => {
       const w = img.clientWidth, h = img.clientHeight, s = Math.max(w / IW, h / IH);
       const op = getComputedStyle(img).objectPosition.split(' ').map(x => parseFloat(x) / 100);
@@ -1309,8 +1313,9 @@ void main(){
         if (!v.src) { v.src = 'assets/m-about-reel.mp4'; v.addEventListener('playing', () => box.classList.add('m-on'), { once: true }); }
         v.play().catch(() => {});
       } else if (v.src) v.pause();
+      sec.classList.toggle('m-ab-off', !vis || document.hidden);
     };
-    new IntersectionObserver(es => { vis = es[0].isIntersecting; run(); }).observe(img);
+    new IntersectionObserver(es => { vis = es[0].isIntersecting; run(); }).observe(sec);
     document.addEventListener('visibilitychange', run);
     new MutationObserver(run).observe(root, { attributes: true, attributeFilter: ['class'] });
   })();

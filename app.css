@@ -1160,3 +1160,16 @@ html.m-intro{overflow:hidden}
 .m-sl video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:saturate(1.25) contrast(1.15) brightness(.9);transform:scaleX(-1)}
 .m-sl i{position:absolute;inset:0;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.22) 45%,transparent 60%) 0 0/250% 100%;animation:mSlSheen 6s ease-in-out infinite}
 @keyframes mSlSheen{0%,55%{background-position:120% 0}100%{background-position:-20% 0}}
+/* About — latar bernapas halus: foto+lensa satu lapisan, kabut tipis di sisi */
+.m-abg{position:absolute;inset:0;transform-origin:60% 40%;will-change:transform}
+.motion .hero.banner.m-hero-anim .m-abg .bg{animation:none}
+.motion .hero.banner.m-hero-anim .m-abg{animation:kenburns 14s ease-out both,mAbDrift 32s ease-in-out 2s infinite}
+@keyframes mAbDrift{0%,100%{scale:1;translate:0 0}33%{scale:1.035;translate:-.7% .35%}66%{scale:1.03;translate:.7% -.3%}}
+.m-amist{position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;opacity:0;transition:opacity 2.5s ease .6s;-webkit-mask:linear-gradient(90deg,#000 0,#000 26%,transparent 40%,transparent 60%,#000 74%,#000 100%);mask:linear-gradient(90deg,#000 0,#000 26%,transparent 40%,transparent 60%,#000 74%,#000 100%)}
+.motion .m-amist{opacity:1}
+.m-amist i{position:absolute;top:-35%;width:62%;height:170%;border-radius:50%;background:radial-gradient(closest-side,rgba(235,242,255,.2),rgba(235,242,255,.07) 55%,rgba(235,242,255,0));will-change:transform}
+.m-amist i:nth-child(1){left:-24%;animation:mAbMist1 26s ease-in-out infinite alternate}
+.m-amist i:nth-child(2){right:-24%;animation:mAbMist2 34s ease-in-out infinite alternate}
+@keyframes mAbMist1{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(18%,-6%,0) scale(1.15)}}
+@keyframes mAbMist2{from{transform:translate3d(0,4%,0) scale(1.1)}to{transform:translate3d(-20%,-4%,0) scale(.95)}}
+.motion .hero.banner.m-hero-anim.m-ab-off .m-abg,.m-ab-off .m-amist i,.m-ab-off .m-sl i{animation-play-state:paused}
