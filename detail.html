@@ -9,7 +9,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Product Detail · Humanoid</title>
 <link rel="stylesheet" href="styles.css?v=12">
-<link rel="stylesheet" href="app.css?v=18">
+<link rel="stylesheet" href="app.css?v=22">
 <link rel="stylesheet" href="m/base.css?v=2" media="(max-width:767px)">
 <link rel="stylesheet" href="m/detail.css?v=2" media="(max-width:767px)">
 </head>
@@ -35,7 +35,7 @@
 <script src="js/data.js?v=12"></script>
 <script src="js/app.js?v=12"></script>
 <script src="js/vendor/lenis.min.js" defer></script>
-<script src="js/motion.js?v=19" defer></script>
+<script src="js/motion.js?v=21" defer></script>
 <script>
 // Tanpa ?id= tampil Airbrake® MX Goggles seperti desain
 const p = findProduct(qs('id')) || findProduct('airbrake-mx');
@@ -77,11 +77,49 @@ function draw() {
   </div>`;
 }
 
+// Ganti foto (galeri): foto lama berputar keluar, foto baru berputar masuk dari sisi
+// berlawanan — animasi sama untuk setiap perpindahan. Hanya transform & opacity (GPU).
+let ghostT = 0;
+function setView(i) {
+  i = (i + VIEWS.length) % VIEWS.length;
+  if (i === sel.view) return;
+  const media = document.querySelector('.pdx-media'), m = media.querySelector('.main');
+  const dir = i > sel.view ? 1 : -1;
+  sel.view = i;
+  media.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('on', +b.dataset.view === i));
+  const anim = document.documentElement.classList.contains('motion') && m.animate;
+  m.getAnimations().forEach(a => a.cancel());
+  media.querySelectorAll('.m-ghost').forEach(g => g.parentNode.removeChild(g));
+  if (!anim) { m.className = 'main ' + VIEWS[i]; return; }
+  const g = m.cloneNode(); g.className = m.className + ' m-ghost'; g.alt = '';
+  Object.assign(g.style, { position: 'absolute', left: m.offsetLeft + 'px', top: m.offsetTop + 'px', width: m.offsetWidth + 'px', height: m.offsetHeight + 'px', margin: '0', maxHeight: 'none', pointerEvents: 'none', transition: 'none' });
+  media.insertBefore(g, m.nextSibling);
+  m.style.transition = 'none'; m.className = 'main ' + VIEWS[i];
+  g.animate([{ opacity: 1, translate: '0px 0px', rotate: 'y 0deg', scale: '1' },
+    { opacity: 0, offset: .62 },
+    { opacity: 0, translate: `${-dir * 70}px 0px`, rotate: `y ${dir * 38}deg`, scale: '.92' }],
+    { duration: 420, easing: 'cubic-bezier(.5,0,.75,0)', fill: 'forwards' });
+  clearTimeout(ghostT); ghostT = setTimeout(() => g.parentNode && g.parentNode.removeChild(g), 440);
+  m.animate([{ opacity: 0, translate: `${dir * 90}px 0px`, rotate: `y ${-dir * 38}deg`, scale: '.92' },
+    { opacity: 1, translate: '0px 0px', rotate: 'y 0deg', scale: '1' }],
+    { duration: 720, delay: 200, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' });
+}
+const pick = (sel2, attr, val) => document.querySelectorAll(sel2).forEach(b => b.classList.toggle('on', b.dataset[attr] === val));
+// geser (HP) & panah keyboard untuk pindah foto
+let sx0 = null;
+document.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' && e.target.closest('.pdx-media .main')) sx0 = e.clientX; }, { passive: true });
+document.addEventListener('pointerup', e => { if (sx0 === null) return; const d = e.clientX - sx0; sx0 = null; if (Math.abs(d) > 40) setView(sel.view + (d < 0 ? 1 : -1)); }, { passive: true });
+document.addEventListener('keydown', e => {
+  if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '')) return;
+  if (e.key === 'ArrowRight') setView(sel.view + 1); else if (e.key === 'ArrowLeft') setView(sel.view - 1);
+});
+
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-lens],[data-size],[data-view]');
-  if (t?.dataset.lens) { sel.lens = t.dataset.lens; draw(); }
-  else if (t?.dataset.size) { sel.size = t.dataset.size; draw(); }
-  else if (t?.dataset.view) { sel.view = +t.dataset.view; draw(); }
+  // perubahan kecil diperbarui di tempat (tanpa membangun ulang seluruh halaman) → tetap mulus
+  if (t?.dataset.lens) { sel.lens = t.dataset.lens; pick('[data-lens]', 'lens', sel.lens); }
+  else if (t?.dataset.size) { sel.size = t.dataset.size; pick('[data-size]', 'size', sel.size); }
+  else if (t?.dataset.view) setView(+t.dataset.view);
   if (e.target.closest('#addc')) Cart.add(p.id, { lens: sel.lens, size: sel.size });
   if (e.target.closest('#buy')) {
     // Buy now: hanya produk ini yang dicentang di keranjang, lalu langsung ke checkout

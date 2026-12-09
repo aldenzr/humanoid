@@ -898,7 +898,7 @@ html.lenis,html.lenis body{height:auto}
 .m-vt body.m-page-in{animation:none}
 ::view-transition-old(root){animation:mVtOut .55s cubic-bezier(.4,0,.2,1) both}
 ::view-transition-new(root){animation:mVtIn .75s cubic-bezier(.2,.75,.15,1) .08s both}
-@keyframes mVtOut{to{opacity:0;transform:scale(.985);filter:blur(4px)}}
+@keyframes mVtOut{to{opacity:0;transform:scale(.985)}}
 @keyframes mVtIn{from{opacity:0;transform:translateY(28px)}}
 /* kacamata: Home → foto utama Detail */
 .m-vt-prod .pdx-media .main{view-transition-name:m-prod}
@@ -1034,27 +1034,42 @@ html.m-intro{overflow:hidden}
 
 /* Airbrake: kilau di lensa goggle — kilap halus + garis cahaya yang menyapu lensa berkala.
    Lapisan punya kotak & transform yang sama dengan foto, lalu di-mask ke bentuk lensa. */
-@property --gx{syntax:'<percentage>';inherits:false;initial-value:0%}
-.sec.air .air-glint{position:absolute;inset:0;pointer-events:none;z-index:0;mix-blend-mode:screen;
-  --g0:38%;--g1:54%;--hx:42.5%;--hy:35%;
+.sec.air .air-glint{position:absolute;inset:0;pointer-events:none;z-index:0;overflow:hidden;
+  --g0:38%;--gtx:350px;--hx:42.5%;--hy:35%;
   -webkit-mask:url(assets/m-airlens-d.webp) 0 0/100% 100% no-repeat;mask:url(assets/m-airlens-d.webp) 0 0/100% 100% no-repeat;
-  background:
-    linear-gradient(100deg,transparent calc(var(--gx) - 2.2%),rgba(255,255,255,.16) calc(var(--gx) - 1%),rgba(255,250,240,.85) var(--gx),rgba(255,255,255,.16) calc(var(--gx) + .8%),transparent calc(var(--gx) + 1.8%)),
-    linear-gradient(100deg,transparent calc(var(--gx) + 2.4%),rgba(255,255,255,.45) calc(var(--gx) + 2.9%),transparent calc(var(--gx) + 3.4%)),
-    radial-gradient(ellipse 2.6% 3.2% at var(--hx) var(--hy),rgba(255,255,255,.7),rgba(255,255,255,0) 100%),
+  /* kilap diam (dilukis sekali) */
+  background:radial-gradient(ellipse 2.6% 3.2% at var(--hx) var(--hy),rgba(255,255,255,.7),rgba(255,255,255,0) 100%),
     linear-gradient(168deg,rgba(255,255,255,.32),rgba(255,255,255,0) 42%);
-  transition:transform 1.6s cubic-bezier(.7,0,.15,1);
-  animation:mAirGlint 4.8s cubic-bezier(.45,0,.2,1) 2.4s infinite both}
-@keyframes mAirGlint{0%{--gx:var(--g0)}38%,100%{--gx:var(--g1)}}
+  transition:transform 1.6s cubic-bezier(.7,0,.15,1)}
+/* garis cahaya yang menyapu: elemen kecil yang hanya digeser (transform → GPU, tanpa repaint) */
+.sec.air .air-glint-band{position:absolute;top:0;bottom:0;left:calc(var(--g0) - 2.2%);width:5.6%;rotate:10deg;transform-origin:50% var(--gy,40%);will-change:transform;
+  background:linear-gradient(90deg,transparent 0,rgba(255,255,255,.16) 21%,rgba(255,250,240,.85) 39%,rgba(255,255,255,.16) 54%,transparent 71%,transparent 82%,rgba(255,255,255,.45) 91%,transparent 100%);
+  animation:mAirBand 4.8s cubic-bezier(.45,0,.2,1) 2.4s infinite both}
+@keyframes mAirBand{0%{transform:translateX(0)}38%,100%{transform:translateX(var(--gtx))}}
 @media (min-width:768px){
   .sec.air .air-glint{inset:auto;left:calc(var(--ao) + 446px - var(--aw) * .4856);top:calc(326px - var(--aw) * .2075);
-    width:var(--aw);aspect-ratio:3331/1600;height:auto;transform-origin:61% 17%}
+    width:var(--aw);aspect-ratio:3331/1600;height:auto;transform-origin:61% 17%;--gtx:calc(var(--aw) * .16)}
 }
 .sec.air.m-zoom .air-glint{transform:scale(1.42)}
-@media (prefers-reduced-motion:reduce){.sec.air .air-glint{animation:none;--gx:-10%}}
+@media (prefers-reduced-motion:reduce){.sec.air .air-glint-band{display:none}}
 
 /* Airbrake "View detail": kilatan cahaya dari lensa goggle */
 .m-air-flare{position:fixed;z-index:9998;width:340px;height:340px;border-radius:50%;pointer-events:none;
   background:radial-gradient(closest-side,#fff 0,rgba(255,246,236,.95) 18%,rgba(255,170,120,.45) 42%,rgba(255,120,80,.12) 66%,transparent)}
 .m-air-flare::before{content:"";position:absolute;left:-60%;right:-60%;top:50%;height:3px;margin-top:-1.5px;border-radius:2px;
   background:linear-gradient(90deg,transparent,rgba(255,255,255,.9) 40%,#fff 50%,rgba(255,255,255,.9) 60%,transparent)}
+
+/* Detail: ruang 3D untuk animasi ganti foto (foto berputar keluar/masuk) */
+.pdx-media{perspective:1400px}
+.pdx-media .m-ghost{z-index:1;will-change:transform,opacity}
+.pdx-thumbs button{transition:background-color .3s var(--ease),box-shadow .3s var(--ease),transform .3s var(--ease)}
+.pdx-thumbs button:active{transform:scale(.94)}
+
+/* Performa: panel kaca Airbrake tanpa backdrop-blur selama kamera bergerak; blur hanya saat diam */
+.m-hot{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(22,22,22,.66);transition:opacity .5s var(--ease),transform .7s var(--ease),background-color .6s var(--ease)}
+.sec.air.m-zoom-done .m-hot{background:rgba(20,20,20,.45);backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3)}
+/* Performa: denyut titik hotspot via transform+opacity (GPU), bukan box-shadow yang repaint tiap frame */
+.motion .sec.air .dot{animation:none}
+.sec.air .dot::before{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 2px rgba(255,255,255,.6);opacity:0;pointer-events:none}
+.motion .sec.air .dot::before{animation:mPulseRing 2.2s cubic-bezier(.2,.6,.3,1) infinite}
+@keyframes mPulseRing{0%{transform:scale(1);opacity:.9}70%,100%{transform:scale(1.9);opacity:0}}

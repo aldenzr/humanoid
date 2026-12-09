@@ -96,5 +96,5 @@
 .sec.air.m-zoom .bg{transform:scale(1.5)}
 /* Airbrake: kilau lensa (versi foto mobile, tidak dibalik) — kotak sama dengan .bg */
 .sec.air .air-glint{inset:auto;left:calc(50% - 849.5px);top:-40px;width:1500px;aspect-ratio:3331/4096;height:auto;
-  -webkit-mask-image:url(../assets/m-airlens.webp);mask-image:url(../assets/m-airlens.webp);--g0:46%;--g1:62%;--hx:57%;--hy:14.4%}
+  -webkit-mask-image:url(../assets/m-airlens.webp);mask-image:url(../assets/m-airlens.webp);--g0:46%;--gtx:240px;--gy:15.4%;--hx:57%;--hy:14.4%}
 .sec.air.m-zoom .air-glint{transform:scale(1.5)}

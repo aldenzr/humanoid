@@ -538,8 +538,10 @@
       const t = pdMain.getBoundingClientRect(), m = pdMain.closest('.pdx-media').getBoundingClientRect();
       const k = t.width / s.width, h = s.height * k, top = t.top + (t.height - h) / 2;
       const EZ = 'cubic-bezier(.7,0,.16,1)', DUR = 1000;
-      stage.animate([{ clipPath: 'inset(0px 0px 0px 0px)' },
-        { clipPath: `inset(${Math.max(0, m.top)}px ${innerWidth - m.right}px ${Math.max(0, innerHeight - m.bottom)}px ${m.left}px)` }], { duration: DUR, easing: EZ, fill: 'forwards' });
+      // panggung mengecil ke kotak foto lewat transform (GPU) — bukan clip-path yang repaint tiap frame
+      stage.style.transformOrigin = '0 0'; stage.style.willChange = 'transform';
+      stage.animate([{ transform: 'none' },
+        { transform: `translate(${m.left}px,${m.top}px) scale(${m.width / innerWidth},${m.height / innerHeight})` }], { duration: DUR, easing: EZ, fill: 'forwards' });
       fly.animate([{ transform: 'none' }, { transform: `translate(${t.left - s.left}px,${top - s.top}px) scale(${k})` }], { duration: DUR, easing: EZ, fill: 'forwards' });
       sh.animate([{ opacity: 1 }, { opacity: 0 }], { duration: DUR * .6, easing: EZ, fill: 'forwards' });
       setTimeout(() => {
@@ -610,6 +612,8 @@
       const gl = air.querySelector('.air-glint'); if (gl) gl.style.transformOrigin = bg.style.transformOrigin; // kilau lensa ikut zoom
       air.style.setProperty('--fx', fx + 'px'); air.style.setProperty('--fy', fy + 'px');
       air.classList.add('m-zoom');
+      // blur kaca panel baru dinyalakan setelah zoom selesai (blur di atas foto yang bergerak = berat)
+      clearTimeout(air._zt); air._zt = setTimeout(() => air.classList.contains('m-zoom') && air.classList.add('m-zoom-done'), 1700);
       // riak cahaya dari titik
       [0, 180, 360].forEach(d => {
         const ring = document.createElement('i'); ring.className = 'm-ring';
@@ -618,7 +622,7 @@
           { duration: 1400, delay: d, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'both' }).onfinish = () => ring.parentNode && ring.parentNode.removeChild(ring);
       });
     };
-    const close = () => air.classList.remove('m-zoom');
+    const close = () => { clearTimeout(air._zt); air.classList.remove('m-zoom', 'm-zoom-done'); };
     dot.addEventListener('click', () => air.classList.contains('m-zoom') ? close() : open());
     dot.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
     panel.addEventListener('click', e => {
@@ -636,6 +640,7 @@
     vd.addEventListener('click', e => {
       if (airGoing || e.metaKey || e.ctrlKey || e.shiftKey) return;
       e.preventDefault(); airGoing = true;
+      clearTimeout(air._zt); air.classList.remove('m-zoom-done'); // matikan blur kaca sebelum kamera bergerak
       const MOBV = matchMedia('(max-width:767px)').matches, EZ = 'cubic-bezier(.76,0,.18,1)', DUR = 1150;
       // titik lensa goggle di layar (ikut skala zoom foto saat ini)
       const br = bg.getBoundingClientRect(), fxr = MOBV ? [.5797, .154] : [.4856, .432];
