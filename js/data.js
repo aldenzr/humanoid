@@ -43,7 +43,7 @@ const SHOP = [
 // Produk yang tidak tampil di grid Shop, tapi dipakai di Detail / Cart (sesuai desain)
 const EXTRA = [
   { id: 's14', img: 'e0260-nr.webp', w: 328, h: 164, isNew: 0, name: 'Sutro Lite Players', price: 89, base: 128, discount: 15 },
-  { id: 'airbrake-mx', img: '07437-nr.webp', detailImg: 'b5f7f.webp', w: 328, h: 164, isNew: 0, name: 'Airbrake® MX Goggles', price: 180, base: 210, discount: 15, collection: 'Players Collection' },
+  { id: 'airbrake-mx', img: '07437-nr.webp', detailImg: '1945c.webp', w: 328, h: 164, isNew: 0, name: 'Airbrake® MX Goggles', price: 180, base: 210, discount: 15, collection: 'Players Collection' },
   { id: 'frogskins-hybrid', img: '1945c.webp', w: 220, h: 132, isNew: 0, name: 'Frogskins™ Hybrid Fabio Quartararo Signature Series', price: 180, base: 210, discount: 15 },
   { id: 'airbrake-50th', img: '299f7.webp', w: 220, h: 132, isNew: 0, name: 'Airbrake® MX Goggles 50th Anniversary', price: 180, base: 210, discount: 15, lenses: ['Sunrise coming', 'Blue Lagoon', 'Orange'] },
   { id: 'oframe-mx', img: 'dd7d3.webp', w: 220, h: 132, isNew: 0, name: 'O-Frame® MX Goggles', price: 180, base: 210, discount: 15, lenses: ['Red Black', 'Blue Lagoon', 'Orange'] },

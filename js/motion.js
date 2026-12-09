@@ -792,7 +792,7 @@
       <div class="m-hot-sw">${p.lenses.map((l, i) => `<button type="button" title="${l}" class="${i ? '' : 'on'}" style="background:${LENSES[l]}"></button>`).join('')}</div>
       <div class="m-hot-btns"><button type="button" class="m-hot-add">+ Add to chart</button><a href="detail.html?id=${p.id}">View detail</a></div>`;
     inn.appendChild(panel);
-    { const pre = new Image(); pre.src = "assets/" + (p.detailImg || p.img); pre.decode && pre.decode().catch(() => {}); } // siapkan gambar goggle untuk transisi "View detail"
+    const airPre = new Image(); airPre.src = "assets/" + (p.detailImg || p.img); airPre.decode && airPre.decode().catch(() => {}); // siapkan gambar goggle untuk transisi "View detail"
     let lens = p.lenses[0];
     // spotlight: gelap di sekeliling, terang di titik fokus
     const vig = document.createElement('i'); vig.className = 'm-vig'; air.querySelector('.shade').after(vig);
@@ -860,7 +860,7 @@
       document.body.appendChild(stage);
       stage.animate([{ transform: 'scale(0)' }, { transform: 'scale(1)' }], { duration: 950, delay: 420, easing: 'cubic-bezier(.65,0,.25,1)', fill: 'both' });
       // goggle produk lahir dari lensa → berputar & melayang ke tengah
-      const W = Math.min(innerWidth * (MOBV ? .86 : .52), 760), H = W / 2;
+      const W = Math.min(innerWidth * (MOBV ? .86 : .52), 760), H = W * (airPre.naturalWidth ? airPre.naturalHeight / airPre.naturalWidth : .5);
       const end = { left: (innerWidth - W) / 2, top: (innerHeight - H) / 2 - 20, width: W, height: H };
       const sh = document.createElement('i'); sh.className = 'm-fly-sh';
       Object.assign(sh.style, { left: end.left + end.width * .12 + 'px', top: end.top + end.height * .92 + 'px', width: end.width * .76 + 'px', height: end.height * .22 + 'px' });
