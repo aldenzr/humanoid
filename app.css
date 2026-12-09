@@ -1121,3 +1121,16 @@ html.m-intro{overflow:hidden}
 .m-shop{background:transparent;will-change:auto}
 .m-shop-bg{position:fixed;inset:0;z-index:9997;background:#0d0d0d;pointer-events:none;transform-origin:0 0;will-change:transform}
 .m-fly-p{will-change:transform}
+
+/* ===== Shop grid: hover tilt 3D + kilau, transisi klik (lihat motion.js §22) ===== */
+@media (hover:hover) and (pointer:fine) and (min-width:768px){
+  .motion .pc .ph>img.pimg{transition:transform .35s cubic-bezier(.22,1,.36,1)}
+  .motion .pc:hover .ph>img.pimg{transform:perspective(800px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) scale(1.07) translateY(-4px)}
+  .motion .pc .ph::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;
+    background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%);transform:translateX(-110%);opacity:0}
+  .motion .pc:hover .ph::after{animation:mPcSheen .9s cubic-bezier(.3,.6,.2,1) both}
+  .motion .pc .tags,.motion .pc .bm,.motion .pc .add{z-index:2}
+}
+@keyframes mPcSheen{0%{transform:translateX(-110%);opacity:1}100%{transform:translateX(110%);opacity:1}}
+.pc .ph{position:relative}
+.m-fly-cart{transform-origin:0 0}

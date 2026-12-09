@@ -125,7 +125,7 @@
     '.sec.frames .row-head', '.sec.frames .cards', '.sutro-copy', '.sec.sutro .side',
     '.sec.review h2', '.quote', '.features>div',
     '.find-copy', '.sec.find .btn', '.foot .ftop', '.foot .fcopy', '.foot .big', '.foot .fbot',
-    '.filter', '.toolbar', '.golf', '.pdx-more h2', '.pdx-cards .pc', '.pdx-promo',
+    '.filter', '.toolbar', '.golf', '.pdx-more h2', '.pdx-cards .pc', '#grid .pc', '.pdx-promo',
     '.cart-head', '.line', '.summary', '.cx-form section', '.wrap>h1', '.wrap>section', '.wrap>div'
   ].join(',');
   const io = new IntersectionObserver(es => es.forEach(en => {
@@ -1633,5 +1633,127 @@ void main(){
       requestAnimationFrame(() => requestAnimationFrame(() => { cv.remove(); lenis && lenis.start(); end(); }));
     };
     requestAnimationFrame(frame);
+  })();
+  // ======================================================================
+  // 22. SHOP GRID (Shop / Wishlist / "More products" di Detail)
+  //     Klik kartu : kartu lain tersibak menjauh, latar kartu (abu #f6f6f6)
+  //                  meluas jadi studio penuh layar, kacamata melambung ke
+  //                  tengah sambil memutar → mendarat di Detail (bagian 18b).
+  //     Add to chart: kacamata mini terbang melengkung ke ikon keranjang.
+  //     Hover (mouse): tilt 3D mengikuti kursor + kilau menyapu kartu.
+  //     Hanya transform & opacity → di-compose GPU.
+  // ======================================================================
+  (() => {
+    const gridSel = '#grid, .pdx-cards';
+    if (!document.querySelector(gridSel)) return;
+    let going = false;
+
+    // --- hover tilt (desktop) ---
+    if (matchMedia('(hover:hover) and (pointer:fine) and (min-width:768px)').matches) {
+      document.addEventListener('pointermove', e => {
+        const c = e.target.closest && e.target.closest('a.pc'); if (!c || going) return;
+        const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+        c.style.setProperty('--ry', (x * 14).toFixed(2) + 'deg'); c.style.setProperty('--rx', (-y * 10).toFixed(2) + 'deg');
+      }, { passive: true });
+      document.addEventListener('pointerout', e => {
+        const c = e.target.closest && e.target.closest('a.pc');
+        if (c && !c.contains(e.relatedTarget)) { c.style.setProperty('--ry', '0deg'); c.style.setProperty('--rx', '0deg'); }
+      }, { passive: true });
+    }
+
+    // --- Add to chart: kacamata terbang ke keranjang ---
+    document.addEventListener('click', e => {
+      const b = e.target.closest('[data-add]'), c = b && b.closest('.pc'); if (!c) return;
+      const img = c.querySelector('.ph>img.pimg'), cart = $$('a[href="cart.html"]').find(a => { const r = a.getBoundingClientRect(); return r.width && r.top < innerHeight && r.bottom > 0; });
+      if (!img || !cart) return;
+      const r = img.getBoundingClientRect(), t = cart.getBoundingClientRect();
+      const fly = document.createElement('div'); fly.className = 'm-fly-p m-fly-cart';
+      Object.assign(fly.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', zIndex: 10000 });
+      const fi = img.cloneNode(); fi.removeAttribute('style'); fi.removeAttribute('class'); fi.alt = ''; fly.append(fi); document.body.appendChild(fly);
+      const k = Math.max(28 / r.width, .06), ex = t.left + t.width / 2 - (r.left + r.width * k / 2), ey = t.top + t.height / 2 - (r.top + r.height * k / 2);
+      const lift = Math.min(160, Math.max(60, r.top * .4));
+      fly.animate([
+        { transform: 'translate(0px,0px) scale(1) rotate(0deg)', opacity: 1 },
+        { transform: `translate(${ex * .35}px,${ey * .35 - lift}px) scale(${(1 + k) * .45}) rotate(-14deg)`, opacity: 1, offset: .45 },
+        { transform: `translate(${ex}px,${ey}px) scale(${k}) rotate(8deg)`, opacity: .4 }],
+        { duration: 820, easing: 'cubic-bezier(.45,0,.25,1)', fill: 'forwards' }).onfinish = () => {
+        fly.parentNode && fly.parentNode.removeChild(fly);
+        cart.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.28) rotate(-8deg)', offset: .35 }, { transform: 'scale(.94)', offset: .7 }, { transform: 'scale(1)' }], { duration: 480, easing: 'ease-out' });
+      };
+      img.animate([{ transform: getComputedStyle(img).transform === 'none' ? 'scale(1)' : getComputedStyle(img).transform, opacity: 1 }, { opacity: .35, offset: .2 }, { opacity: 1 }], { duration: 700, easing: 'ease-out' });
+    });
+
+    // --- klik kartu: studio sinematik → Detail ---
+    document.addEventListener('click', e => {
+      const c = e.target.closest('a.pc');
+      if (!c || going || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      if (e.target.closest('[data-wish],[data-add],button')) return;
+      const img = c.querySelector('.ph>img.pimg'); if (!img) return;
+      e.preventDefault(); going = true;
+      const MOB = matchMedia('(max-width:767px)').matches, EZ = 'cubic-bezier(.76,0,.18,1)', DUR = 1000;
+      c.style.setProperty('--ry', '0deg'); c.style.setProperty('--rx', '0deg');
+      const cr = c.getBoundingClientRect(), cx = cr.left + cr.width / 2, cy = cr.top + cr.height / 2;
+      // kartu lain tersibak menjauh dari kartu yang diklik (hanya yang terlihat di layar)
+      $$('.pc, .golf', document.querySelector(gridSel).parentNode).forEach(o => {
+        if (o === c) return; const r = o.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return;
+        const dx = r.left + r.width / 2 - cx, dy = r.top + r.height / 2 - cy, d = Math.hypot(dx, dy) || 1;
+        o.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${dx / d * 90}px,${dy / d * 90}px) scale(.88)`, opacity: 0 }],
+          { duration: 620, delay: Math.min(d, 900) * .12, easing: 'cubic-bezier(.6,0,.2,1)', fill: 'forwards' });
+      });
+      $$('.filter, .toolbar, .pdx-more h2, .shop>h1, #chips, #mfbar').forEach(el => { const r = el.getBoundingClientRect(); if (r.bottom > 0 && r.top < innerHeight)
+        el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400, easing: 'ease-in', fill: 'forwards' }); });
+      [c.querySelector('.pi'), c.querySelector('.tags'), c.querySelector('.bm'), c.querySelector('.add')].forEach(el => el && el.animate(
+        [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(10px)' }], { duration: 260, easing: 'ease-in', fill: 'forwards' }));
+      // kartu ditekan sebentar
+      c.animate([{ transform: 'scale(1)' }, { transform: 'scale(.97)', offset: .5 }, { transform: 'scale(1)' }], { duration: 220, easing: 'ease-out' });
+
+      // panggung: latar abu kartu meluas ke layar penuh (transform saja)
+      const r = img.getBoundingClientRect();
+      const W = Math.min(innerWidth * (MOB ? .86 : .52), 760), H = W * r.height / r.width;
+      const end = { left: (innerWidth - W) / 2, top: (innerHeight - H) / 2 - 20, width: W, height: H };
+      const stage = document.createElement('div'); stage.className = 'm-stage';
+      Object.assign(stage.style, { transformOrigin: '0 0', willChange: 'transform', borderRadius: '0' });
+      document.body.appendChild(stage);
+      stage.animate([
+        { transform: `translate(${cr.left}px,${cr.top}px) scale(${cr.width / innerWidth},${cr.height / innerHeight})` },
+        { transform: 'translate(0px,0px) scale(1,1)' }], { duration: DUR, delay: 80, easing: EZ, fill: 'both' });
+      const fx = document.createElement('div'); fx.className = 'm-stage m-stage-fx';
+      fx.innerHTML = '<i class="m-stage-beam"></i><i class="m-stage-streak"></i>';
+      document.body.appendChild(fx);
+      const beam = fx.querySelector('.m-stage-beam'), streak = fx.querySelector('.m-stage-streak');
+      beam.animate([{ opacity: 0, transform: 'scaleY(.4)' }, { opacity: 0, offset: .3 }, { opacity: 1, transform: 'scaleY(1)', offset: .6 }, { opacity: 1, offset: .8 }, { opacity: 0, transform: 'scaleY(1.05)' }],
+        { duration: DUR + 200, delay: 80, easing: 'ease-in-out', fill: 'both' });
+      streak.style.top = end.top + end.height * .42 + 'px';
+      streak.animate([{ opacity: 0, transform: 'scaleX(0)' }, { opacity: 1, transform: 'scaleX(1)', offset: .35 }, { opacity: 0, transform: 'scaleX(1.2)' }],
+        { duration: 520, delay: DUR - 220, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'both' });
+      const sh = document.createElement('i'); sh.className = 'm-fly-sh';
+      Object.assign(sh.style, { left: end.left + end.width * .12 + 'px', top: end.top + end.height * .92 + 'px', width: end.width * .76 + 'px', height: end.height * .22 + 'px' });
+      document.body.appendChild(sh);
+      sh.animate([{ opacity: 0, transform: 'scale(.4)' }, { opacity: 0, offset: .5 }, { opacity: 1, transform: 'scale(1)' }], { duration: DUR, delay: 80, easing: EZ, fill: 'both' });
+      const fly = document.createElement('div'); fly.className = 'm-fly-p';
+      Object.assign(fly.style, { left: end.left + 'px', top: end.top + 'px', width: W + 'px', height: H + 'px' });
+      const fi = img.cloneNode(); fi.removeAttribute('style'); fi.removeAttribute('class'); fi.alt = '';
+      const fg = document.createElement('i'); fg.className = 'm-glint';
+      fg.style.webkitMaskImage = fg.style.maskImage = `url("${img.currentSrc || img.src}")`;
+      fly.append(fi, fg); document.body.appendChild(fly); img.style.visibility = 'hidden';
+      const sx = r.width / W, dx = r.left - end.left, dy = r.top - end.top;
+      fly.animate([
+        { transform: `translate(${dx}px,${dy}px) scale(${sx}) perspective(1200px) rotateY(0deg) rotateZ(0deg)` },
+        { transform: `translate(${dx}px,${dy + 12}px) scale(${sx * .95}) perspective(1200px) rotateY(0deg) rotateZ(0deg)`, offset: .14 },
+        { transform: `translate(${dx * .4}px,${dy * .4 - 70}px) scale(${(sx + 1) * .5}) perspective(1200px) rotateY(-28deg) rotateZ(-5deg)`, offset: .55 },
+        { transform: 'translate(0px,0px) scale(1) perspective(1200px) rotateY(0deg) rotateZ(0deg)' }],
+        { duration: DUR, delay: 80, easing: 'cubic-bezier(.6,0,.25,1)', fill: 'both' });
+      setTimeout(() => fg.classList.add('m-sweep'), DUR - 280);
+      try { sessionStorage.setItem('m-prod', JSON.stringify({ src: img.currentSrc || img.src, rect: end, t: Date.now() })); } catch (_) {}
+      const nvt = document.createElement('style'); nvt.className = 'm-nvt'; nvt.textContent = '@view-transition{navigation:none}'; document.head.appendChild(nvt);
+      root.classList.add('m-going');
+      setTimeout(() => { location.href = c.href; }, DUR + 360);
+    });
+    addEventListener('pageshow', e => {
+      if (!e.persisted || !going) return;
+      going = false; root.classList.toggle('m-going', false);
+      $$('.m-stage,.m-fly-p,.m-fly-sh,style.m-nvt').forEach(x => x.parentNode.removeChild(x));
+      $$('.pc, .pc *, .golf, .filter, .toolbar, .pdx-more h2, .shop>h1, #chips, #mfbar').forEach(x => { x.getAnimations().forEach(a => a.cancel()); x.style.visibility = ''; });
+    });
   })();
 })();
