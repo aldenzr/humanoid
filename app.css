@@ -916,7 +916,7 @@ html.lenis,html.lenis body{height:auto}
 @keyframes mVtTitOut{to{opacity:0;transform:translateY(-22px)}}
 @keyframes mVtTitIn{from{opacity:0;transform:translateY(26px)}}
 /* datang lewat transisi: animasi masuk bawaan tidak diputar dua kali */
-.m-vt-arrive .nav-overlay,.m-vt-arrive .hero.banner h1{animation:none!important}
+.m-arrive-vt .nav-overlay,.m-arrive-vt .hero.banner h1{animation:none!important}
 /* kacamata: Home → foto utama Detail */
 .m-vt-prod .pdx-media .main{view-transition-name:m-prod}
 ::view-transition-group(m-prod){animation-duration:1.05s;animation-timing-function:cubic-bezier(.75,0,.12,1);z-index:50}

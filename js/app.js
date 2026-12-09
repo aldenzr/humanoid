@@ -5,8 +5,8 @@
 }));
 addEventListener('pagereveal', e => {
   if (!e.viewTransition) return;
-  const r = document.documentElement; r.classList.add('m-vt-arrive');
-  e.viewTransition.finished.then(() => r.classList.remove('m-vt-arrive'), () => r.classList.remove('m-vt-arrive'));
+  // tetap terpasang: kalau dilepas, animasi CSS bawaan (judul/nav) akan diputar ulang
+  document.documentElement.classList.add('m-arrive-vt');
 });
 // navbar: garis bawah langsung pindah ke link yang diklik (umpan balik instan saat halaman berikut dimuat)
 document.addEventListener('click', e => {
