@@ -1281,21 +1281,6 @@ void main(){
     });
   }
   // ======================================================================
-  // 24. ABOUT — judul banner: huruf demi huruf naik berputar
-  // ======================================================================
-  (() => {
-    const h1 = document.querySelector('body[data-page="about"] .hero.banner h1');
-    if (!h1) return;
-    const txt = h1.textContent; h1.setAttribute('aria-label', txt); h1.textContent = '';
-    let i = 0;
-    txt.split(/(\s+)/).forEach(w => {
-      if (!w || /^\s+$/.test(w)) { h1.append(w); return; }
-      const ws = document.createElement('span'); ws.className = 'm-ab-w'; ws.setAttribute('aria-hidden', 'true');
-      [...w].forEach(c => { const sp = document.createElement('span'); sp.className = 'm-ab-ch'; sp.textContent = c; sp.style.animationDelay = (.35 + i++ * .045) + 's'; ws.append(sp); });
-      h1.append(ws);
-    });
-  })();
-  // ======================================================================
   // 21. HERO — "Hero hidup" + INTRO sinematik (semirip jjettas.com)
   //     Loader: logo terisi putih dari bawah + persen unduhan nyata. Sapuan
   //     miring membuka video main salju berkacamata ber-grade biru berkabut +
