@@ -805,7 +805,7 @@
       air.style.setProperty('--fx', fx + 'px'); air.style.setProperty('--fy', fy + 'px');
       air.classList.add('m-zoom');
       // blur kaca panel baru dinyalakan setelah zoom selesai (blur di atas foto yang bergerak = berat)
-      clearTimeout(air._zt); air._zt = setTimeout(() => air.classList.contains('m-zoom') && air.classList.add('m-zoom-done'), 1700);
+      clearTimeout(air._zt); air._zt = setTimeout(() => air.classList.contains('m-zoom') && air.classList.add('m-zoom-done'), 1300);
       // riak cahaya dari titik
       [0, 180, 360].forEach(d => {
         const ring = document.createElement('i'); ring.className = 'm-ring';
