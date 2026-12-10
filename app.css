@@ -942,7 +942,7 @@ html.lenis,html.lenis body{height:auto}
 .m-hot-btns a{border:1px solid rgba(255,255,255,.5);color:#fff}.m-hot-btns a:hover{background:#fff;color:#000}
 
 /* ===================== SUTRO: 3D ===================== */
-.m-sutro .m-sg-ghost{position:absolute;margin:0!important;pointer-events:none;z-index:2;max-width:none;will-change:transform,opacity}
+.m-gl-cv{position:absolute;pointer-events:none;opacity:0;z-index:2;max-width:none}
 .m-sutro .m-w{display:inline-block}
 .m-sutro .sutro-copy>img{object-fit:contain}
 .m-side-cv{position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;pointer-events:none;display:block}
