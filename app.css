@@ -1145,7 +1145,7 @@ body[data-page="about"] .hero.banner .bg,body[data-page="about"] .hero.banner h1
 /* Sutro: foto model & kanvas lensa sudah di layer GPU sendiri → animasi "menyelam" saat Shop Now tidak berkedip hitam */
 .m-sutro .side>img:first-child,.m-sutro .m-side-cv{will-change:transform,opacity}
 /* ===================== THE PLAYERS COLLECTION: coba kacamata di model ===================== */
-.gcol{height:720px;background:#eee;color:#000}
+.gcol{height:720px;background:#eee;color:#000;margin-bottom:80px}
 .gc-stage{position:absolute;inset:0;touch-action:pan-y;cursor:grab;user-select:none}
 .gc-stage:active{cursor:grabbing}
 .gc-person{position:absolute;left:50%;top:64px;height:800px;width:auto;max-width:none;transform:translateX(-50%);pointer-events:none;-webkit-user-drag:none}
@@ -1163,7 +1163,7 @@ body[data-page="about"] .hero.banner .bg,body[data-page="about"] .hero.banner h1
 .gc-nav button:hover{background:#000;color:#fff}
 .gc-count{font-size:12px;letter-spacing:.08em;font-variant-numeric:tabular-nums;min-width:52px;text-align:center}
 @media (max-width:767px){
-  .gcol{height:620px}
+  .gcol{height:620px;margin-bottom:48px}
   .gc-person{top:150px;height:560px}
   .gc-copy{left:16px;top:36px;transform:none;max-width:none}
   .gc-copy .h1{font-size:32px;line-height:36px}
