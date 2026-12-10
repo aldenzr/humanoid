@@ -29,7 +29,7 @@
 .cart-page .lact button svg{width:18px;height:18px}
 /* design label is just "Save" on mobile */
 .cart-page .lact [data-later]{font-size:0!important;text-decoration:none}
-.cart-page .lact [data-later]::after{content:"Save";font-size:14px;line-height:24px;text-decoration:underline;text-underline-offset:2px}
+.cart-page .lact [data-later]::after{content:"Save";font-size:14px;line-height:24px;text-decoration:none;text-underline-offset:2px}
 .cart-page .lact .rm{color:#a10000!important;text-underline-offset:2px}
 
 .cart-page .empty{padding:40px 0;text-align:center}
