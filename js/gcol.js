@@ -101,6 +101,7 @@
     // lamp box: glasses centre at 72% of its height
     const LW = SW * 1.9, LH = SW * 2.4, gy = FACE.y + DY;
     lamps.forEach((l, j) => Object.assign(l.style, { left: FACE.x + (j ? 1 : -1) * D - LW / 2 + 'px', top: gy - LH * .72 + 'px', width: LW + 'px', height: LH + 'px' }));
+    lamps.forEach((l, j) => l.querySelector('.gc-shd').style.animationDelay = phase(j ? 1 : -1));
   };
   // pose k for item i: 0 = on the model's face (its own figure), ±1 = side, ±2 = off stage
   const T = (i, k) => {
@@ -108,7 +109,10 @@
     const a = Math.abs(k); return `translate3d(${(Math.sign(k) * D * (a > 1 ? 1.45 : 1)).toFixed(1)}px,${DY.toFixed(1)}px,0) scale(${a > 1 ? .8 : 1})`;
   };
   const O = k => Math.abs(k) === 1 ? 1 : 0;
-  const place = () => els.forEach((el, i) => { const k = wrapK(i - cur); el.style.transform = T(i, k); el.style.opacity = mode === 'look' && (shown || reduce) ? O(k) : 0; el.style.zIndex = k === 0 ? 3 : 1; });
+  // floating sway: side pairs bob on a shared clock (left and right in counter-phase), lamp shadows breathe with them
+  const FP = 4200, phase = j => `${-((performance.now() + (j > 0 ? FP / 2 : 0)) % FP).toFixed(0)}ms`;
+  const flo = (el, k) => { const on = Math.abs(k) === 1; if (on && !el.classList.contains('gc-float')) el.style.animationDelay = phase(k); el.classList.toggle('gc-float', on); };
+  const place = () => els.forEach((el, i) => { const k = wrapK(i - cur); flo(el, k); el.style.transform = T(i, k); el.style.opacity = mode === 'look' && (shown || reduce) ? O(k) : 0; el.style.zIndex = k === 0 ? 3 : 1; });
   const setStatic = () => { const o = LIST[cur]; fig.src = o.fig; fig.alt = `Model in a ${o.figAlt}`; };
   const setMeta = () => { const o = LIST[cur]; catEl.textContent = o.cat; nameEl.textContent = o.p.name; nameEl.href = `detail.html?id=${o.p.id}`; priceEl.textContent = money(o.p.price); };
   const setProg = (p = 0) => segs.forEach((s, j) => s.style.setProperty('--p', j < cur ? 1 : j === cur ? p.toFixed(3) : 0));
@@ -266,7 +270,7 @@ void main(){
   const slideItems = (prevI, d) => els.forEach((el, i) => {
     const k0 = wrapK(i - prevI), k1 = wrapK(i - cur);
     el.style.zIndex = k1 === 0 || k0 === 0 ? 3 : 1;
-    el.style.transform = T(i, k1); el.style.opacity = O(k1);
+    el.style.transform = T(i, k1); el.style.opacity = O(k1); flo(el, k1);
     if (reduce) return;
     if (k1 === 0) {
       // next pair flies onto the face, then hands over to the glasses in the new outfit
