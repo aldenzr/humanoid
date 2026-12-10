@@ -1161,7 +1161,12 @@ body[data-page="about"] .hero.banner .bg,body[data-page="about"] .hero.banner h1
 .gc-nav{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);z-index:5;display:flex;align-items:center;gap:6px;padding:4px;border-radius:999px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.06)}
 .gc-nav button{width:36px;height:36px;border-radius:50%;border:0;background:none;color:#000;display:grid;place-items:center;cursor:pointer;transition:background .25s,color .25s}
 .gc-nav button:hover{background:#000;color:#fff}
-.gc-count{font-size:12px;letter-spacing:.08em;font-variant-numeric:tabular-nums;min-width:52px;text-align:center}
+.gc-bars{width:150px;margin:0 8px;gap:4px}
+.gc-bars i{height:2px;background:rgba(0,0,0,.14)}.gc-bars i.on{background:#000}
+.gc-bars i.m-run::after{content:"";position:absolute;inset:0;background:#000;transform-origin:left;animation:barfill 5s linear both}
+.gcol.gc-pause .gc-bars i::after,.gcol.gc-hold .gc-bars i::after,.gcol.gc-focus .gc-bars i::after,.gcol.gc-hidden .gc-bars i::after{animation-play-state:paused!important}
+.gc-cv{position:absolute;z-index:4;opacity:0;pointer-events:none}
+.gc-w{display:inline-block}
 @media (max-width:767px){
   .gcol{height:620px;margin-bottom:48px}
   .gc-person{top:150px;height:560px}
