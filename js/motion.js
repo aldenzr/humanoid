@@ -1014,7 +1014,7 @@ void main(){
       sdraw = () => {
         if (ready < 2) return false;
         const { A, B, p, dir } = sideState, pa = A.pal || [Z, Z, Z, Z], pb = B.pal || [Z, Z, Z, Z];
-        sgl.uniform2f(U.uR, sgeo.w, sgeo.h); sgl.uniform2f(U.uI, ...isz); sgl.uniform4f(U.uMB, ...MB); sgl.uniform2f(U.uF, ...FOC);
+        sgl.uniform2f(U.uR, sgeo.w, sgeo.h); sgl.uniform2f(U.uI, ...isz); { const k = isz[0] / 1280; sgl.uniform4f(U.uMB, ...MB.map(v => v * k)); sgl.uniform2f(U.uF, FOC[0] * k, FOC[1] * k); }   // MB/FOC diukur di foto 1280px → skala ke ukuran foto sebenarnya
         sgl.uniform1f(U.uP, p); sgl.uniform1f(U.uT, (performance.now() - t0) / 1000); sgl.uniform1f(U.uDir, dir);
         sgl.uniform1f(U.uKA, A.pal ? 1 : 0); sgl.uniform1f(U.uKB, B.pal ? 1 : 0);
         sgl.uniform1f(U.uZ, 1 + Math.sin(Math.PI * p) * .16);
