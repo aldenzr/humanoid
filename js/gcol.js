@@ -83,8 +83,8 @@
     c.animate([{ transform: 'translate(0,0)' }, { transform: `translate(${sx * 6}px,${sy * 6}px)`, offset: .35 }, { transform: 'translate(0,0)' }], { duration: 420, easing: 'cubic-bezier(.3,0,.2,1)' }); });
   const layoutItems = () => {
     const W = sec.clientWidth, r = figR(), s = r.h / 1500;
-    SW = W < 768 ? Math.min(170, W * .42) : Math.min(260, W * .19);
-    D = W < 768 ? W * .47 : Math.min(470, W * .31);
+    SW = W < 768 ? Math.min(72, W * .185) : Math.min(190, W * .135);
+    D = W < 768 ? W * .365 : Math.min(370, W * .26);
     FACE = { x: r.x + r.w / 2, y: r.y + 180 * s, s, r };
     LIST.forEach((o, i) => {
       const [x0, y0, x1, y1] = o.b, ew = SW * o.sz[0] / (x1 - x0), k = ew / o.sz[0], cx = (x0 + x1) / 2 * k, cy = (y0 + y1) / 2 * k;
