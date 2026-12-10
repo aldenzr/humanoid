@@ -14,7 +14,7 @@ html.m-lock,html.m-lock body,html.m-slock,html.m-slock body{overflow:hidden}
 /* ---------- header ---------- */
 .nav{height:64px;padding:0 16px!important;justify-content:flex-start;gap:16px}
 .nav-light{box-shadow:none}
-.nav-light.m-scrolled{box-shadow:0 4px 20px rgba(0,0,0,.08)}
+.nav-light.m-scrolled{box-shadow:none}
 .nav .links,.nav .right>.cur,.nav .right>.lang,
 .nav .right>a[href="wishlist.html"],.nav .right>a[href="account.html"],.nav .right>[data-search-open]{display:none!important}
 .nav .m-ic{display:flex!important;align-items:center;justify-content:center;width:24px;height:24px;padding:0;flex:none;color:inherit}
