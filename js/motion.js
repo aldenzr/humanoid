@@ -926,8 +926,6 @@
     ];
     const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
     const eio3 = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-    const eo4 = t => 1 - Math.pow(1 - t, 4);
-    const ei2 = t => t * t;
 
     // --- teks: tiap kata bisa bergerak (inline-block → posisi tetap sama) ---
     const wrap = el => [...el.childNodes].forEach(c => {
@@ -938,18 +936,7 @@
       } else if (c.nodeType === 1 && c.tagName !== 'BR') wrap(c);
     });
     const tEls = [...copy.querySelectorAll('h2, p')].map(el => { const cl = el.cloneNode(true); wrap(cl); return { el, orig: el.innerHTML, wrapped: cl.innerHTML }; });
-    let tTok = 0;
-    // kata-kata turun-naik bergelombang; setelah selesai HTML asli dikembalikan (persis Figma)
-    const textSwap = dl => {
-      const tok = ++tTok, ps = []; let i = 0;
-      tEls.forEach(t => { t.el.innerHTML = t.wrapped; t.el.querySelectorAll('.m-w').forEach(w => ps.push(w.animate([
-        { transform: 'translateY(0px)', opacity: 1 },
-        { transform: 'translateY(-14px)', opacity: 0, offset: .3, easing: 'steps(1,end)' },
-        { transform: 'translateY(16px)', opacity: 0, offset: .31, easing: 'cubic-bezier(.16,1,.3,1)' },
-        { transform: 'translateY(0px)', opacity: 1 }
-      ], { duration: 1100, delay: dl + Math.min(i++, 40) * 11, easing: 'cubic-bezier(.5,0,.2,1)' }).finished)); });
-      Promise.all(ps).then(() => { if (tok === tTok) tEls.forEach(t => { t.el.innerHTML = t.orig; }); }).catch(() => {});
-    };
+    let tTok = 0;   // teks sama di tiap slide → tidak dianimasikan saat swap (hanya saat "Shop Now")
 
     // --- lensa di wajah model ikut berubah sesuai produk (WebGL) ---
     const NOISE = `float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
@@ -986,19 +973,14 @@ void main(){
   vec2 lp=(ip-uMB.xy)/uMB.zw; vec2 inb=step(vec2(0.),lp)*step(lp,vec2(1.));
   float m=texture2D(uMask,clamp(lp,0.,1.)).r*inb.x*inb.y;
   float xx=uDir>0.?1.-lp.x:lp.x;
-  float d=xx*.72+fbm(lp*vec2(5.,3.)+vec2(0.,uT*.4))*.28;
-  float th=uP*1.3-.15, live=step(.001,uP)*step(uP,.999);
-  float showB=1.-smoothstep(th-.05,th,d);
-  vec2 wob=vec2((fbm(lp*7.+uT)-.5)*.012,0.)*(1.-smoothstep(0.,.12,abs(d-th)))*live*uMB.z;
-  vec3 cw=texture2D(uImg,(ip+wob)/uI).rgb;
-  vec3 A=pal(cw,uA0,uA1,uA2,uA3,uKA,lp), B=pal(cw,uB0,uB1,uB2,uB3,uKB,lp);
+  float th=uP*1.25-.25;
+  float showB=1.-smoothstep(th,th+.25,xx);   // wipe lembut (tanpa tepi noise / kilat)
+  vec3 A=pal(c,uA0,uA1,uA2,uA3,uKA,lp), B=pal(c,uB0,uB1,uB2,uB3,uKB,lp);
   vec3 lens=mix(A,B,showB);
-  float front=(1.-smoothstep(0.,.035,abs(d-th)))*live, halo=(1.-smoothstep(0.,.16,abs(d-th)))*live;
-  lens+=uC*(front*1.3+halo*.35)+vec3(front*.5);
-  float gp=clamp((uP-.55)/.45,0.,1.); float band=lp.x+lp.y*.35-mix(-.4,1.5,gp);
-  lens+=vec3(1.,.97,.9)*exp(-band*band*90.)*sin(3.14159*gp)*.85;
+  float gp=clamp((uP-.5)/.5,0.,1.); float band=lp.x+lp.y*.35-mix(-.4,1.5,gp);
+  lens+=vec3(1.,.97,.9)*exp(-band*band*60.)*sin(3.14159*gp)*.4;   // kilau lembut menyapu lensa
   vec3 col=mix(c,lens,m);
-  float v=sin(3.14159*uP)*.32; float r=length((vP-f)/uR);
+  float v=sin(3.14159*uP)*.14; float r=length((vP-f)/uR);
   col*=1.-v*smoothstep(.15,.85,r);
   gl_FragColor=vec4(col,1.);}`, ['uR', 'uI', 'uMB', 'uImg', 'uMask', 'uP', 'uT', 'uDir', 'uKA', 'uKB', 'uZ', 'uF', 'uA0', 'uA1', 'uA2', 'uA3', 'uB0', 'uB1', 'uB2', 'uB3', 'uC']);
       sgl.uniform1i(U.uImg, 0); sgl.uniform1i(U.uMask, 1);
@@ -1017,7 +999,7 @@ void main(){
         sgl.uniform2f(U.uR, sgeo.w, sgeo.h); sgl.uniform2f(U.uI, ...isz); { const k = isz[0] / 1280; sgl.uniform4f(U.uMB, ...MB.map(v => v * k)); sgl.uniform2f(U.uF, FOC[0] * k, FOC[1] * k); }   // MB/FOC diukur di foto 1280px → skala ke ukuran foto sebenarnya
         sgl.uniform1f(U.uP, p); sgl.uniform1f(U.uT, (performance.now() - t0) / 1000); sgl.uniform1f(U.uDir, dir);
         sgl.uniform1f(U.uKA, A.pal ? 1 : 0); sgl.uniform1f(U.uKB, B.pal ? 1 : 0);
-        sgl.uniform1f(U.uZ, 1 + Math.sin(Math.PI * p) * .16);
+        sgl.uniform1f(U.uZ, 1 + Math.sin(Math.PI * p) * .05);
         ['uA0', 'uA1', 'uA2', 'uA3'].forEach((k, i) => sgl.uniform3f(U[k], ...pa[i])); ['uB0', 'uB1', 'uB2', 'uB3'].forEach((k, i) => sgl.uniform3f(U[k], ...pb[i]));
         sgl.uniform3f(U.uC, ...B.c);
         sgl.drawArrays(sgl.TRIANGLE_STRIP, 0, 4); return true;
@@ -1037,137 +1019,36 @@ void main(){
       if (p >= 1) { sideTr = false; if (!sideState.B.pal) requestAnimationFrame(() => { if (!sideTr) scv.style.opacity = 0; }); }
     };
 
-    // --- kanvas WebGL ---
-    const cv = document.createElement('canvas'); cv.className = 'm-gl-cv'; cv.setAttribute('aria-hidden', 'true');
-    copy.appendChild(cv);
-    const gl = cv.getContext('webgl', { premultipliedAlpha: true, alpha: true, antialias: false });
-    const PAD_L = 40, PAD_Y = 110, CW = 980;
-    let geo = null;
-    const layout = () => {
-      const w = sg.offsetWidth, h = sg.offsetHeight, l = sg.offsetLeft, t = sg.offsetTop;
-      const cw = CW, ch = h + PAD_Y * 2, dpr = Math.min(2, devicePixelRatio || 1);
-      Object.assign(cv.style, { left: `${l - PAD_L}px`, top: `${t - PAD_Y}px`, width: `${cw}px`, height: `${ch}px` });
-      cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr);
-      geo = { w, h, cx: PAD_L + w / 2, cy: PAD_Y + h / 2, cw, ch };
-      if (gl) gl.viewport(0, 0, cv.width, cv.height);
+    // --- swap kacamata: geser + crossfade halus (hanya transform & opacity → GPU, tanpa efek "leleh") ---
+    V.forEach(v => { const im = new Image(); im.src = v.src; v.ready = im.decode().catch(() => {}); });
+    let swapA = [];
+    const finishSwap = () => { swapA.forEach(a => { try { a.finish(); } catch (_) {} }); swapA = []; };
+    const swap = (to, dir) => {
+      finishSwap();
+      // kacamata lama: salinan diam di posisi yang sama, keluar; kacamata baru masuk dari sisi lain
+      const g = sg.cloneNode(); g.className = 'm-sg-ghost'; g.alt = '';
+      Object.assign(g.style, { left: sg.offsetLeft + 'px', top: sg.offsetTop + 'px', width: sg.offsetWidth + 'px', height: sg.offsetHeight + 'px' });
+      copy.appendChild(g);
+      const drop = () => g.parentNode && g.parentNode.removeChild(g);
+      to.ready.then(() => {
+        sg.src = to.src;
+        const out = g.animate([{ transform: 'translate3d(0px,0,0) scale(1)', opacity: 1 }, { transform: `translate3d(${-dir * 90}px,0,0) scale(.94)`, opacity: 0 }],
+          { duration: 520, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' });
+        const inn = sg.animate([{ transform: `translate3d(${dir * 110}px,0,0) scale(.94)`, opacity: 0 }, { transform: 'translate3d(0px,0,0) scale(1)', opacity: 1 }],
+          { duration: 820, delay: 140, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' });
+        swapA = [out, inn]; out.finished.then(drop, drop);
+      });
     };
+    // lensa di wajah model: wipe lembut berjalan bersama swap
+    const sideRun = () => { const t0 = performance.now(), D = 1100; const f = now => { const p = clamp((now - t0) / D); sideStep(1 - Math.pow(1 - p, 3)); if (p < 1 && sideTr) requestAnimationFrame(f); }; requestAnimationFrame(f); };
 
-    let draw = null;
-    if (gl) {
-      const vs = 'attribute vec2 p;uniform vec2 uR;varying vec2 vP;void main(){vP=(p*.5+.5)*uR;vP.y=uR.y-vP.y;gl_Position=vec4(p,0,1);}';
-      const fs = `precision highp float;
-uniform vec2 uR,uC,uS;uniform sampler2D uA,uB;uniform vec4 uLA,uLB;uniform vec3 uCA,uCB,uM;uniform float uT,uDir,uGlow;varying vec2 vP;
-float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
-float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
-float fbm(vec2 p){return n(p)*.5+n(p*2.03+3.1)*.3+n(p*4.01+7.7)*.2;}
-vec4 S(sampler2D t,vec2 q){vec2 e=step(vec2(0),q)*step(q,vec2(1));return texture2D(t,q)*e.x*e.y;}
-vec4 layer(sampler2D t,vec4 L,vec3 col,float sd){
-  if(L.y<=0.) return vec4(0);
-  vec2 q=(vP-uC-vec2(L.x,0.))/(uS*L.y)+.5; float a=L.z;
-  vec2 dm=vP-uM.xy; float dd=length(dm);
-  q+=dm/(dd+1.)*uM.z*.022*exp(-dd*dd/9000.)*sin(dd*.075-uT*5.);
-  float f=fbm(q*vec2(4.,2.)+vec2(uT*.35*sd,uT*.1));
-  q.x+=(f-.5)*a*.42; q.y+=(fbm(q*vec2(3.,5.)+11.)-.5)*a*.16;
-  vec4 m=vec4(0); for(int i=0;i<6;i++){float k=float(i)/5.; m+=S(t,q+vec2(k*sd*a*.11,0.));} m/=6.;
-  float s=a*.022+uM.z*.004;
-  vec4 c0=mix(S(t,q),m,clamp(a*1.6,0.,1.)); vec4 r=S(t,q+vec2(s,0.)); vec4 b=S(t,q-vec2(s,0.));
-  vec4 o=vec4(r.r,c0.g,b.b,max(c0.a,max(r.a,b.a)));
-  float xx=uDir>0.?1.-q.x:q.x;
-  float d=fbm(q*vec2(14.,7.)+vec2(0.,uT*.25))*.42+xx*.58; float th=L.w*1.25-.2;
-  float vis=smoothstep(th,th+.05,d);
-  float live=step(.002,L.w)*step(L.w,.998); float dd2=abs(d-th-.025);
-  float edge=(1.-smoothstep(0.,.022,dd2))*live; float soft=(1.-smoothstep(0.,.11,dd2))*live;
-  o*=vis; float ga=max(c0.a,m.a);
-  o.rgb+=(col*(edge*1.5+soft*.55)+vec3(edge*.35))*ga; o.a=max(o.a,(edge*.9+soft*.35)*ga);
-  return o;}
-void main(){
-  vec4 A=layer(uA,uLA,uCA,-uDir); vec4 B=layer(uB,uLB,uCB,uDir);
-  vec4 o=B+A*(1.-B.a);
-  vec2 g=(vP-uC-vec2(uLB.x*.6,0.))/(uS*vec2(.75,.9)); float gl=exp(-dot(g,g)*1.6)*uGlow;
-  vec3 gc=mix(uCA,uCB,clamp(uGlow*1.5,0.,1.));
-  o+=vec4(gc*gl*.55,gl*.45)*(1.-o.a);
-  gl_FragColor=o;}`;
-      const sh = (ty, src) => { const s = gl.createShader(ty); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
-      try {
-        const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(pr); gl.useProgram(pr);
-        const bf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
-        const ap = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(ap); gl.vertexAttribPointer(ap, 2, gl.FLOAT, false, 0, 0);
-        const U = {}; ['uR', 'uC', 'uS', 'uA', 'uB', 'uLA', 'uLB', 'uCA', 'uCB', 'uM', 'uT', 'uDir', 'uGlow'].forEach(k => U[k] = gl.getUniformLocation(pr, k));
-        gl.uniform1i(U.uA, 0); gl.uniform1i(U.uB, 1);
-        gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
-        const blank = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, blank); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
-        // tiap kacamata: decode + perkecil di luar main thread, lalu diunggah satu per frame
-        let vq = Promise.resolve();
-        V.forEach(v => {
-          v.tex = blank;
-          const el = () => { const im = new Image(); im.src = v.src; return im.decode().then(() => im); };
-          const pre = bmp(v.src).then(b => { const k = Math.min(1024 / b.width, 512 / b.height); return createImageBitmap(b, { resizeWidth: Math.round(b.width * k), resizeHeight: Math.round(b.height * k), resizeQuality: 'high' }); }).catch(el);
-          vq = vq.then(() => pre).then(im => nextFrame().then(() => im)).then(im => {
-            const nw = im.naturalWidth || im.width, nh = im.naturalHeight || im.height;
-            const c2 = document.createElement('canvas'); c2.width = 1024; c2.height = 512; const k = Math.min(1024 / nw, 512 / nh), dw = nw * k, dh = nh * k; c2.getContext('2d').drawImage(im, (1024 - dw) / 2, (512 - dh) / 2, dw, dh);
-            const tx = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tx); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c2);
-            gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-            v.tex = tx;
-          }).catch(() => {});
-        });
-        const t0 = performance.now();
-        draw = st => {
-          gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
-          gl.uniform2f(U.uR, geo.cw, geo.ch); gl.uniform2f(U.uC, geo.cx, geo.cy); gl.uniform2f(U.uS, geo.w, geo.h);
-          gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, st.A ? st.A.tex : blank);
-          gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, st.B ? st.B.tex : blank);
-          gl.uniform4f(U.uLA, st.ax, st.A ? st.as : 0, st.aa, st.ad); gl.uniform4f(U.uLB, st.bx, st.B ? st.bs : 0, st.ba, st.bd);
-          const ca = (st.A || st.B || V[0]).c, cb = (st.B || st.A || V[0]).c;
-          gl.uniform3f(U.uCA, ...ca); gl.uniform3f(U.uCB, ...cb);
-          gl.uniform3f(U.uM, st.mx, st.my, st.mz); gl.uniform1f(U.uT, (performance.now() - t0) / 1000);
-          gl.uniform1f(U.uDir, st.dir); gl.uniform1f(U.uGlow, st.glow);
-          gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-        };
-      } catch (e) { draw = null; }
-    }
-    layout(); addEventListener('resize', layout);
-
-    // --- state & loop ---
-    let cur = 0, seen = false, raf = 0, tr = null, live = false;
-    const st = { A: V[0], B: null, ax: 0, as: 1, aa: 0, ad: 0, bx: 0, bs: 1, ba: 0, bd: 1, mx: -999, my: -999, mz: 0, tmz: 0, dir: 1, glow: 0 };
-    const show = on => { if (on === live) return; live = on; cv.style.opacity = on ? 1 : 0; sg.style.opacity = on ? 0 : ''; };
-    const finish = () => { tr = null; st.A = st.B; st.B = null; Object.assign(st, { ax: 0, as: 1, aa: 0, ad: 0, glow: 0 }); };
-    const tick = now => {
-      raf = 0;
-      if (tr) {
-        const p = clamp((now - tr.t0) / tr.dur), d = tr.dir;
-        const pa = clamp(p / .58), pb = clamp((p - .2) / .8);
-        st.ax = tr.x0 + (-d * 260 - tr.x0) * eio3(pa); st.as = 1 - .14 * eio3(pa); st.aa = clamp(tr.a0 + ei2(pa) * 1.2, 0, 1); st.ad = ei2(pa) * 1.05;
-        const e = eo4(pb); st.bx = d * 300 * (1 - e); st.bs = .86 + .14 * e; st.ba = Math.pow(1 - pb, 2.2); st.bd = clamp(1 - pb * 1.45);
-        st.glow = Math.sin(Math.PI * clamp(p * 1.15)) * .95;
-        sideStep(eio3(clamp((p - .04) / .9)));
-        if (p >= 1) finish();
-      }
-      st.mz += (st.tmz - st.mz) * .08;
-      if (draw) draw(st);
-      if (tr || drag.on || st.tmz > 0 || st.mz > .003 || st.aa > .002 || Math.abs(st.ax) > .4) raf = requestAnimationFrame(tick);
-      else { st.mz = 0; show(false); }
-    };
-    const kick = () => { show(true); if (!raf) raf = requestAnimationFrame(tick); };
-
-    // fallback tanpa WebGL: geser + fade (transform/opacity)
-    const fallback = (from, to, dir) => new Promise(r => {
-      sg.animate([{ transform: 'translateX(0px) scale(1)', opacity: 1 }, { transform: `translateX(${-dir * 120}px) scale(.9)`, opacity: 0 }], { duration: 420, easing: 'cubic-bezier(.7,0,.8,.3)' })
-        .finished.then(() => { sg.src = to.src; return sg.animate([{ transform: `translateX(${dir * 160}px) scale(.9)`, opacity: 0 }, { transform: 'translateX(0px) scale(1)', opacity: 1 }], { duration: 900, easing: 'cubic-bezier(.16,1,.3,1)' }).finished; }).then(r, r);
-    });
-
-    const go = (dir, x0 = 0, a0 = 0, from = V[cur]) => {
-      if (tr) { from = st.B; finish(); }   // transisi sebelumnya langsung dianggap selesai
+    let cur = 0, seen = false;
+    const go = (dir, from = V[cur]) => {
       cur = (cur + dir + V.length) % V.length; const to = V[cur];
       setBar(cur); btn.href = `detail.html?id=${to.id}`;
       if (sideTr) sideStep(1);
-      textSwap(from ? 120 : 0); if (from) sideSwap(from, to, dir);
-      if (!draw) { if (from) fallback(from, to, dir); return; }
-      sg.src = to.src;
-      st.A = from; st.B = to; st.dir = dir; st.bd = 1;
-      tr = { t0: performance.now(), dur: from ? 1650 : 1500, dir, x0, a0 };
-      kick();
+      if (!from) { sg.src = to.src; return; }
+      sideSwap(from, to, dir); sideRun(); swap(to, dir);
     };
 
     // bar desain = progress autoplay
@@ -1176,7 +1057,7 @@ void main(){
     setBar(0);
     new IntersectionObserver(([e]) => {
       sutroSec.classList.toggle('m-pause', !e.isIntersecting);
-      if (e.isIntersecting && !seen) { seen = true; cur = V.length - 1; go(1, 0, 0, null); }
+      if (e.isIntersecting && !seen) { seen = true; cur = V.length - 1; go(1, null); }
     }, { threshold: .45 }).observe(sutroSec);
     copy.addEventListener('pointerenter', () => sutroSec.classList.add('m-hold'));
     copy.addEventListener('pointerleave', () => sutroSec.classList.remove('m-hold'));
@@ -1188,34 +1069,12 @@ void main(){
       a.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(d); } });
     });
 
-    // hover: riak cairan di lensa mengikuti kursor
-    const pos = e => { const r = cv.getBoundingClientRect(); st.mx = e.clientX - r.left; st.my = e.clientY - r.top; };
-    sg.addEventListener('pointerenter', e => { if (!draw || !matchMedia('(pointer:fine)').matches) return; pos(e); st.tmz = 1; kick(); });
-    sg.addEventListener('pointermove', e => { if (draw) pos(e); });
-    sg.addEventListener('pointerleave', e => { if (e.pointerType !== 'touch') st.tmz = 0; });
-    // layar sentuh: riak muncul di titik sentuhan & mengikuti jari, memudar setelah dilepas
-    let rt = 0;
-    sg.addEventListener('pointerdown', e => { if (!draw || e.pointerType === 'mouse') return; clearTimeout(rt); pos(e); st.tmz = 1; kick(); });
-    ['pointerup', 'pointercancel'].forEach(n => sg.addEventListener(n, e => { if (e.pointerType === 'mouse') return; clearTimeout(rt); rt = setTimeout(() => { st.tmz = 0; }, 700); }));
-
-    // drag / swipe: kaca molor mengikuti tangan, lepas → lanjut ke berikutnya
-    const drag = { on: false, sx: 0, dx: 0, lx: 0, lt: 0, v: 0 };
+    // swipe / geser dengan mouse: kacamata berikutnya / sebelumnya
     sg.draggable = false; sg.classList.add('m-drag');
-    sg.addEventListener('pointerdown', e => {
-      if (!draw || tr) return; drag.on = true; drag.sx = drag.lx = e.clientX; drag.lt = e.timeStamp; drag.dx = drag.v = 0;
-      sg.setPointerCapture(e.pointerId); sutroSec.classList.add('m-hold'); kick();
-    });
-    sg.addEventListener('pointermove', e => {
-      if (!drag.on) return; drag.dx = (e.clientX - drag.sx) * .8;
-      drag.v = (e.clientX - drag.lx) / Math.max(8, e.timeStamp - drag.lt); drag.lx = e.clientX; drag.lt = e.timeStamp;
-      st.ax = drag.dx; st.aa = clamp(Math.abs(drag.dx) / 520 + Math.abs(drag.v) * .12, 0, .75); st.dir = drag.dx < 0 ? 1 : -1;
-    });
-    const up = () => {
-      if (!drag.on) return; drag.on = false; sutroSec.classList.remove('m-hold');
-      if (Math.abs(drag.dx) > 70 || Math.abs(drag.v) > .9) go(drag.dx < 0 ? 1 : -1, drag.dx, st.aa);
-      else { const x0 = st.ax, a0 = st.aa, t0 = performance.now(); const back = now => { const p = clamp((now - t0) / 650), e = 1 - Math.pow(1 - p, 3) * Math.cos(p * 4.5); st.ax = x0 * (1 - e); st.aa = a0 * (1 - p); if (p < 1 && !drag.on) requestAnimationFrame(back); }; requestAnimationFrame(back); }
-    };
-    sg.addEventListener('pointerup', up); sg.addEventListener('pointercancel', up);
+    let sx = null;
+    sg.addEventListener('pointerdown', e => { sx = e.clientX; });
+    sg.addEventListener('pointerup', e => { if (sx === null) return; const dx = e.clientX - sx; sx = null; if (Math.abs(dx) > 50) go(dx < 0 ? 1 : -1); });
+    sg.addEventListener('pointercancel', () => { sx = null; });
 
     // "Shop Now" → Detail: "Prizm Shift".
     // Tombol ditekan, teks runtuh per kata, foto model menyelam; kacamata terangkat lalu
@@ -1226,7 +1085,7 @@ void main(){
     btn.addEventListener('click', e => {
       if (sGoing || e.metaKey || e.ctrlKey || e.shiftKey) return;
       e.preventDefault(); sGoing = true;
-      if (tr) finish();
+      finishSwap();
       sutroSec.classList.add('m-hold'); bars.forEach(b => b.classList.remove('m-run'));
       const MOB = matchMedia('(max-width:767px)').matches, EZ = 'cubic-bezier(.76,0,.18,1)', DUR = 1250, v = V[cur];
       const rgb = (c, k = 1, w = 0) => `rgb(${c.map(x => Math.round((x * k * (1 - w) + w) * 255)).join(',')})`;
@@ -1239,8 +1098,9 @@ void main(){
         { duration: 520, delay: 40 + Math.min(i, 36) * 9, easing: 'cubic-bezier(.55,0,.8,.3)', fill: 'forwards' }));
       $$('.bars', sutroSec).forEach(b => b.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: 'forwards' }));
       // 3) foto model menyelam & meredup
-      [sideImg, side.querySelector('.m-side-cv')].forEach(el => el && el.animate([{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(1.22)', opacity: .35 }],
-        { duration: DUR, easing: EZ, fill: 'forwards' }));
+      // mulai dari opacity yang sedang tampil (kanvas lensa tersembunyi di slide 1 → tidak boleh dipaksa 1, itu menutup foto jadi hitam)
+      [sideImg, side.querySelector('.m-side-cv')].forEach(el => { if (!el) return; const o0 = +getComputedStyle(el).opacity;
+        el.animate([{ transform: 'scale(1)', opacity: o0 }, { transform: 'scale(1.22)', opacity: o0 * .35 }], { duration: DUR, easing: EZ, fill: 'forwards' }); });
       // 4) kacamata terbang
       const r = sg.getBoundingClientRect();
       const W = Math.min(innerWidth * (MOB ? .86 : .52), 760), H = W * r.height / r.width;
@@ -1269,15 +1129,15 @@ void main(){
       const fg = document.createElement('i'); fg.className = 'm-glint';
       fg.style.webkitMaskImage = fg.style.maskImage = `url("${fi.src}")`;
       fly.append(fi, fg); document.body.appendChild(fly);
-      sg.style.visibility = 'hidden'; cv.style.visibility = 'hidden';
+      sg.style.visibility = 'hidden';
       const sx = r.width / W, dx = r.left - end.left, dy = r.top - end.top;
       const T = (x, y, s, ry, rz) => `translate(${x}px,${y}px) scale(${s}) perspective(1200px) rotateY(${ry}deg) rotateZ(${rz}deg)`;
+      // busur halus ke tengah (tanpa putaran 360° yang membuat kacamata tampak tipis/terbalik di tengah jalan)
       fly.animate([
         { transform: T(dx, dy, sx, 0, 0) },
-        { transform: T(dx, dy + 12, sx * .94, 0, 0), offset: .12 },
-        { transform: T(dx, dy - 40, sx * 1.08, -20, -4), offset: .3 },
-        { transform: T(dx * .35, dy * .35 - 60, (sx + 1) * .55, -250, 3), offset: .7 },
-        { transform: T(0, 0, 1, -360, 0) }],
+        { transform: T(dx, dy + 10, sx * .96, 0, 0), offset: .12 },
+        { transform: T(dx * .55, dy * .55 - 50, (sx + 1) * .5, 0, -3), offset: .55 },
+        { transform: T(0, 0, 1, 0, 0) }],
         { duration: DUR, delay: 80, easing: 'cubic-bezier(.55,0,.2,1)', fill: 'both' });
       setTimeout(() => fg.classList.add('m-sweep'), DUR - 200);
       try { sessionStorage.setItem('m-prod', JSON.stringify({ src: fi.src, rect: end, t: Date.now() })); } catch (_) {}
@@ -1290,7 +1150,7 @@ void main(){
       sGoing = false; document.documentElement.classList.toggle('m-going', false); sutroSec.classList.remove('m-hold');
       $$('.m-prizm,.m-fly-p,.m-fly-sh,style.m-nvt').forEach(x => x.remove());
       [btn, sideImg, side.querySelector('.m-side-cv'), ...$$('.bars', sutroSec)].forEach(el => el && el.getAnimations().forEach(a => a.cancel()));
-      tEls.forEach(t => { t.el.innerHTML = t.orig; }); sg.style.visibility = cv.style.visibility = ''; setBar(cur);
+      tEls.forEach(t => { t.el.innerHTML = t.orig; }); sg.style.visibility = ''; setBar(cur);
     });
   });
   // ======================================================================

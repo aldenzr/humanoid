@@ -36,21 +36,15 @@ void main(){
   float m0=texture2D(uM,uv).r;
   vec2 a=vec2(uAsp,1.),d2=(uv-uO)*a;float d=length(d2);
   float live=step(.0001,uP)*step(uP,.9999);
-  float nz=n(uv*a*6.+uT*.7)*.6+n(uv*a*15.-uT*1.3)*.4;
-  float f=uP*uR-(nz-.5)*.09*live;
-  float e=d-f,band=exp(-e*e/.0016)*live;
-  vec2 dir=d2/max(d,1e-4)/a;
-  float rip=sin(e*90.-uT*12.)*smoothstep(.0,-.12,e)*smoothstep(-.3,-.05,e)*live;
-  vec2 q=uv-dir*(band*.016+rip*.0025)*m0;
-  vec4 s=texture2D(uI,q);float m=texture2D(uM,q).r*m0;
-  vec3 c=s.rgb;
-  vec3 A=uOA>.5?c:tint(c,uA,q),B=uOB>.5?c:tint(c,uB,q);
-  vec3 col=mix(A,B,smoothstep(.01,-.01,e));
-  vec3 gB=uOB>.5?c:texture2D(uB,vec2(gy(q),.5)).rgb;
-  col+=(gB*.6+.4)*band*.6;
+  float f=uP*(uR+.12);
+  float e=d-f;
+  float m=texture2D(uM,uv).r;
+  vec3 c=o.rgb;
+  vec3 A=uOA>.5?c:tint(c,uA,uv),B=uOB>.5?c:tint(c,uB,uv);
+  vec3 col=mix(A,B,smoothstep(.06,-.06,e));
+  col+=vec3(1.)*exp(-e*e/.0025)*.12*live;
   float sx=(uv.x*uAsp+uv.y*.6)/(uAsp+.6),sp=uS*1.5-.25;
-  col+=vec3(1.)*exp(-pow((sx-sp)/.045,2.))*.5*step(.001,uS)*step(uS,.999);
-  col+=vec3(1.)*exp(-pow((sx-sp+.09)/.015,2.))*.35*step(.001,uS)*step(uS,.999);
+  col+=vec3(1.)*exp(-pow((sx-sp)/.08,2.))*.18*sin(3.14159*uS);
   vec3 res=mix(o.rgb,clamp(col,0.,1.),m);
   gl_FragColor=vec4(res*o.a,o.a);
 }`;
@@ -221,8 +215,6 @@ void main(){
       const o = dropPoint(from), r = cv.getBoundingClientRect();
       const DROP = reduce ? 0 : 380, WAVE = reduce ? 1 : 950, SWEEP = reduce ? 1 : 700;
       if (!reduce) droplet(from, l, r.left + o[0] * r.width, r.top + o[1] * r.height, DROP);
-      if (!reduce) cv.animate([{ scale: '1' }, { scale: '.985', offset: .2 }, { scale: '1.012', offset: .55 }, { scale: '1' }],
-        { duration: 900, delay: DROP - 40, easing: 'cubic-bezier(.3,.7,.3,1)' });
       let tdone = false;
       if (!reduce) setTimeout(async () => {
         const url = await pre; if (tok !== job) return;
