@@ -66,7 +66,7 @@
     trail(el, kf); return el.animate(kf, { duration: DUR, easing: EZ });
   };
   const go = d => {
-    if (busy) { queued = d; return; }
+    clearTimeout(timer); if (busy) { queued = d; return; }
     const prev = cur; cur = (cur + d + N) % N; busy = true;
     let last = null;
     els.forEach((el, i) => {
@@ -89,16 +89,29 @@
       mo.finished.then(() => { setMeta(); mo.cancel(); meta.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 520, delay: 200, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' }); }).catch(setMeta);
     } else setMeta();
     countEl.textContent = `${pad(cur + 1)} / ${pad(N)}`;
-    const done = () => { busy = false; if (queued) { const q = queued; queued = 0; go(q); } };
+    const done = () => { busy = false; if (queued) { const q = queued; queued = 0; go(q); } else arm(); };
     if (last) last.finished.then(done, done); else done();
+  };
+  // putar otomatis: ganti kacamata tiap AUTO ms; jeda saat kursor/fokus di section, saat tidak terlihat, atau tab tersembunyi
+  const AUTO = 3200; let timer = 0, hover = false, focusIn = false, inView = false;
+  const arm = () => {
+    clearTimeout(timer);
+    if (reduce || !shown || hover || focusIn || !inView || document.hidden) return;
+    timer = setTimeout(() => go(1), AUTO);
   };
   // pertama kali terlihat: kacamata pertama melesat dari kanan ke wajah model
   const io = new IntersectionObserver(es => {
     if (!es.some(e => e.isIntersecting)) return; io.disconnect(); shown = true;
     const el = els[cur]; el.style.transform = T(0); el.style.opacity = 1;
-    if (!reduce) { busy = true; const a = flyIn(el, 1); const done = () => { busy = false; }; a.finished.then(done, done); }
+    if (!reduce) { busy = true; const a = flyIn(el, 1); const done = () => { busy = false; arm(); }; a.finished.then(done, done); }
   }, { threshold: .45 });
   io.observe(sec);
+  new IntersectionObserver(es => { inView = es[es.length - 1].isIntersecting; inView && !busy ? arm() : clearTimeout(timer); }, { threshold: .3 }).observe(sec);
+  document.addEventListener('visibilitychange', () => document.hidden ? clearTimeout(timer) : !busy && arm());
+  const fine = matchMedia('(hover: hover)').matches;
+  if (fine) { sec.addEventListener('pointerenter', () => { hover = true; clearTimeout(timer); }); sec.addEventListener('pointerleave', () => { hover = false; if (!busy) arm(); }); }
+  sec.addEventListener('focusin', e => { if (!e.target.matches(':focus-visible')) return; focusIn = true; clearTimeout(timer); });
+  sec.addEventListener('focusout', e => { if (!sec.contains(e.relatedTarget)) { focusIn = false; if (!busy) arm(); } });
 
   sec.querySelectorAll('[data-gc]').forEach(b => b.addEventListener('click', () => go(+b.dataset.gc)));
   // klik kacamata samar di samping = pindah ke sana; klik yang di wajah = buka detail
