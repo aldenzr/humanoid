@@ -1218,3 +1218,21 @@ body[data-page="about"] .hero.banner .bg,body[data-page="about"] .hero.banner h1
 .gc-item:not(.gc-ghost)::after{content:"";position:absolute;inset:0;pointer-events:none;-webkit-mask:var(--m) center/100% 100% no-repeat;mask:var(--m) center/100% 100% no-repeat;background:linear-gradient(105deg,rgba(255,255,255,0) 42%,rgba(255,255,255,.85) 50%,rgba(255,255,255,0) 58%) no-repeat;background-size:250% 100%;background-position:150% 0;animation:gcglint 4.5s 1.5s infinite}
 @keyframes gcglint{0%,55%{background-position:150% 0}85%,100%{background-position:-50% 0}}
 @media (prefers-reduced-motion:reduce){.gc-item::after,.gc-item.gc-float{animation:none!important}}
+
+/* ===== gcol FX (try-out): breathing model + ground shadow, cursor depth, lineup wave. Remove this block + js/gcol-fx.js to undo ===== */
+.gcol:not(.gc-lm) .gc-fig{animation:gcbreathe 5.6s ease-in-out infinite}
+@keyframes gcbreathe{0%,100%{scale:1 1;translate:calc(var(--mx,0)*7px) calc(var(--my,0)*4px)}50%{scale:1.004 1.008;translate:calc(var(--mx,0)*7px) calc(var(--my,0)*4px - .4%)}}
+.gc-cv{translate:calc(var(--mx,0)*7px) calc(var(--my,0)*4px)}
+.gc-copy{translate:calc(var(--mx,0)*-5px) calc(var(--my,0)*-3px)}
+.gc-ground{position:absolute;z-index:0;display:block;pointer-events:none;opacity:0;background:radial-gradient(closest-side,rgba(0,0,0,.16),rgba(0,0,0,.05) 60%,rgba(0,0,0,0));translate:calc(var(--mx,0)*5px) 0;transition:opacity .25s}
+.gcol:not(.gc-lm):not(.gc-pre) .gc-ground{opacity:1;transition:opacity .6s .8s;animation:gcground 5.6s ease-in-out infinite}
+@keyframes gcground{0%,100%{scale:1 1}50%{scale:.94 .88}}
+.gc-item.gc-float{animation-name:gcfloat2}
+@keyframes gcfloat2{0%,100%{translate:calc(var(--mx,0)*18px) calc(var(--my,0)*12px);rotate:calc(-1.6deg + var(--mx,0)*5deg)}50%{translate:calc(var(--mx,0)*18px) calc(var(--my,0)*12px - 7px);rotate:calc(1.6deg + var(--mx,0)*5deg)}}
+.gcol.gc-ptr .gc-item:not(.gc-ghost)::after{animation:none;background-position:calc(50% - var(--mx,0)*70%) 0}
+.gc-lu{transform-origin:50% 100%;transition:opacity .45s,color .45s,scale .6s cubic-bezier(.22,1,.36,1)}
+.gcol.gc-lm .gc-lu.on{scale:1.035}
+.gcol.gc-lm .gc-line:hover .gc-lu:not(.on){scale:.975}
+.gcol.gc-lm .gc-lu img{animation:gcwave 3.6s ease-in-out infinite;animation-delay:calc(var(--j,0)*.22s - 3.6s)}
+@keyframes gcwave{0%,100%{translate:0 0}50%{translate:0 -6px}}
+@media (prefers-reduced-motion:reduce){.gc-fig,.gc-ground,.gc-lu img{animation:none!important}}
