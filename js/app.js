@@ -94,10 +94,9 @@ function renderNav() {
   nav.innerHTML = `
     <button class="m-ic m-burger" type="button" data-menu-open hidden aria-label="Menu">${MI.burger}</button>
     <button class="m-ic m-srch" type="button" data-search-open hidden aria-label="Search"><img src="${A('8f56c.svg')}" alt="" width="24" height="24"></button>
-    <a class="logo" href="index.html"${page === 'home' ? '' : ' style="width:188px"'}><img src="${A('12a3b.svg')}" alt="" width="24" height="20"><span>umanoid</span></a>
+    <a class="logo" href="index.html"><img src="${A('12a3b.svg')}" alt="" width="24" height="20"><span>umanoid</span></a>
     <div class="links up">${link('product.html', 'Shop', 'shop')}${link('contact.html', 'Contact', 'contact')}${link('about.html', 'About', 'about')}</div>
     <div class="right">
-      ${page === 'home' ? `<span class="cur">UNITED STATES ( US $ )<img src="${A('51188.svg')}" alt="" width="20" height="20"></span>` : ''}
       <a class="ic" href="wishlist.html" title="Wishlist"><img src="${A('986ad.svg')}" alt="Wishlist" width="20" height="20"><b data-wish-count hidden></b></a>
       <button class="ic" type="button" data-search-open title="Search"><img src="${A('8f56c.svg')}" alt="Search" width="20" height="20"></button>
       <a class="ic" href="account.html" title="Account"><img src="${A('e8437.svg')}" alt="Account" width="20" height="20"></a>

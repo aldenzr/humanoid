@@ -2,7 +2,7 @@
 
 /* ---------- hero ---------- */
 .sec.hero{height:628px}
-.sec.hero .bg{height:100%;inset:0;object-fit:cover;object-position:0 0}
+.sec.hero .bg{height:100%;inset:0;object-fit:cover;object-position:80% 0}
 .sec.hero .in{max-width:none}
 .sec.hero .hero-copy{left:calc(50% - 139px);top:auto;bottom:75px;width:278px;align-items:center;text-align:center;gap:8px}
 .sec.hero .hero-copy .h1{font-size:36px;line-height:44px;letter-spacing:-.36px}
@@ -11,7 +11,7 @@
 .sec.hero .bars{left:calc(50% - 139px)!important;top:586px!important;width:278px!important;gap:0}
 
 /* ---------- Express yourself (horizontal cards) ---------- */
-.sec.frames{height:auto;padding:32px 0}
+.sec.frames{height:auto;padding:48px 0}
 .sec.frames .in{height:auto;max-width:none}
 .sec.frames .row-head{position:static;margin:0 16px}
 .sec.frames .row-head .h2{font-size:20px;line-height:28px;letter-spacing:-.2px}
@@ -28,7 +28,7 @@
 .sec.sutro{height:auto}
 .sec.sutro .side{position:relative;right:auto;top:auto;width:100%;max-width:none;height:532px}
 .sec.sutro .side .mark{left:16px;top:32px;width:41px}
-.sec.sutro .in{height:auto;max-width:none;padding:32px 16px}
+.sec.sutro .in{height:auto;max-width:none;padding:40px 16px 48px}
 .sec.sutro .bars{position:relative;left:auto!important;top:auto!important;width:auto!important;height:24px}
 .sec.sutro .bars .arrows{margin-left:10px}
 .sec.sutro .sutro-copy{position:static;width:auto;align-items:center;text-align:center;gap:16px}
@@ -38,7 +38,7 @@
 .sec.sutro .sutro-copy p{width:auto;max-width:343px}
 
 /* ---------- Shop by category ---------- */
-.sec.cats{height:auto;padding:32px 0}
+.sec.cats{height:auto;padding:48px 0}
 .sec.cats .in{height:auto;max-width:none}
 .sec.cats .h2{position:static;margin:0 16px;font-size:20px;line-height:28px;letter-spacing:-.2px}
 .sec.cats .catrow{position:relative;left:auto;right:auto;top:auto;margin-top:24px;padding:0 16px;
@@ -58,7 +58,7 @@
 .sec.air .air-copy p{width:auto;max-width:343px}
 
 /* ---------- Customer review ---------- */
-.sec.review{height:auto;padding:32px 16px 64px}
+.sec.review{height:auto;padding:48px 16px 56px}
 .sec.review .in{height:auto;max-width:none}
 .sec.review .h2{position:static;font-size:20px;line-height:28px;letter-spacing:-.2px}
 .sec.review .quote{position:static;width:auto;margin-top:24px}
@@ -67,7 +67,7 @@
 
 /* ---------- features ---------- */
 .features div img{height:32px;width:auto;object-fit:contain}
-.features{flex-direction:column;padding:0 16px 32px}
+.features{flex-direction:column;padding:0 16px 48px}
 .features div{border:1px solid #6f6f6f;border-bottom:0}
 .features div:first-child{border-radius:8px 8px 0 0}
 .features div:last-child{border:1px solid #6f6f6f;border-radius:0 0 8px 8px}

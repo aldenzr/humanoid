@@ -391,11 +391,11 @@ input,select,textarea{font:inherit;color:inherit}
 .pdx-thumbs button{width:49px;height:46px;border-radius:3px;overflow:hidden;display:flex;align-items:center;justify-content:center}
 .pdx-thumbs button.on{background:#fff;box-shadow:0 0 0 1px #d9d9d9}
 .pdx-thumbs img{width:40px;height:auto}
-.pdx-more{max-width:1440px;margin:0 auto;padding:0 40px 41px}
-.pdx-more>h2{margin-top:81px;font-size:24px;line-height:32px;font-weight:500;letter-spacing:-.4px}
-.pdx-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:21px}
+.pdx-more{max-width:1440px;margin:0 auto;padding:0 40px 80px}
+.pdx-more>h2{margin-top:104px;font-size:24px;line-height:32px;font-weight:500;letter-spacing:-.4px}
+.pdx-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:24px}
 .pdx-cards .pc{height:445px}
-.pdx-promos{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:42px}
+.pdx-promos{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:64px}
 .pdx-promo{display:grid;grid-template-columns:328px 1fr;grid-template-rows:100%;height:328px;background:#000;color:#fff;overflow:hidden;border-radius:2px}
 .pdx-promo .pt{position:relative;padding:25px 24px;overflow:hidden}
 .pdx-promo .pt::before{content:"";position:absolute;left:44px;top:120px;width:240px;height:240px;background:url(assets/40073.svg) no-repeat center/contain;opacity:.13}
@@ -404,7 +404,6 @@ input,select,textarea{font:inherit;color:inherit}
 .pdx-promo p{margin-top:6px;font-size:13px;line-height:20px}
 .pdx-promo .pbtn2{position:absolute;left:24px;bottom:23px;width:280px;height:32px;display:flex;align-items:center;justify-content:center;background:#fff;color:#000;border-radius:2px;font-size:12px}
 .pdx-promo img{width:100%;height:100%;object-fit:cover}
-.nav-light{padding-top:19px;padding-bottom:19px}
 .pdx-crumb{font-size:12px}
 .pdx-info h1{font-size:23px;letter-spacing:-.8px}
 .pdx-price{font-size:14px}
@@ -981,8 +980,6 @@ html.m-intro{overflow:hidden}
 
 /* ===== Klik kacamata showroom -> Detail: "studio foto" sinematik ===== */
 .m-stage{position:fixed;inset:0;z-index:9997;background:#f6f6f6;pointer-events:none;overflow:hidden}
-.m-stage-beam{position:absolute;left:50%;top:-4vh;width:76vw;height:92vh;margin-left:-38vw;transform-origin:50% 0;opacity:0;filter:blur(22px);
-  clip-path:polygon(45% 0,55% 0,94% 100%,6% 100%);background:linear-gradient(180deg,#fff,rgba(255,253,248,.85) 45%,rgba(255,255,255,.25) 85%,transparent)}
 .m-stage-streak{position:absolute;left:0;right:0;height:2px;opacity:0;background:linear-gradient(90deg,transparent,#fff 25%,#fff 75%,transparent);
   box-shadow:0 0 16px 3px rgba(255,255,255,.95),0 0 70px 16px rgba(255,248,236,.7)}
 .m-fly-p{position:fixed;z-index:9999;pointer-events:none;transform-origin:0 0;will-change:transform,filter}
@@ -1097,8 +1094,6 @@ html.m-intro{overflow:hidden}
 /* ===== Performa transisi klik: hanya transform & opacity ===== */
 .m-stage-fx{background:transparent!important}
 /* sorotan studio: cahaya lembut dari gradien (tanpa filter blur yang berat di GPU) */
-.m-stage-beam{filter:none;clip-path:none;left:0;right:0;width:auto;margin-left:0;top:-4vh;height:96vh;
-  background:radial-gradient(ellipse 24% 100% at 50% 0,rgba(255,255,255,.95),rgba(255,253,248,.55) 45%,rgba(255,255,255,0) 78%);will-change:transform,opacity}
 .m-stage-streak{will-change:transform,opacity}
 .m-shop{background:transparent;will-change:auto}
 .m-shop-bg{position:fixed;inset:0;z-index:9997;background:#0d0d0d;pointer-events:none;transform-origin:0 0;will-change:transform}
@@ -1137,3 +1132,13 @@ html.m-intro{overflow:hidden}
 .pdx-tglint{position:absolute;pointer-events:none;z-index:2;mix-blend-mode:screen;-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
 /* About — banner statis (tanpa zoom foto & animasi judul) */
 body[data-page="about"] .hero.banner .bg,body[data-page="about"] .hero.banner h1{animation:none!important}
+
+/* Navbar: grid 3 kolom yang sama di semua halaman (logo kiri · link tepat di tengah · ikon kanan) */
+@media (min-width:768px){
+  .nav{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;column-gap:24px;height:64px;padding:0 40px}
+  .nav .logo{width:auto;justify-self:start}
+  .nav .links{justify-self:center}
+  .nav .right{justify-self:end}
+}
+/* Detail: reservasi tinggi area produk sebelum dirender skrip → "You may also like" tidak melompat (CLS 0) */
+@media (min-width:768px){.pdx:empty{min-height:923px}}

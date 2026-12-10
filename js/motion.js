@@ -1307,9 +1307,9 @@ void main(){
   // ======================================================================
   const heroI = document.querySelector('.sec.hero:not(.banner)');
   const heroBase = heroI && heroI.querySelector('.bg');
-  const LMB = [500, 570, 680, 460];   // kotak mask lensa di foto 74029 (px gambar asli)
+  const LMB = [1700, 570, 680, 460];   // kotak mask lensa di foto 74029 (px gambar asli; foto dicerminkan → kacamata di kanan)
   // mobile: foto hero di-crop rata kiri (object-position:0 0, lihat m/home.css) → kanvas WebGL ikut
-  const HMOB = matchMedia('(max-width:767px)').matches, HOX = HMOB ? '*vec2(0.,.5)' : '*.5';
+  const HMOB = matchMedia('(max-width:767px)').matches, HPX = HMOB ? .8 : .5, HOX = `*vec2(${HPX},.5)`;   // mobile: crop 80% (= object-position di m/home.css) → kacamata utuh di kanan
   const LS = 4.37;                     // m-reel.mp4: 0–4.37 dtk pembuka (main salju berkacamata, Pexels), sisanya klip aksi (di-loop di lensa)
   const CUTS = [4.367, 5.833];
   const HERO_GLSL = `
@@ -1339,9 +1339,9 @@ vec3 heroCol(vec2 ip,vec3 ph,vec4 ov){
   vec3 c=ph; float t=uClk;
   if(uLive>.001){
     float pm=texture2D(uPm,clamp(ip/uI,0.,1.)).r;
-    float a0=txt(ip,t), a1=txt(ip+vec2(8.),t), a2=txt(ip-vec2(8.),t);
+    float a0=0., a1=0., a2=0.;   // huruf latar "KATO / LUNAR" dihapus
     vec3 bg=ph*(1.-.12*a0)+vec3(1.,.9,.8)*clamp(a0-a1,0.,1.)*.07-vec3(.05)*clamp(a0-a2,0.,1.);
-    float sh=texture2D(uPm,clamp((ip-vec2(70.,26.)-uMs*vec2(14.,8.))/uI,0.,1.)).r; bg*=1.-.16*sh*a0-.05*sh;
+    float sh=texture2D(uPm,clamp((ip-vec2(-70.,26.)-uMs*vec2(14.,8.))/uI,0.,1.)).r; bg*=1.-.16*sh*a0-.05*sh;
     vec2 q=ip/uI.y; float f=fbm(q*1.4+vec2(t*.05,-t*.032));
     bg*=1.+(f-.5)*.18;
     float d=dot(q-vec2(fract(t*.04)*3.4-1.,0.),normalize(vec2(1.,.38))); bg+=vec3(1.,.8,.58)*exp(-d*d*16.)*.08;
@@ -1349,7 +1349,8 @@ vec3 heroCol(vec2 ip,vec3 ph,vec4 ov){
   }
   vec2 lp=(ip-uMB.xy)/uMB.zw; vec2 ee=step(vec2(0.),lp)*step(lp,vec2(1.));
   float m=texture2D(uMk,clamp(lp,0.,1.)).r*ee.x*ee.y;
-  if(m>0.){ vec3 L=ov.a<.999?lensCol(ph,texture2D(uV,lensUV(clamp(lp,0.,1.))).rgb,lp,t):ov.rgb; c=mix(c,mix(L,ov.rgb,ov.a),m); }
+  vec2 lq=vec2(1.-lp.x,lp.y);   // foto dicerminkan: koordinat lensa asli (video tetap tidak terbalik)
+  if(m>0.){ vec2 vu=lensUV(clamp(lq,0.,1.)); vu.x=1.-vu.x; vec3 L=ov.a<.999?lensCol(ph,texture2D(uV,vu).rgb,lq,t):ov.rgb; c=mix(c,mix(L,ov.rgb,ov.a),m); }
   return c;}`;
   const glProg = (gl, vs, fs, names) => {
     const sh = (ty, src) => { const s = gl.createShader(ty); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
@@ -1368,20 +1369,9 @@ vec3 heroCol(vec2 ip,vec3 ph,vec4 ov){
     return tx;
   };
   const imgLoad = src => new Promise(r => { const im = new Image(); im.src = src; im.decode().then(() => r(im)).catch(() => r(null)); });
-  // tekstur huruf raksasa: baris atas "KATO", baris bawah "LUNAR" (masing-masing tile mulus 4096 px)
-  // letter-spacing 0, tanpa peregangan: tiap baris = n kali kata, lebar tile dikirim ke shader (TW)
+  // huruf latar raksasa dihapus → tekstur teks hanya 1×1 (shader tetap sama, tanpa unggah 4096 px)
   const TW = [1, 1, 8, 8];
-  const textCanvas = () => {
-    const F = '700 500px "Helvetica Neue",Helvetica,Arial,sans-serif';
-    const c = document.createElement('canvas'), x = c.getContext('2d'); x.font = F;
-    const rows = ['KATO ', 'LUNAR '].map(s => { const w = x.measureText(s).width, n = Math.max(1, Math.floor(4096 / w)); return [s, w, n, w * n]; });
-    c.width = Math.ceil(Math.max(...rows.map(r => r[3]))); c.height = 1024;
-    x.fillStyle = '#000'; x.fillRect(0, 0, c.width, 1024); x.fillStyle = '#fff'; x.font = F; x.textBaseline = 'alphabetic';
-    if ('letterSpacing' in x) x.letterSpacing = '0px';
-    rows.forEach(([s, w, n], k) => { for (let i = 0; i < n; i++) x.fillText(s, i * w, k * 512 + 468); });
-    TW[0] = rows[0][3] / c.width; TW[1] = rows[1][3] / c.width; TW[2] = rows[0][3] / 512; TW[3] = rows[1][3] / 512;
-    return c;
-  };
+  const textCanvas = () => { const c = document.createElement('canvas'); c.width = c.height = 1; return c; };
   // sumber tekstur bersama (dipakai kanvas hero & kanvas intro)
   const HERO_SRC = heroBase ? Promise.all([
     heroBase.decode ? heroBase.decode().then(() => heroBase, () => imgLoad(heroBase.src)) : imgLoad(heroBase.src),
@@ -1564,7 +1554,7 @@ void main(){
       heroTex(gl, gl2, r).then(() => { T = { w: r[0].naturalWidth, h: r[0].naturalHeight }; });
     });
 
-    const FI = [840, 790], ZS = 10, LZ = Math.log(ZS);
+    const FI = [2040, 790], ZS = 10, LZ = Math.log(ZS);   // titik fokus lensa (foto dicerminkan)
     const size = () => { const d = Math.min(1.5, devicePixelRatio || 1); cv.width = Math.round(innerWidth * d); cv.height = Math.round(innerHeight * d); gl.viewport(0, 0, cv.width, cv.height); };
     size(); addEventListener('resize', size);
     const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -1607,7 +1597,7 @@ void main(){
       gl.uniform1f(U.uSmear, eio(clamp((r - R.sm0) / (R.sm1 - R.sm0))) * (1 - eio(clamp((r - R.pull - .25) / .7))));
       gl.uniform1f(U.uWipe, wipe);
       // kamera: dari close-up lensa mundur ke posisi foto hero (zoom di ruang log → laju terasa konstan & halus)
-      const s = Math.max(br.width / T.w, br.height / T.h), Fs = [br.left + (HMOB ? 0 : (br.width - T.w * s) / 2) + FI[0] * s, br.top + (br.height - T.h * s) / 2 + FI[1] * s];
+      const s = Math.max(br.width / T.w, br.height / T.h), Fs = [br.left + (br.width - T.w * s) * HPX + FI[0] * s, br.top + (br.height - T.h * s) / 2 + FI[1] * s];
       const e = pullE(clamp((r - R.pull) / R.pullD)), lz = LZ * (1 - e), Z = Math.exp(lz);
       const C = [W / 2 + (Fs[0] - W / 2) * e, H / 2 + (Fs[1] - H / 2) * e];
       gl.uniform2f(U.uF, ...Fs); gl.uniform2f(U.uC, ...C); gl.uniform1f(U.uZ, Z);
@@ -1802,11 +1792,9 @@ void main(){
         { transform: `translate(${cr.left}px,${cr.top}px) scale(${cr.width / innerWidth},${cr.height / innerHeight})` },
         { transform: 'translate(0px,0px) scale(1,1)' }], { duration: DUR, delay: 80, easing: EZ, fill: 'both' });
       const fx = document.createElement('div'); fx.className = 'm-stage m-stage-fx';
-      fx.innerHTML = '<i class="m-stage-beam"></i><i class="m-stage-streak"></i>';
+      fx.innerHTML = '<i class="m-stage-streak"></i>';
       document.body.appendChild(fx);
-      const beam = fx.querySelector('.m-stage-beam'), streak = fx.querySelector('.m-stage-streak');
-      beam.animate([{ opacity: 0, transform: 'scaleY(.4)' }, { opacity: 0, offset: .3 }, { opacity: 1, transform: 'scaleY(1)', offset: .6 }, { opacity: 1, offset: .8 }, { opacity: 0, transform: 'scaleY(1.05)' }],
-        { duration: DUR + 200, delay: 80, easing: 'ease-in-out', fill: 'both' });
+      const streak = fx.querySelector('.m-stage-streak');
       streak.style.top = end.top + end.height * .42 + 'px';
       streak.animate([{ opacity: 0, transform: 'scaleX(0)' }, { opacity: 1, transform: 'scaleX(1)', offset: .35 }, { opacity: 0, transform: 'scaleX(1.2)' }],
         { duration: 520, delay: DUR - 220, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'both' });
