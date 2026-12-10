@@ -1177,6 +1177,8 @@ body[data-page="about"] .hero.banner .bg,body[data-page="about"] .hero.banner h1
   .gc-tabs{left:16px;right:16px;bottom:24px;transform:none;gap:8px}
   .gc-tab{flex:1;width:auto;font-size:10px;line-height:14px;letter-spacing:.03em;gap:8px}
 }
+.sec.find{margin-bottom:80px}
+@media (max-width:767px){.sec.find{margin-bottom:48px}}
 /* Find: foto tersusun per panel (tile reveal) */
 .sec.find .m-tile{position:absolute;overflow:hidden;will-change:transform;backface-visibility:hidden}
 .sec.find .m-tile-in{position:absolute;inset:0;overflow:hidden;will-change:transform}
