@@ -488,14 +488,12 @@
   if (showroom && showroom.closest('.sec.frames')) {
     const sec = showroom.closest('.sec.frames');
     sec.classList.add('m-show');
-    const DUST = Array.from({ length: 14 }, (_, i) =>
-      `<b style="left:${(8 + Math.random() * 84).toFixed(1)}%;--d:${(3 + Math.random() * 4).toFixed(2)}s;--w:${(-Math.random() * 6).toFixed(2)}s;--x:${(Math.random() * 40 - 20).toFixed(0)}px;--z:${(.5 + Math.random()).toFixed(2)}"></b>`).join('');
     const S = new Map(); // state pegas per kartu
 
     const dress = () => $$('.card', showroom).forEach(c => {
       const ph = c.querySelector('.ph'), img = ph && ph.querySelector(':scope>img');
       if (!img || ph.querySelector('.m-floor')) return;
-      ph.insertAdjacentHTML('afterbegin', `<i class="m-beam"></i><i class="m-shelf"></i><i class="m-dust">${DUST}</i><i class="m-floor"></i>`);
+      ph.insertAdjacentHTML('afterbegin', '<i class="m-floor"></i>');   // tanpa lampu sorot dari atas
       const glint = document.createElement('i'); glint.className = 'm-glint';
       glint.style.webkitMaskImage = glint.style.maskImage = `url("${img.currentSrc || img.src}")`;
       ph.append(glint);
@@ -559,7 +557,7 @@
       e.preventDefault(); e.stopPropagation(); going = true;
       const all = $$('.card', showroom), idx = all.indexOf(c), img = c.querySelector('.ph>img');
       // klik: sorotan, lampu, debu & kilau padam cepat -> kacamata berangkat tanpa cahaya
-      c.querySelectorAll('.m-beam,.m-shelf,.m-dust,.m-glint').forEach(el => el.animate([{ opacity: getComputedStyle(el).opacity }, { opacity: 0 }], { duration: 220, easing: 'ease-out', fill: 'forwards' }));
+      c.querySelectorAll('.m-glint').forEach(el => el.animate([{ opacity: getComputedStyle(el).opacity }, { opacity: 0 }], { duration: 220, easing: 'ease-out', fill: 'forwards' }));
       showroom.classList.remove('m-any');
       all.forEach((o, i) => {
         if (o === c) return;
@@ -587,11 +585,9 @@
         { transform: 'translate(0px,0px) scale(1,1)', opacity: 1 }], { duration: DUR, delay: 60, easing: EZ, fill: 'both' });
       // cahaya studio di lapisan terpisah (tidak ikut diskalakan)
       const fx = document.createElement('div'); fx.className = 'm-stage m-stage-fx';
-      fx.innerHTML = '<i class="m-stage-beam"></i><i class="m-stage-streak"></i>';
+      fx.innerHTML = '<i class="m-stage-streak"></i>';
       document.body.appendChild(fx);
-      const beam = fx.querySelector('.m-stage-beam'), streak = fx.querySelector('.m-stage-streak');
-      beam.animate([{ opacity: 0, transform: 'scaleY(.4)' }, { opacity: 1, transform: 'scaleY(1)', offset: .45 }, { opacity: 1, offset: .7 }, { opacity: 0, transform: 'scaleY(1.05)' }],
-        { duration: DUR, delay: 60, easing: 'ease-in-out', fill: 'both' });
+      const streak = fx.querySelector('.m-stage-streak');
       streak.style.top = end.top + end.height * .42 + 'px';
       streak.animate([{ opacity: 0, transform: 'scaleX(0)' }, { opacity: 1, transform: 'scaleX(1)', offset: .35 }, { opacity: 0, transform: 'scaleX(1.2)' }],
         { duration: 520, delay: DUR - 260, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'both' });
