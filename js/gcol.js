@@ -1,70 +1,108 @@
-// "The Players Collection": panggung kacamata — satu kacamata besar di tengah, tetangga samar di kiri/kanan.
-// Saat ganti, kacamata baru meluncur dari samping dengan jejak gerak (motion trail) lalu mendarat di tengah.
-// Hanya transform + opacity (di-compose GPU); klik beruntun melanjutkan dari posisi saat ini, tidak melompat.
+// "The Players Collection": model mencoba kacamata (mengikuti referensi "try-on").
+// Kacamata aktif terpasang di wajah model; kacamata sebelum/sesudahnya samar di kiri/kanan.
+// Saat ganti: kacamata baru melesat dari samping (dengan jejak gerak) dan mendarat di wajah,
+// kacamata lama tetap di wajah sampai tertutup, lalu memudar dan muncul samar di sisi seberang.
+// Kacamata asli di foto selalu tertutup kacamata produk (ukuran dicocokkan per gambar).
+// Hanya transform + opacity → di-compose GPU.
 (() => {
   const sec = document.getElementById('gcol'); if (!sec || typeof findProduct !== 'function') return;
-  const IDS = ['s1', 's2', 's3', 's10', 's14'];
-  const items = IDS.map(findProduct).filter(Boolean);
-  const stage = sec.querySelector('.gc-stage'), nameEl = sec.querySelector('.gc-name'), priceEl = sec.querySelector('.gc-price'),
-    countEl = sec.querySelector('.gc-count'), meta = sec.querySelector('.gc-meta');
+  // [id produk, gambar, kotak kacamata di gambar (x0,y0,x1,y1), ukuran gambar]
+  const LIST = [
+    ['s1', '07437-nr.webp', [310, 218, 1689, 786], [2000, 1000]],
+    ['s2', '48c8b-nr.webp', [199, 207, 1800, 811], [2000, 1000]],
+    ['s3', '31d06-nr.webp', [307, 329, 1692, 809], [2000, 1000]],
+    ['s14', 'e0260-nr.webp', [284, 253, 1715, 797], [2000, 1000]],
+    ['s10', 'c914d.webp', [21, 77, 618, 306], [640, 384]]
+  ].map(([id, img, b, sz]) => ({ p: findProduct(id), img, b, sz })).filter(x => x.p);
+  // posisi kacamata di foto model (pecahan lebar/tinggi gambar m-tryon.webp)
+  const FACE = { cx: .5025, top: .2269, w: .3561 };
+  const stage = sec.querySelector('.gc-stage'), person = sec.querySelector('.gc-person');
+  const nameEl = sec.querySelector('.gc-name'), priceEl = sec.querySelector('.gc-price'), countEl = sec.querySelector('.gc-count'), meta = sec.querySelector('.gc-meta');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const N = items.length, pad = n => String(n).padStart(2, '0');
-  const money = n => '$' + Number(n).toFixed(2);
-  const els = items.map((p, i) => {
-    const a = document.createElement('a'); a.className = 'gc-item'; a.href = `detail.html?id=${p.id}`; a.draggable = false;
-    a.setAttribute('aria-label', p.name);
-    const im = new Image(); im.src = 'assets/' + p.img; im.alt = ''; im.draggable = false; im.decoding = 'async';
+  const N = LIST.length, pad = n => String(n).padStart(2, '0'), money = n => '$' + Number(n).toFixed(2);
+  const els = LIST.map(o => {
+    const a = document.createElement('a'); a.className = 'gc-item'; a.href = `detail.html?id=${o.p.id}`; a.draggable = false;
+    a.setAttribute('aria-label', o.p.name);
+    const im = new Image(); im.src = 'assets/' + o.img; im.alt = ''; im.draggable = false; im.decoding = 'async';
     a.appendChild(im); stage.appendChild(a); return a;
   });
-  let cur = 0;
-  const wrapK = k => ((k % N) + N + Math.floor(N / 2)) % N - Math.floor(N / 2);   // -2..2
-  const SP = () => stage.clientWidth * (innerWidth < 768 ? .64 : .36);
-  const pose = k => {
-    const a = Math.abs(k), x = k * SP() * (a > 1 ? .85 : 1), s = a === 0 ? 1 : .56, o = a === 0 ? 1 : a === 1 ? .22 : 0;
-    return { transform: `translate(-50%,-50%) translateX(${x.toFixed(1)}px) scale(${s})`, opacity: o };
+  let cur = 0, D = 400, busy = false, queued = 0, shown = false;
+  const wrapK = k => ((k % N) + N + 2) % N - 2;               // -2..2
+  const layout = () => {
+    const W = sec.clientWidth, H = sec.clientHeight, ph = person.offsetHeight, pw = ph * 1400 / 1231;
+    const pl = W / 2 - pw / 2, pt = H - ph;
+    const fx = pl + FACE.cx * pw, fy = pt + FACE.top * ph, gw = FACE.w * pw;
+    LIST.forEach((o, i) => {
+      const [x0, y0, x1] = o.b, [iw, ih] = o.sz, ew = gw * iw / (x1 - x0), eh = ew * ih / iw;
+      Object.assign(els[i].style, { width: ew + 'px', left: fx - (x0 + x1) / 2 / iw * ew + 'px', top: fy - y0 / ih * eh + 'px' });
+    });
+    D = W < 768 ? W * .46 : Math.min(470, W * .31);
   };
-  const place = () => els.forEach((el, i) => { const p = pose(wrapK(i - cur)); el.style.transform = p.transform; el.style.opacity = p.opacity;
-    el.tabIndex = i === cur ? 0 : -1; el.style.zIndex = i === cur ? 2 : 1; });
-  const setMeta = () => { const p = items[cur]; nameEl.textContent = p.name; nameEl.href = `detail.html?id=${p.id}`; priceEl.textContent = money(p.price); countEl.textContent = `${pad(cur + 1)} / ${pad(N)}`; };
-  place(); setMeta();
+  const T = (k, extra = 0) => {
+    const a = Math.abs(k), dx = k === 0 ? extra : Math.sign(k) * D * (a > 1 ? 1.45 : 1) + extra;
+    return `translate3d(${dx.toFixed(1)}px,0,0) scale(${a === 0 ? 1 : .9})`;
+  };
+  const O = k => k === 0 ? 1 : Math.abs(k) === 1 ? .24 : 0;
+  const place = () => els.forEach((el, i) => {
+    const k = wrapK(i - cur), kk = k === 0 && !shown ? 1 : k;    // sebelum terlihat: kacamata pertama menunggu di kanan
+    el.style.transform = T(kk); el.style.opacity = k === 0 && !shown ? 0 : O(kk);
+    el.style.zIndex = k === 0 ? 3 : 1; el.tabIndex = k === 0 ? 0 : -1;
+  });
+  const setMeta = () => { const p = LIST[cur].p; nameEl.textContent = p.name; nameEl.href = `detail.html?id=${p.id}`; priceEl.textContent = money(p.price); countEl.textContent = `${pad(cur + 1)} / ${pad(N)}`; };
+  layout(); place(); setMeta();
 
   const EZ = 'cubic-bezier(.7,0,.2,1)', DUR = 950;
-  let ghosts = [];
-  const clearGhosts = () => { ghosts.forEach(g => g.parentNode && g.parentNode.removeChild(g)); ghosts = []; };
-  // jejak gerak: salinan samar yang mengikuti sedikit terlambat → kesan "melesat" seperti referensi
-  const trail = (el, from, to) => {
-    [[45, .32], [90, .18], [135, .09]].forEach(([lag, op]) => {
-      const g = el.cloneNode(true); g.className = 'gc-item gc-ghost'; g.removeAttribute('href'); g.tabIndex = -1; g.setAttribute('aria-hidden', 'true');
-      g.style.zIndex = 1; stage.insertBefore(g, el); ghosts.push(g);
-      const a = g.animate([{ transform: from.transform, opacity: 0 }, { transform: from.transform, opacity: op * .6, offset: .08 },
-        { opacity: op, offset: .45 }, { transform: to.transform, opacity: 0 }], { duration: DUR, delay: lag, easing: EZ, fill: 'both' });
-      a.finished.then(() => g.parentNode && g.parentNode.removeChild(g)).catch(() => {});
-    });
+  const drop = g => g.parentNode && g.parentNode.removeChild(g);
+  // jejak gerak: salinan samar yang mengikuti sedikit terlambat → kesan melesat seperti referensi
+  const trail = (el, kf) => [[40, .34], [85, .2], [130, .1]].forEach(([lag, op]) => {
+    const g = el.cloneNode(true); g.className = 'gc-item gc-ghost'; g.removeAttribute('href'); g.tabIndex = -1; g.setAttribute('aria-hidden', 'true'); g.style.zIndex = 2;
+    stage.insertBefore(g, el);
+    g.animate([{ transform: kf[0].transform, opacity: 0 }, { opacity: op, offset: .2 }, { opacity: op * .7, offset: .55 }, { transform: kf[kf.length - 1].transform, opacity: 0 }],
+      { duration: DUR, delay: lag, easing: EZ, fill: 'both' }).finished.then(() => drop(g), () => drop(g));
+  });
+  // kacamata masuk ke wajah dari sisi k0
+  const flyIn = (el, k0) => {
+    const kf = [{ transform: T(k0), opacity: O(k0) || .3 }, { opacity: 1, offset: .42 }, { transform: T(0), opacity: 1 }];
+    trail(el, kf); return el.animate(kf, { duration: DUR, easing: EZ });
   };
   const go = d => {
-    const prev = cur; cur = (cur + d + N) % N; clearGhosts();
+    if (busy) { queued = d; return; }
+    const prev = cur; cur = (cur + d + N) % N; busy = true;
+    let last = null;
     els.forEach((el, i) => {
-      const cs = getComputedStyle(el), from = { transform: cs.transform === 'none' ? el.style.transform : cs.transform, opacity: +cs.opacity };
-      el.getAnimations().forEach(a => a.cancel());
-      const to = pose(wrapK(i - cur)), k0 = wrapK(i - prev), k1 = wrapK(i - cur);
-      el.style.transform = to.transform; el.style.opacity = to.opacity; el.style.zIndex = i === cur ? 2 : 1; el.tabIndex = i === cur ? 0 : -1;
+      const k0 = wrapK(i - prev), k1 = wrapK(i - cur);
+      el.style.transform = T(k1); el.style.opacity = O(k1); el.style.zIndex = k1 === 0 ? 3 : k0 === 0 ? 2 : 1; el.tabIndex = k1 === 0 ? 0 : -1;
       if (reduce) return;
-      // kacamata yang melompat dari satu sisi ke sisi lain (keluar layar) tidak perlu terbang melintasi panggung
-      if (Math.abs(k1 - k0) > 1) { el.animate([{ opacity: 0 }, { opacity: to.opacity }], { duration: 500, delay: 300, fill: 'backwards' }); return; }
-      const big = i === cur || i === prev;
-      // sedikit "melar" horizontal di tengah lintasan = kecepatan
-      const mid = big ? [{ transform: from.transform, opacity: from.opacity }, { opacity: i === cur ? .9 : .5, offset: .5 }, to] : [from, to];
-      el.animate(mid, { duration: DUR, easing: EZ });
-      if (big) trail(el, from, to);
+      if (k1 === 0) last = flyIn(el, k0);
+      else if (k0 === 0) {
+        // tetap di wajah sampai kacamata baru menutupinya, lalu memudar & muncul samar di sisi seberang
+        el.animate([{ transform: T(0), opacity: 1 }, { transform: T(0), opacity: 1, offset: .5 },
+          { transform: T(0, -d * 14), opacity: 0, offset: .74 }, { transform: T(k1), opacity: 0, offset: .76 }, { transform: T(k1), opacity: O(k1) }],
+          { duration: DUR + 250, easing: 'linear' });
+      } else if (Math.abs(k1 - k0) === 1) {
+        el.animate([{ transform: T(k0), opacity: O(k0) }, { transform: T(k1), opacity: O(k1) }], { duration: DUR, easing: EZ });
+      }
     });
     if (!reduce) {
-      meta.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translateX(${-d * 16}px)` }], { duration: 260, easing: 'ease-in' })
-        .finished.then(() => { setMeta(); meta.animate([{ opacity: 0, transform: `translateX(${d * 16}px)` }, { opacity: 1, transform: 'none' }], { duration: 520, easing: 'cubic-bezier(.16,1,.3,1)' }); }).catch(setMeta);
+      meta.getAnimations().forEach(a => a.cancel());
+      const mo = meta.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-8px)' }], { duration: 240, easing: 'ease-in', fill: 'forwards' });
+      mo.finished.then(() => { setMeta(); mo.cancel(); meta.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 520, delay: 200, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' }); }).catch(setMeta);
     } else setMeta();
+    countEl.textContent = `${pad(cur + 1)} / ${pad(N)}`;
+    const done = () => { busy = false; if (queued) { const q = queued; queued = 0; go(q); } };
+    if (last) last.finished.then(done, done); else done();
   };
+  // pertama kali terlihat: kacamata pertama melesat dari kanan ke wajah model
+  const io = new IntersectionObserver(es => {
+    if (!es.some(e => e.isIntersecting)) return; io.disconnect(); shown = true;
+    const el = els[cur]; el.style.transform = T(0); el.style.opacity = 1;
+    if (!reduce) { busy = true; const a = flyIn(el, 1); const done = () => { busy = false; }; a.finished.then(done, done); }
+  }, { threshold: .45 });
+  io.observe(sec);
+
   sec.querySelectorAll('[data-gc]').forEach(b => b.addEventListener('click', () => go(+b.dataset.gc)));
-  // klik kacamata samping = pindah ke sana; klik tengah = buka detail
-  els.forEach((el, i) => el.addEventListener('click', e => { const k = wrapK(i - cur); if (k !== 0) { e.preventDefault(); go(k); } }));
+  // klik kacamata samar di samping = pindah ke sana; klik yang di wajah = buka detail
+  els.forEach((el, i) => el.addEventListener('click', e => { const k = wrapK(i - cur); if (k !== 0) { e.preventDefault(); if (Math.abs(k) === 1) go(k); } }));
   // geser (swipe / drag)
   let sx = null, moved = false;
   stage.addEventListener('pointerdown', e => { sx = e.clientX; moved = false; });
@@ -72,5 +110,7 @@
   stage.addEventListener('pointercancel', () => { sx = null; });
   stage.addEventListener('click', e => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
   sec.addEventListener('keydown', e => { if (e.key === 'ArrowRight') go(1); else if (e.key === 'ArrowLeft') go(-1); });
-  addEventListener('resize', () => { if (!els.some(el => el.getAnimations().length)) place(); });
+  const relayout = () => { layout(); if (!busy) place(); };
+  addEventListener('resize', relayout);
+  if (!person.complete) person.addEventListener('load', relayout, { once: true });
 })();
