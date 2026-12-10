@@ -1152,7 +1152,7 @@ body[data-page="about"] .hero.banner .bg,body[data-page="about"] .hero.banner h1
 .gc-item{position:absolute;left:0;top:0;display:block;will-change:transform,opacity;-webkit-tap-highlight-color:transparent;outline-offset:6px}
 .gc-item img{display:block;width:100%;height:auto;pointer-events:none;user-select:none;-webkit-user-drag:none}
 .gc-ghost{pointer-events:none}
-.gc-copy{position:absolute;left:40px;bottom:104px;z-index:5;max-width:300px}
+.gc-copy{position:absolute;left:40px;bottom:32px;z-index:5;max-width:300px}
 .gc-copy .h1{text-transform:uppercase}
 .gc-copy p{margin-top:12px;font-size:16px;line-height:24px;color:#6b6b6b}
 .gc-meta{margin-top:28px;display:flex;flex-direction:column;gap:2px}
