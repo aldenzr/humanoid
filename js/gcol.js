@@ -1,6 +1,6 @@
 // "Players Collection": a full-body model whose outfit follows the category of the featured item
 // (same categories as "Shop by category"). Auto-advances like the Sutro Lite Players section:
-// - category tabs with progress bars (5s each), clicking a tab jumps to it;
+// - autoplay every 5s, timed by hidden progress bars (pause on hover / focus / off screen);
 // - the item on the right melts into glowing fragments and the next one assembles (Sutro "liquid" WebGL);
 // - the model's outfit changes with the same liquid dissolve;
 // - category / name / price change with Sutro's word wave.
@@ -29,7 +29,7 @@
   // category tabs (structure of "Shop by category")
   const tabsEl = sec.querySelector('.gc-tabs');
   const tabs = LIST.map((o, i) => {
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'gc-tab'; b.setAttribute('role', 'tab');
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'gc-tab'; b.tabIndex = -1;   // hidden: its bar only times the autoplay
     b.innerHTML = `<span>${o.cat}</span><i></i>`; b.addEventListener('click', () => goTo(i)); tabsEl.appendChild(b); return b;
   });
   const bars = tabs.map(t => t.querySelector('i'));
@@ -44,7 +44,7 @@
   };
   const setMeta = () => { const o = LIST[cur]; catEl.textContent = o.cat; nameEl.textContent = o.p.name; nameEl.href = `detail.html?id=${o.p.id}`; priceEl.textContent = money(o.p.price); };
   const setTabs = () => {
-    tabs.forEach((t, j) => { t.classList.toggle('on', j === cur); t.setAttribute('aria-selected', j === cur); bars[j].classList.toggle('done', j < cur); bars[j].classList.remove('m-run'); });
+    tabs.forEach((t, j) => { t.classList.toggle('on', j === cur); bars[j].classList.toggle('done', j < cur); bars[j].classList.remove('m-run'); });
     if (reduce || !shown) return; void bars[cur].offsetWidth; bars[cur].classList.add('m-run');
   };
 
