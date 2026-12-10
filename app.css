@@ -1170,7 +1170,8 @@ body[data-page="about"] .hero.banner .bg,body[data-page="about"] .hero.banner h1
 .gc-lu-t{display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:14px;font-size:11px;line-height:14px;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
 .gc-lu-t b{font-weight:500}
 .gc-frame{position:absolute;left:0;top:0;width:0;height:0;z-index:6;pointer-events:none}
-.gc-c{position:absolute;width:18px;height:18px;border:0 solid #000}
+.gc-c{position:absolute;width:18px;height:18px;border:0 solid #000;opacity:0;transition:opacity .5s}
+.gcol.gc-lm .gc-c{opacity:1;transition:opacity .5s .2s}
 .gc-c.tl{left:0;top:0;border-width:1.5px 0 0 1.5px}
 .gc-c.tr{right:0;top:0;border-width:1.5px 1.5px 0 0}
 .gc-c.bl{left:0;bottom:0;border-width:0 0 1.5px 1.5px}
