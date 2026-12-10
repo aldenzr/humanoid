@@ -1157,15 +1157,39 @@ body[data-page="about"] .hero.banner .bg,body[data-page="about"] .hero.banner h1
 .gc-cat{font-size:12px;line-height:16px;letter-spacing:.08em;text-transform:uppercase;color:#6b6b6b;margin-bottom:4px}
 .gc-name{font-size:16px;line-height:22px;font-weight:500;color:#000;text-decoration:none}
 .gc-price{font-size:14px;line-height:20px;color:#6b6b6b}
-.gc-tabs{position:absolute;left:0;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none}
-.gc-tab{display:flex;flex-direction:column;gap:10px;width:92px;padding:0;border:0;background:none;font:inherit;font-size:12px;line-height:16px;letter-spacing:.06em;text-transform:uppercase;color:#9a9a9a;text-align:left;cursor:pointer;transition:color .3s}
-.gc-tab:hover,.gc-tab.on{color:#000}
-.gc-tab i{position:relative;overflow:hidden;display:block;height:2px;background:rgba(0,0,0,.14)}
-.gc-tab i.done{background:#000}
-.gc-tab i.m-run::after{content:"";position:absolute;inset:0;background:#000;transform-origin:left;animation:barfill 5s linear both}
-.gcol.gc-pause .gc-tab i::after,.gcol.gc-hold .gc-tab i::after,.gcol.gc-focus .gc-tab i::after,.gcol.gc-hidden .gc-tab i::after{animation-play-state:paused!important}
 .gc-cv{position:absolute;z-index:4;opacity:0;pointer-events:none}
 .gc-w{display:inline-block}
+/* lookbook: lineup of looks + camera viewfinder */
+.gc-meta{transition:opacity .45s .25s}
+.gcol.gc-lm .gc-meta{opacity:0;pointer-events:none;transition-delay:0s}
+.gc-line{position:absolute;inset:0;z-index:2}
+.gc-line.off{visibility:hidden}
+.gc-lu{position:absolute;display:block;padding:0;border:0;background:none;font:inherit;color:#9a9a9a;cursor:pointer;opacity:.45;transition:opacity .45s,color .45s;-webkit-tap-highlight-color:transparent;outline-offset:8px}
+.gc-lu.on{opacity:1;color:#000}
+.gc-lu img{display:block;width:100%;height:auto;pointer-events:none;user-select:none;-webkit-user-drag:none}
+.gc-lu-t{display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:14px;font-size:11px;line-height:14px;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
+.gc-lu-t b{font-weight:500}
+.gc-frame{position:absolute;left:0;top:0;width:0;height:0;z-index:6;pointer-events:none}
+.gc-c{position:absolute;width:18px;height:18px;border:0 solid #000}
+.gc-c.tl{left:0;top:0;border-width:1.5px 0 0 1.5px}
+.gc-c.tr{right:0;top:0;border-width:1.5px 1.5px 0 0}
+.gc-c.bl{left:0;bottom:0;border-width:0 0 1.5px 1.5px}
+.gc-c.br{right:0;bottom:0;border-width:0 1.5px 1.5px 0}
+.gc-sb{position:absolute;inset:0;overflow:hidden}
+.gc-scan{--sc:0,0,0;position:absolute;left:0;right:0;top:0;height:140px;opacity:0;background:linear-gradient(to bottom,rgba(var(--sc),0),rgba(var(--sc),.12));border-bottom:1px solid rgba(var(--sc),.75)}
+.gc-look,.gc-all{position:absolute;top:12px;font-size:11px;line-height:14px;letter-spacing:.12em;text-transform:uppercase;color:#000;transition:opacity .5s .85s,visibility 0s}
+.gc-look{left:16px}
+.gc-ln{display:inline-grid;overflow:hidden;vertical-align:top;height:14px}
+.gc-ln>span{grid-area:1/1}
+.gc-prog{display:flex;gap:4px;margin-top:8px}
+.gc-prog i{position:relative;width:14px;height:2px;background:rgba(0,0,0,.14);overflow:hidden}
+.gc-prog i::after{content:"";position:absolute;inset:0;background:#000;transform:scaleX(var(--p,0));transform-origin:left}
+.gc-all{right:12px;top:8px;padding:4px;border:0;background:none;font-family:inherit;cursor:pointer;pointer-events:auto;text-decoration:underline transparent;text-underline-offset:4px;transition:opacity .5s .85s,visibility 0s,text-decoration-color .25s}
+.gc-all:hover{text-decoration-color:currentColor}
+.gcol.gc-lm .gc-look,.gcol.gc-lm .gc-all{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s,visibility 0s .3s}
+.gc-hint{position:absolute;left:16px;right:16px;bottom:44px;z-index:5;margin:0;text-align:center;font-size:12px;line-height:16px;letter-spacing:.1em;text-transform:uppercase;color:#6b6b6b;opacity:0;pointer-events:none;transition:opacity .3s}
+.gcol.gc-lm .gc-hint{opacity:1;transition:opacity .5s .5s}
+.gcol.gc-pre .gc-line,.gcol.gc-pre .gc-frame{opacity:0}
 
 @media (max-width:767px){
   .gcol{height:800px}
@@ -1173,6 +1197,9 @@ body[data-page="about"] .hero.banner .bg,body[data-page="about"] .hero.banner h1
   .gc-copy{top:28px}
   .gc-copy .h1{font-size:32px;line-height:36px}
   .gc-meta{bottom:28px}
+  .gc-hint{bottom:36px}
+  .gc-lu-t{margin-top:10px;font-size:10px}
+  .gc-lu:not(.on) .gc-lu-t span{visibility:hidden}
 }
 .sec.find{margin-bottom:80px}
 @media (max-width:767px){.sec.find{margin-bottom:48px}}

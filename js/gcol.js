@@ -1,11 +1,11 @@
-// "Players Collection": a full-body model whose outfit follows the category of the featured item
-// (same categories as "Shop by category"). Auto-advances like the Sutro Lite Players section:
-// - autoplay every 5s, timed by hidden progress bars (pause on hover / focus / off screen);
-// - previous / next items wait faint on the left / right of the model; on a change the next pair slides
-//   in (with a motion trail) and lands on the model's face while the outfit dissolves into the new one
-//   (Sutro "liquid" WebGL), and the pair the model wore slides out to the other side;
-// - category / name / price change with Sutro's word wave.
-// When idle the real <img> elements are shown; without WebGL (or with reduced motion) it cross-fades.
+// "Players Collection" lookbook: a full-body model whose outfit follows the category of the featured item.
+// The section loops through two modes (pause on hover / focus / off screen / hidden tab):
+// - LINEUP: all five looks stand in a row; a camera viewfinder (corner brackets) hops along them,
+//   locks focus on one, and that look zooms (FLIP) to the centre while the others drift away;
+// - LOOK: "LOOK 0n / 05" counter + progress; every 5s the next pair of glasses flies onto the face while
+//   the outfit dissolves into the next one (Sutro "liquid" WebGL) and name / price change with a word wave.
+//   After all five looks it zooms back out to the lineup and the loop continues.
+// Click a look, "All looks", Esc, arrows and swipe take control. Reduced motion: static look, instant switches.
 (() => {
   const sec = document.getElementById('gcol'); if (!sec || typeof findProduct !== 'function') return;
   // category, outfit image, product id, product image, item box in the image (x0,y0,x1,y1), image size, lens accent color
@@ -19,7 +19,6 @@
   const N = LIST.length; if (!N) return;
   const stage = sec.querySelector('.gc-stage'), fig = sec.querySelector('.gc-fig');
   const catEl = sec.querySelector('.gc-cat'), nameEl = sec.querySelector('.gc-name'), priceEl = sec.querySelector('.gc-price'), meta = sec.querySelector('.gc-meta');
-  const rel = el => { const a = el.getBoundingClientRect(), s = stage.getBoundingClientRect(); return { x: a.left - s.left, y: a.top - s.top, w: a.width, h: a.height }; };
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const money = n => '$' + Number(n).toFixed(2), clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
   const eio3 = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2, eo4 = t => 1 - Math.pow(1 - t, 4), ei2 = t => t * t;
@@ -35,20 +34,55 @@
     a.appendChild(im); stage.appendChild(a); return a;
   });
 
-  // category tabs (structure of "Shop by category")
-  const tabsEl = sec.querySelector('.gc-tabs');
-  const tabs = LIST.map((o, i) => {
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'gc-tab'; b.tabIndex = -1;   // hidden: its bar only times the autoplay
-    b.innerHTML = `<span>${o.cat}</span><i></i>`; b.addEventListener('click', () => goTo(i)); tabsEl.appendChild(b); return b;
+  const pad2 = n => String(n).padStart(2, '0');
+  // lineup: every look standing in a row (same images as the model, so the zoom is seamless)
+  const line = document.createElement('div'); line.className = 'gc-line'; stage.appendChild(line);
+  const lus = LIST.map((o, j) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'gc-lu';
+    b.setAttribute('aria-label', `Look ${pad2(j + 1)}: ${o.cat}`);
+    b.innerHTML = `<img src="${o.fig}" alt="" width="600" height="1500" draggable="false" decoding="async"><span class="gc-lu-t"><b>${pad2(j + 1)}</b><span>${o.cat}</span></span>`;
+    line.appendChild(b); return b;
   });
-  const bars = tabs.map(t => t.querySelector('i'));
+  const luImgs = lus.map(b => b.querySelector('img')), luTs = lus.map(b => b.querySelector('.gc-lu-t'));
+  // viewfinder: four corners + look counter / progress + "All looks"
+  const frame = document.createElement('div'); frame.className = 'gc-frame';
+  frame.innerHTML = '<i class="gc-c tl"></i><i class="gc-c tr"></i><i class="gc-c bl"></i><i class="gc-c br"></i><span class="gc-sb"><span class="gc-scan"></span></span>'
+    + `<span class="gc-look" aria-live="polite">Look <span class="gc-ln"><span>01</span></span> / ${pad2(N)}<span class="gc-prog" aria-hidden="true">${'<i></i>'.repeat(N)}</span></span>`
+    + '<button type="button" class="gc-all">All looks</button>';
+  sec.appendChild(frame);
+  const corners = [...frame.querySelectorAll('.gc-c')], scanEl = frame.querySelector('.gc-scan'), lnEl = frame.querySelector('.gc-ln');
+  const segs = [...frame.querySelectorAll('.gc-prog i')], allBtn = frame.querySelector('.gc-all');
+  const hint = document.createElement('p'); hint.className = 'gc-hint'; hint.textContent = 'Choose a look'; sec.appendChild(hint);
 
-  let cur = 0, busy = false, queued = null, shown = false;
+  let cur = 0, busy = false, shown = false, mode = reduce ? 'look' : 'line', onI = 0, seen = 1, next = 0;
+  sec.classList.toggle('gc-lm', mode === 'line'); if (!reduce) sec.classList.add('gc-pre');
+  // model rect from layout (ignores running transforms)
+  const figR = () => ({ x: fig.offsetLeft - fig.offsetWidth / 2, y: fig.offsetTop, w: fig.offsetWidth, h: fig.offsetHeight });
   // geometry: side items are SW wide (product box), centred on the face height; at k=0 they shrink onto the face
-  let SW = 240, D = 440, FACE = null;
+  let SW = 240, D = 440, FACE = null, LU = [];
   const wrapK = k => ((k % N) + N + 2) % N - 2;               // -2..2
+  const layoutLine = () => {
+    const W = sec.clientWidth, R = figR(), mob = W < 768;
+    const sp = mob ? (W - 12) / N : Math.min(W * .17, 240);
+    const h = mob ? Math.min(R.h * .42, sp / .4 * 1.08) : Math.min(R.h * .7, 430), w = h * .4, cy = R.y + R.h / 2 - (mob ? 18 : 22);
+    LU = LIST.map((_, j) => ({ x: W / 2 + (j - (N - 1) / 2) * sp - w / 2, y: cy - h / 2, w, h }));
+    lus.forEach((b, j) => Object.assign(b.style, { left: LU[j].x + 'px', top: LU[j].y + 'px', width: w + 'px' }));
+  };
+  const lineRect = j => { const p = sec.clientWidth < 768 ? 5 : 12, r = LU[j]; return { x: r.x - p, y: r.y - p, w: r.w + p * 2, h: r.h + p * 2 }; };
+  const lookRect = () => { const R = figR(), mob = sec.clientWidth < 768, px = mob ? 10 : 46, py = mob ? 6 : 8; return { x: R.x - px, y: R.y - py, w: R.w + px * 2, h: R.h + py * 2 }; };
+  const frameTo = (r, dur = 0, ez = 'cubic-bezier(.5,0,.15,1)') => {
+    const to = { left: r.x + 'px', top: r.y + 'px', width: r.w + 'px', height: r.h + 'px' };
+    const cs = getComputedStyle(frame), from = { left: cs.left, top: cs.top, width: cs.width, height: cs.height };
+    frame.getAnimations().forEach(a => a.id === 'geo' && a.cancel()); Object.assign(frame.style, to);
+    if (!dur || reduce) return Promise.resolve();
+    const a = frame.animate([from, to], { duration: dur, easing: ez }); a.id = 'geo'; return a.finished.catch(() => {});
+  };
+  const setOn = j => { onI = j; lus.forEach((b, k) => b.classList.toggle('on', k === j)); };
+  // focus lock: the corners pinch in once, like a camera confirming focus
+  const lock = () => corners.forEach((c, j) => { const sx = j % 2 ? -1 : 1, sy = j < 2 ? 1 : -1;
+    c.animate([{ transform: 'translate(0,0)' }, { transform: `translate(${sx * 6}px,${sy * 6}px)`, offset: .35 }, { transform: 'translate(0,0)' }], { duration: 420, easing: 'cubic-bezier(.3,0,.2,1)' }); });
   const layoutItems = () => {
-    const W = sec.clientWidth, r = rel(fig), s = r.h / 1500;
+    const W = sec.clientWidth, r = figR(), s = r.h / 1500;
     SW = W < 768 ? Math.min(170, W * .42) : Math.min(260, W * .19);
     D = W < 768 ? W * .47 : Math.min(470, W * .31);
     FACE = { x: r.x + r.w / 2, y: r.y + 180 * s, s, r };
@@ -63,12 +97,20 @@
     const a = Math.abs(k); return `translate3d(${(Math.sign(k) * D * (a > 1 ? 1.45 : 1)).toFixed(1)}px,0,0) scale(${a > 1 ? .8 : 1})`;
   };
   const O = k => Math.abs(k) === 1 ? .32 : 0;
-  const place = () => els.forEach((el, i) => { const k = wrapK(i - cur); el.style.transform = T(i, k); el.style.opacity = shown || reduce ? O(k) : 0; el.style.zIndex = k === 0 ? 3 : 1; });
+  const place = () => els.forEach((el, i) => { const k = wrapK(i - cur); el.style.transform = T(i, k); el.style.opacity = mode === 'look' && (shown || reduce) ? O(k) : 0; el.style.zIndex = k === 0 ? 3 : 1; });
   const setStatic = () => { const o = LIST[cur]; fig.src = o.fig; fig.alt = `Model in a ${o.figAlt}`; };
   const setMeta = () => { const o = LIST[cur]; catEl.textContent = o.cat; nameEl.textContent = o.p.name; nameEl.href = `detail.html?id=${o.p.id}`; priceEl.textContent = money(o.p.price); };
-  const setTabs = () => {
-    tabs.forEach((t, j) => { t.classList.toggle('on', j === cur); bars[j].classList.toggle('done', j < cur); bars[j].classList.remove('m-run'); });
-    if (reduce || !shown) return; void bars[cur].offsetWidth; bars[cur].classList.add('m-run');
+  const setProg = (p = 0) => segs.forEach((s, j) => s.style.setProperty('--p', j < cur ? 1 : j === cur ? p.toFixed(3) : 0));
+  // counter digits roll (old number leaves upward, new one rises)
+  const rollLook = (d = 1) => {
+    const old = lnEl.firstElementChild, nw = document.createElement('span'); nw.textContent = pad2(cur + 1);
+    if (reduce || !shown) { lnEl.replaceChildren(nw); return; }
+    lnEl.getAnimations({ subtree: true }).forEach(a => a.finish());
+    [...lnEl.children].forEach(c => c !== lnEl.lastElementChild && c.remove());
+    lnEl.appendChild(nw);
+    const ez = { duration: 560, easing: 'cubic-bezier(.7,0,.2,1)' };
+    old.animate([{ transform: 'translateY(0)' }, { transform: `translateY(${-100 * d}%)` }], { ...ez, fill: 'forwards' }).finished.then(() => old.remove(), () => {});
+    nw.animate([{ transform: `translateY(${100 * d}%)` }, { transform: 'translateY(0)' }], ez);
   };
 
   // ---------- Sutro "liquid" WebGL layer (one canvas per element) ----------
@@ -150,7 +192,7 @@ void main(){
   };
   // model: dissolves in place into the new outfit (shorter travel, softer smear)
   const LF = makeLiquid({ amt: .55, glow: .18, ref: 300, move: [40, 60], padX: r => r.w * .45, padY: () => 16 });
-  const layoutGL = () => { if (LF) LF.layout(rel(fig)); };
+  const layoutGL = () => { if (LF) LF.layout(figR()); };
   // textures: item normalized into a 1024x512 canvas (same fit as the <img>), model uploaded as-is
   const uploadAll = () => {
     let q = Promise.resolve();
@@ -228,12 +270,12 @@ void main(){
     }
   });
 
-  const goTo = (n, d) => {
-    n = ((n % N) + N) % N; if (n === cur && shown) return;
-    if (busy) { queued = n; return; }
+  // look -> next look (inside the zoomed-in frame); resolves when settled
+  const goTo = (n, d) => new Promise(res => {
+    n = ((n % N) + N) % N; if (busy || mode !== 'look' || n === cur) return res();
     d = d || (n > cur ? 1 : -1);
-    const prevI = cur, prev = LIST[cur]; cur = n; busy = true; setTabs();
-    const done = () => { busy = false; if (queued !== null) { const q = queued; queued = null; goTo(q); } };
+    const prevI = cur, prev = LIST[cur]; cur = n; busy = true; setProg(0); rollLook(d); setOn(cur);
+    const done = () => { busy = false; res(); };
     slideItems(prevI, d);
     if (reduce) { setStatic(); setMeta(); return done(); }
     textSwap();
@@ -242,29 +284,114 @@ void main(){
       ? new Promise(r => liquid(prev, LIST[cur], d, () => { fig.style.opacity = 0; setStatic(); }, () => { fig.style.opacity = ''; r(); }))
       : figFade();
     new Promise(r => setTimeout(r, 120)).then(swap).then(done, done);
+  });
+  const metaIn = (dl = 0) => {
+    ++mTok; meta.getAnimations({ subtree: true }).forEach(a => a.cancel()); setMeta(); if (reduce) return;
+    metaEls.flatMap(words).forEach((w, i) => w.animate([{ transform: 'translateY(16px)', opacity: 0 }, { transform: 'translateY(0)', opacity: 1 }], { duration: 760, delay: dl + i * 22, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' }));
   };
-  const go = d => goTo(cur + d, d);
-  tabs.forEach((t, j) => bars[j].addEventListener('animationend', e => { if (e.animationName === 'barfill' && j === cur && shown) go(1); }));
+  // a light band in the look's lens colour sweeps down the frame
+  const scan = () => {
+    if (reduce) return; scanEl.style.setProperty('--sc', LIST[cur].c.map(v => Math.round(v * 255)).join(','));
+    scanEl.animate([{ transform: 'translateY(-140px)', opacity: 0 }, { opacity: 1, offset: .15 }, { opacity: 1, offset: .8 }, { transform: `translateY(${frame.offsetHeight}px)`, opacity: 0 }], { duration: 1400, easing: 'cubic-bezier(.45,0,.25,1)' });
+  };
+  const DZ = 1150, EZZ = 'cubic-bezier(.72,0,.16,1)', FIG0 = 'translate(0px,0px) translateX(-50%) scale(1)';
+  const flip = i => { const R = figR(), L = LU[i]; return `translate(${(L.x + L.w / 2 - R.x - R.w / 2).toFixed(1)}px,${(L.y + L.h / 2 - R.y - R.h / 2).toFixed(1)}px) translateX(-50%) scale(${(L.h / R.h).toFixed(4)})`; };
+  const away = j => `translate(${Math.sign(j) * (80 + 70 * Math.abs(j))}px,0) scale(.9)`;
+  const sideIn = dl => els.forEach((el, i) => { const k = wrapK(i - cur); if (Math.abs(k) !== 1) return;
+    el.animate([{ transform: T(i, k * 2), opacity: 0 }, { transform: T(i, k), opacity: O(k) }], { duration: 1200, delay: dl, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' }); });
+  const keepFocus = (from, to) => { if (from.contains(document.activeElement)) to.focus({ preventScroll: true }); };
 
-  layoutItems(); setStatic(); setMeta(); setTabs(); place();
+  // lineup -> look i: the look grows from its place in the row to the centre, the others drift away
+  const zoomIn = async i => {
+    if (busy || mode === 'look') return; busy = true; mode = 'look'; cur = i; seen = 1; setOn(i);
+    setStatic(); setProg(0); rollLook(); sec.classList.remove('gc-lm');
+    if (reduce) { line.classList.add('off'); fig.style.opacity = ''; place(); metaIn(); frameTo(lookRect()); keepFocus(line, allBtn); busy = false; return; }
+    await LIST[i].figIm.decode().catch(() => {});
+    luImgs[i].style.visibility = 'hidden'; fig.style.opacity = '';
+    const fa = fig.animate([{ transform: flip(i) }, { transform: FIG0 }], { duration: DZ, easing: EZZ });
+    luTs[i].animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, fill: 'forwards' });
+    lus.forEach((b, j) => { if (j !== i) b.animate([{ transform: 'translate(0,0) scale(1)', opacity: .45 }, { transform: away(j - i), opacity: 0 }],
+      { duration: 820, delay: 30 * (Math.abs(j - i) - 1), easing: 'cubic-bezier(.55,0,.2,1)', fill: 'forwards' }); });
+    frameTo(lookRect(), DZ, EZZ);
+    place(); sideIn(620); metaIn(620);
+    await fa.finished.catch(() => {});
+    keepFocus(line, allBtn); line.classList.add('off');
+    lus.forEach(b => b.getAnimations().forEach(a => a.cancel())); luTs[i].getAnimations().forEach(a => a.cancel()); luImgs[i].style.visibility = '';
+    lock(); scan(); busy = false;
+  };
+  // look -> lineup: the model shrinks back into its place in the row, the others return
+  const zoomOut = async () => {
+    if (busy || mode === 'line') return; busy = true; mode = 'line'; const i = cur; setOn(i); next = (i + 1) % N;
+    sec.classList.add('gc-lm'); line.classList.remove('off'); keepFocus(frame, lus[i]);
+    els.forEach((el, j) => { const k = wrapK(j - i), from = getComputedStyle(el).opacity; el.style.opacity = 0;
+      if (!reduce && Math.abs(k) === 1) el.animate([{ transform: T(j, k), opacity: from }, { transform: T(j, k * 2), opacity: 0 }], { duration: 700, easing: 'cubic-bezier(.5,0,.75,0)' }); });
+    if (reduce) { fig.style.opacity = 0; frameTo(lineRect(i)); busy = false; return; }
+    luImgs[i].style.visibility = 'hidden';
+    luTs[i].animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, delay: DZ - 300, fill: 'backwards' });
+    lus.forEach((b, j) => { if (j !== i) b.animate([{ transform: away(j - i), opacity: 0 }, { transform: 'translate(0,0) scale(1)', opacity: .45 }],
+      { duration: 1000, delay: 380 + 40 * (Math.abs(j - i) - 1), easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' }); });
+    const fa = fig.animate([{ transform: FIG0 }, { transform: flip(i) }], { duration: DZ, easing: EZZ, fill: 'forwards' });
+    frameTo(lineRect(i), DZ, EZZ);
+    await fa.finished.catch(() => {});
+    luImgs[i].style.visibility = ''; fig.style.opacity = 0; fa.cancel(); lock(); busy = false;
+  };
+
+  // ---------- autoplay: a pause-aware clock (hover / keyboard focus / off screen / hidden tab) ----------
+  let runTok = 0, lineIdle = 1500;
+  const paused = () => sec.matches('.gc-hold,.gc-focus,.gc-pause,.gc-hidden');
+  const chk = tok => { if (tok !== runTok) throw 0; };
+  const wait = (ms, tok, onP) => new Promise((res, rej) => {
+    let left = ms, last = performance.now();
+    const f = now => { if (tok !== runTok) return rej(0); if (!paused()) left -= Math.min(100, now - last); last = now; if (onP) onP(clamp(1 - left / ms)); left <= 0 ? res() : requestAnimationFrame(f); };
+    requestAnimationFrame(f);
+  });
+  const hopTo = async (j, tok, dwell) => { setOn(j); await frameTo(lineRect(j), 620); chk(tok); await wait(dwell, tok); };
+  const loop = async tok => {
+    try {
+      for (;;) {
+        chk(tok);
+        if (mode === 'line') {
+          // the viewfinder scans the row, locks focus, then the look zooms in
+          await wait(lineIdle, tok); lineIdle = 1500;
+          for (const j of [(next + 3) % N, (next + 1) % N]) if (j !== onI) await hopTo(j, tok, 420);
+          setOn(next); await frameTo(lineRect(next), 620); chk(tok); lock(); await wait(560, tok);
+          await zoomIn(next);
+        } else {
+          await wait(5000, tok, setProg); chk(tok);
+          if (seen >= N) { await zoomOut(); lineIdle = 1600; } else { seen++; await goTo(cur + 1, 1); }
+        }
+      }
+    } catch (e) { if (e !== 0) throw e; }
+  };
+  const restart = () => loop(++runTok);
+  // the visitor takes control: run the action, then the loop resumes from there
+  const user = async (fn, idle) => { if (busy) return; ++runTok; await fn(); if (idle) lineIdle = idle; if (shown && !reduce && !busy) restart(); };
+  const go = d => user(() => goTo(cur + d, d));
+
+  layoutItems(); layoutLine(); setStatic(); setMeta(); setProg(0); setOn(0); place(); frameTo(mode === 'look' ? lookRect() : lineRect(0));
   // near the screen: start decoding + uploading textures
   new IntersectionObserver((es, io) => { if (!es.some(e => e.isIntersecting)) return; io.disconnect(); preload(); if (LF) uploadAll(); }, { rootMargin: '120% 0px 120% 0px' }).observe(sec);
-  // hide model + item until first view (when animating), so they can assemble from light like Sutro's first slide
+  // the model is hidden while the lineup shows
   if (!reduce) fig.style.opacity = 0;
   new IntersectionObserver(es => {
     const e = es[es.length - 1]; sec.classList.toggle('gc-pause', !e.isIntersecting);
     if (!e.isIntersecting || shown) return; shown = true;
-    if (reduce) { place(); return setTabs(); }
-    busy = true;
-    const fin = () => { fig.style.opacity = ''; busy = false; setTabs(); };
-    // side pairs slide in from further out while the model assembles from light
-    els.forEach((el, i) => { const k = wrapK(i - cur); if (Math.abs(k) !== 1) return; el.style.opacity = O(k);
-      el.animate([{ transform: T(i, k * 2), opacity: 0 }, { transform: T(i, k), opacity: O(k) }], { duration: 1200, delay: 250, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' }); });
-    const run = () => ready(LIST[cur]) ? liquid(null, LIST[cur], 1, () => {}, fin)
-      : (setStatic(), fig.style.opacity = '', fig.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 600 }).finished.then(fin, fin));
-    let k = 0; const w = () => (ready(LIST[cur]) || ++k > 30) ? run() : setTimeout(w, 50); w();
+    if (reduce) return place();
+    // first view: the looks rise into the row one after another, then the viewfinder appears
+    sec.classList.remove('gc-pre');
+    lus.forEach((b, j) => b.animate([{ transform: 'translateY(56px)', opacity: 0 }, { transform: 'translateY(0)', opacity: j === onI ? 1 : .45 }], { duration: 1100, delay: 100 + j * 90, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' }));
+    frame.animate([{ opacity: 0, transform: 'scale(1.18)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 800, delay: 650, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' });
+    restart();
   }, { threshold: .4 }).observe(sec);
   document.addEventListener('visibilitychange', () => sec.classList.toggle('gc-hidden', document.hidden));
+  // lineup: the viewfinder follows the pointer / keyboard focus; click = zoom into that look
+  lus.forEach((b, j) => {
+    const aim = () => { if (mode === 'line' && !busy && shown) { setOn(j); frameTo(lineRect(j), 420); } };
+    b.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') aim(); });
+    b.addEventListener('focus', aim);
+    b.addEventListener('click', () => user(() => zoomIn(j)));
+  });
+  allBtn.addEventListener('click', () => user(zoomOut, 6000));
 
   // pause the bar while the mouse is over the section or the keyboard is used inside it
   if (matchMedia('(hover: hover)').matches) {
@@ -274,15 +401,18 @@ void main(){
   sec.addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) sec.classList.add('gc-focus'); });
   sec.addEventListener('focusout', e => { if (!sec.contains(e.relatedTarget)) sec.classList.remove('gc-focus'); });
   // click a faint side pair = go there
-  els.forEach((el, i) => el.addEventListener('click', e => { const k = wrapK(i - cur); if (k !== 0) { e.preventDefault(); if (Math.abs(k) === 1) goTo(cur + k, k); } }));
+  els.forEach((el, i) => el.addEventListener('click', e => { const k = wrapK(i - cur); if (k !== 0) { e.preventDefault(); if (Math.abs(k) === 1) go(k); } }));
   // swipe / drag on the stage
   let sx = null, moved = false;
   stage.addEventListener('pointerdown', e => { sx = e.clientX; moved = false; });
-  stage.addEventListener('pointerup', e => { if (sx === null) return; const dx = e.clientX - sx; sx = null; if (Math.abs(dx) > 50) { moved = true; go(dx < 0 ? 1 : -1); } });
+  stage.addEventListener('pointerup', e => { if (sx === null) return; const dx = e.clientX - sx; sx = null; if (Math.abs(dx) > 50 && mode === 'look') { moved = true; go(dx < 0 ? 1 : -1); } });
   stage.addEventListener('pointercancel', () => { sx = null; });
   stage.addEventListener('click', e => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
-  sec.addEventListener('keydown', e => { if (e.key === 'ArrowRight') go(1); else if (e.key === 'ArrowLeft') go(-1); });
-  const relayout = () => { layoutItems(); layoutGL(); if (!busy) place(); };
+  sec.addEventListener('keydown', e => {
+    if (mode === 'look') { if (e.key === 'ArrowRight') go(1); else if (e.key === 'ArrowLeft') go(-1); else if (e.key === 'Escape') user(zoomOut, 6000); }
+    else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { const j = lus.indexOf(document.activeElement); if (j >= 0) { e.preventDefault(); lus[(j + (e.key === 'ArrowRight' ? 1 : -1) + N) % N].focus(); } }
+  });
+  const relayout = () => { layoutItems(); layoutLine(); layoutGL(); if (!busy) { place(); frameTo(mode === 'look' ? lookRect() : lineRect(onI)); } };
   layoutGL(); addEventListener('resize', relayout);
   if (!fig.complete) fig.addEventListener('load', relayout, { once: true });
 })();
