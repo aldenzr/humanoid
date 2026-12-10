@@ -1171,3 +1171,8 @@ body[data-page="about"] .hero.banner .bg,body[data-page="about"] .hero.banner h1
   .gc-meta{margin-top:8px}
   .gc-nav{bottom:20px}
 }
+/* Find: foto tersusun per panel (tile reveal) */
+.sec.find .m-tile{position:absolute;overflow:hidden;will-change:transform;backface-visibility:hidden}
+.sec.find .m-tile-in{position:absolute;inset:0;overflow:hidden;will-change:transform}
+.sec.find .m-tile-in img{will-change:transform}
+.sec.find .m-tile-in img{position:absolute;max-width:none}

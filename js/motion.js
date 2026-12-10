@@ -124,7 +124,7 @@
   const REVEAL = [
     '.sec.frames .row-head', '.sec.frames .cards', '.sutro-copy', '.sec.sutro .side',
     '.sec.review h2', '.quote', '.features>div',
-    '.find-copy', '.sec.find .btn', '.foot .ftop', '.foot .fcopy', '.foot .big', '.foot .fbot',
+    '.foot .ftop', '.foot .fcopy', '.foot .big', '.foot .fbot',
     '.filter', '.toolbar', '.golf', '.pdx-more h2', '.pdx-cards .pc', '#grid .pc', '.pdx-promo',
     '.cart-head', '.line', '.summary', '.cx-form section', '.wrap>h1', '.wrap>section', '.wrap>div'
   ].join(',');
@@ -1829,5 +1829,67 @@ void main(){
       $$('.m-stage,.m-fly-p,.m-fly-sh,style.m-nvt').forEach(x => x.parentNode.removeChild(x));
       $$('.pc, .pc *, .golf, .filter, .toolbar, .pdx-more h2, .shop>h1, #chips, #mfbar').forEach(x => { x.getAnimations().forEach(a => a.cancel()); x.style.visibility = ''; });
     });
+  })();
+
+  // ---------- Find: foto tersusun per panel (mengikuti referensi) ----------
+  //   Saat section masuk layar, foto besar muncul panel demi panel (grid tak beraturan).
+  //   Tiap panel "membuka" dari satu sisi sambil gambarnya sedikit zoom-out (transform saja → GPU),
+  //   garis tipis di tepi panel memudar di akhir, lalu panel dibuang dan foto asli dipakai lagi.
+  (() => {
+    const box = document.querySelector('.sec.find .box'), img = box && box.querySelector(':scope>img');
+    if (!img || reduce) return;
+    if (box.getBoundingClientRect().top < vh() * .85) return;   // sudah terlihat saat dibuka: biarkan
+    const copy = $$(':scope>.find-copy, :scope>.btn', box);
+    img.style.opacity = '0'; copy.forEach(el => { el.style.opacity = '0'; });
+    const ready = img.decode ? img.decode().catch(() => {}) : Promise.resolve();
+    const mob = innerWidth < 768;
+    // garis grid (pecahan lebar/tinggi kotak), urutan muncul, arah buka (0 kiri, 1 atas, 2 kanan, 3 bawah)
+    const XS = mob ? [0, .5, 1] : [0, .34, .7, 1], YS = mob ? [0, .32, .66, 1] : [0, .38, .72, 1];
+    const ORDER = mob ? [0, 1, 3, 2, 5, 4] : [1, 2, 5, 8, 7, 4, 3, 6, 0];
+    const DIRS = [1, 2, 3, 0, 1, 2, 3, 0, 1];
+    const run = () => {
+      const W = box.clientWidth, H = box.clientHeight;
+      const il = img.offsetLeft, it = img.offsetTop, iw = img.offsetWidth, ih = img.offsetHeight;
+      const cols = XS.length - 1, tiles = [];
+      for (let r = 0; r < YS.length - 1; r++) for (let c = 0; c < cols; c++) {
+        const x = Math.round(XS[c] * W), y = Math.round(YS[r] * H), w = Math.round(XS[c + 1] * W) - x, h = Math.round(YS[r + 1] * H) - y;
+        const t = document.createElement('div'); t.className = 'm-tile';
+        Object.assign(t.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' });
+        const inner = document.createElement('div'); inner.className = 'm-tile-in';
+        const im = img.cloneNode(); im.removeAttribute('style'); im.alt = '';
+        Object.assign(im.style, { left: il - x + 'px', top: it - y + 'px', width: iw + 'px', height: ih + 'px', transformOrigin: `${x + w / 2 - il}px ${y + h / 2 - it}px` });
+        inner.appendChild(im); t.appendChild(inner); tiles.push(t);
+      }
+      const frag = document.createDocumentFragment(); tiles.forEach(t => frag.appendChild(t));
+      box.insertBefore(frag, img.nextSibling);
+      const EZT = 'cubic-bezier(.77,0,.18,1)', DUR = 1000, GAP = 130;
+      const V = [['-100%', '0'], ['0', '-100%'], ['100%', '0'], ['0', '100%']];
+      const neg = s => s === '0' ? '0' : s[0] === '-' ? s.slice(1) : '-' + s;
+      let last = null;
+      ORDER.forEach((idx, k) => {
+        const t = tiles[idx]; if (!t) return;
+        const [vx, vy] = V[DIRS[k % DIRS.length]], d = k * GAP;
+        t.animate([{ transform: `translate(${vx},${vy})` }, { transform: 'translate(0,0)' }], { duration: DUR, delay: d, easing: EZT, fill: 'backwards' });
+        t.firstChild.animate([{ transform: `translate(${neg(vx)},${neg(vy)})` }, { transform: 'translate(0,0)' }], { duration: DUR, delay: d, easing: EZT, fill: 'backwards' });
+        last = t.firstChild.firstChild.animate([{ transform: 'scale(1.15)' }, { transform: 'scale(1)' }], { duration: DUR + 300, delay: d, easing: EZT, fill: 'backwards' });
+      });
+      const end = ORDER.length * GAP + DUR;
+      // garis tepi panel memudar; teks masuk setelah foto hampir utuh
+      tiles.forEach(t => t.animate([{ boxShadow: 'inset 0 0 0 1px rgba(255,255,255,.6)' }, { boxShadow: 'inset 0 0 0 1px rgba(255,255,255,0)' }],
+        { duration: 600, delay: end - 100, fill: 'both' }));
+      copy.forEach((el, i) => el.animate([{ opacity: 0, transform: 'translateY(24px)' }, { opacity: 1, transform: 'none' }],
+        { duration: 800, delay: end - 450 + i * 120, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' }));
+      copy.forEach(el => { el.style.opacity = ''; });
+      const cleanup = () => setTimeout(() => {
+        img.style.opacity = '';
+        requestAnimationFrame(() => requestAnimationFrame(() => tiles.forEach(t => t.parentNode && t.parentNode.removeChild(t))));
+      }, 700);
+      (last ? last.finished : Promise.resolve()).then(cleanup, cleanup);
+    };
+    const ob = new IntersectionObserver(es => {
+      if (!es.some(e => e.isIntersecting)) return;
+      ob.disconnect(); ready.then(run);
+    }, { threshold: .3 });
+    ob.observe(box);
   })();
 })();
