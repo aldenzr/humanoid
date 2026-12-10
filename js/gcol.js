@@ -1,30 +1,39 @@
 // "Players Collection": a full-body model whose outfit follows the category of the featured item
 // (same categories as "Shop by category"). Auto-advances like the Sutro Lite Players section:
 // - autoplay every 5s, timed by hidden progress bars (pause on hover / focus / off screen);
-// - the item on the right melts into glowing fragments and the next one assembles (Sutro "liquid" WebGL);
-// - the model's outfit changes with the same liquid dissolve;
+// - previous / next items wait faint on the left / right of the model; on a change the next pair slides
+//   in (with a motion trail) and lands on the model's face while the outfit dissolves into the new one
+//   (Sutro "liquid" WebGL), and the pair the model wore slides out to the other side;
 // - category / name / price change with Sutro's word wave.
 // When idle the real <img> elements are shown; without WebGL (or with reduced motion) it cross-fades.
 (() => {
   const sec = document.getElementById('gcol'); if (!sec || typeof findProduct !== 'function') return;
   // category, outfit image, product id, product image, item box in the image (x0,y0,x1,y1), image size, lens accent color
   const LIST = [
-    ['Cycling', 'cycling', 'cycling outfit', 's1', '07437-nr.webp', [310, 218, 1689, 786], [2000, 1000], [1, .28, .62]],
-    ['Motorbike', 'moto', 'motocross outfit and helmet', 'airbrake-50th', '299f7.webp', [42, 31, 1236, 736], [1280, 768], [1, .42, .1]],
-    ['Ice skating', 'skate', 'winter skating outfit', 's10', 'c914d.webp', [21, 77, 618, 306], [640, 384], [1, .62, .12]],
-    ['Running', 'run', 'running outfit', 's2', '48c8b-nr.webp', [199, 207, 1800, 811], [2000, 1000], [.25, .75, 1]],
-    ['Casual', 'casual', 'casual outfit', 's11', '9c87c.webp', [21, 97, 618, 287], [640, 384], [.85, .6, .35]]
-  ].map(([cat, fig, figAlt, id, img, b, sz, c]) => ({ cat, fig: `assets/m-fig4-${fig}.webp`, figAlt, p: findProduct(id), img: 'assets/' + img, b, sz, c })).filter(x => x.p);
+    ['Cycling', 'cycling', 'cycling outfit', 's1', '07437-nr.webp', [310, 218, 1689, 786], [2000, 1000], [1, .28, .62], [308, 183, 127]],
+    ['Motorbike', 'moto', 'motocross outfit and helmet', 'airbrake-50th', '299f7.webp', [42, 31, 1236, 736], [1280, 768], [1, .42, .1], [307, 196, 125]],
+    ['Ice skating', 'skate', 'winter skating outfit', 's10', 'c914d.webp', [21, 77, 618, 306], [640, 384], [1, .62, .12], [299, 166, 118]],
+    ['Running', 'run', 'running outfit', 's2', '48c8b-nr.webp', [199, 207, 1800, 811], [2000, 1000], [.25, .75, 1], [302, 158, 134]],
+    ['Casual', 'casual', 'casual outfit', 's11', '9c87c.webp', [21, 97, 618, 287], [640, 384], [.85, .6, .35], [302, 176, 131]]
+  ].map(([cat, fig, figAlt, id, img, b, sz, c, face]) => ({ cat, fig: `assets/m-fig4-${fig}.webp`, figAlt, p: findProduct(id), img: 'assets/' + img, b, sz, c, face })).filter(x => x.p);
   const N = LIST.length; if (!N) return;
-  const stage = sec.querySelector('.gc-stage'), fig = sec.querySelector('.gc-fig'), prod = sec.querySelector('.gc-prod'), pimg = prod.querySelector('img');
+  const stage = sec.querySelector('.gc-stage'), fig = sec.querySelector('.gc-fig');
   const catEl = sec.querySelector('.gc-cat'), nameEl = sec.querySelector('.gc-name'), priceEl = sec.querySelector('.gc-price'), meta = sec.querySelector('.gc-meta');
+  const rel = el => { const a = el.getBoundingClientRect(), s = stage.getBoundingClientRect(); return { x: a.left - s.left, y: a.top - s.top, w: a.width, h: a.height }; };
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const money = n => '$' + Number(n).toFixed(2), clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
   const eio3 = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2, eo4 = t => 1 - Math.pow(1 - t, 4), ei2 = t => t * t;
 
   // preload every outfit + item image (decoded before they are needed)
-  LIST.forEach(o => { o.figIm = new Image(); o.figIm.decoding = 'async'; o.prodIm = new Image(); o.prodIm.decoding = 'async'; });
-  const preload = () => LIST.forEach(o => { if (!o.figIm.src) { o.figIm.src = o.fig; o.prodIm.src = o.img; } });
+  LIST.forEach(o => { o.figIm = new Image(); o.figIm.decoding = 'async'; });
+  const preload = () => LIST.forEach(o => { if (!o.figIm.src) o.figIm.src = o.fig; });
+  // side items (the product photos), like the earlier try-on: faint on the left / right of the model
+  const els = LIST.map(o => {
+    const a = document.createElement('a'); a.className = 'gc-item'; a.href = `detail.html?id=${o.p.id}`; a.draggable = false; a.tabIndex = -1;
+    a.setAttribute('aria-label', o.p.name);
+    const im = new Image(); im.src = o.img; im.alt = ''; im.draggable = false; im.decoding = 'async';
+    a.appendChild(im); stage.appendChild(a); return a;
+  });
 
   // category tabs (structure of "Shop by category")
   const tabsEl = sec.querySelector('.gc-tabs');
@@ -35,13 +44,27 @@
   const bars = tabs.map(t => t.querySelector('i'));
 
   let cur = 0, busy = false, queued = null, shown = false;
-  // item placement inside its 2:1 box: item box fits 90% x 80%, centered (same mapping as the WebGL texture)
-  const fitItem = (o, W, H) => { const [x0, y0, x1, y1] = o.b, k = Math.min(.9 * W / (x1 - x0), .8 * H / (y1 - y0)); return { k, l: W / 2 - (x0 + x1) / 2 * k, t: H / 2 - (y0 + y1) / 2 * k, w: o.sz[0] * k, h: o.sz[1] * k }; };
-  const placeItem = o => { const f = fitItem(o, prod.clientWidth, prod.clientHeight); Object.assign(pimg.style, { left: f.l + 'px', top: f.t + 'px', width: f.w + 'px', height: f.h + 'px' }); };
-  const setStatic = () => {
-    const o = LIST[cur]; fig.src = o.fig; fig.alt = `Model in a ${o.figAlt}`; pimg.src = o.img; placeItem(o);
-    prod.href = `detail.html?id=${o.p.id}`; prod.setAttribute('aria-label', o.p.name);
+  // geometry: side items are SW wide (product box), centred on the face height; at k=0 they shrink onto the face
+  let SW = 240, D = 440, FACE = null;
+  const wrapK = k => ((k % N) + N + 2) % N - 2;               // -2..2
+  const layoutItems = () => {
+    const W = sec.clientWidth, r = rel(fig), s = r.h / 1500;
+    SW = W < 768 ? Math.min(170, W * .42) : Math.min(260, W * .19);
+    D = W < 768 ? W * .47 : Math.min(470, W * .31);
+    FACE = { x: r.x + r.w / 2, y: r.y + 180 * s, s, r };
+    LIST.forEach((o, i) => {
+      const [x0, y0, x1, y1] = o.b, ew = SW * o.sz[0] / (x1 - x0), k = ew / o.sz[0], cx = (x0 + x1) / 2 * k, cy = (y0 + y1) / 2 * k;
+      Object.assign(els[i].style, { width: ew + 'px', left: FACE.x - cx + 'px', top: FACE.y - cy + 'px', transformOrigin: `${cx}px ${cy}px` });
+    });
   };
+  // pose k for item i: 0 = on the model's face (its own figure), ±1 = side, ±2 = off stage
+  const T = (i, k) => {
+    if (k === 0) { const o = LIST[i], f = o.face, s = FACE.s; const dx = FACE.r.x + f[0] * s - FACE.x, dy = FACE.r.y + f[1] * s - FACE.y; return `translate3d(${dx.toFixed(1)}px,${dy.toFixed(1)}px,0) scale(${(f[2] * s * 1.04 / SW).toFixed(4)})`; }
+    const a = Math.abs(k); return `translate3d(${(Math.sign(k) * D * (a > 1 ? 1.45 : 1)).toFixed(1)}px,0,0) scale(${a > 1 ? .8 : 1})`;
+  };
+  const O = k => Math.abs(k) === 1 ? .32 : 0;
+  const place = () => els.forEach((el, i) => { const k = wrapK(i - cur); el.style.transform = T(i, k); el.style.opacity = shown || reduce ? O(k) : 0; el.style.zIndex = k === 0 ? 3 : 1; });
+  const setStatic = () => { const o = LIST[cur]; fig.src = o.fig; fig.alt = `Model in a ${o.figAlt}`; };
   const setMeta = () => { const o = LIST[cur]; catEl.textContent = o.cat; nameEl.textContent = o.p.name; nameEl.href = `detail.html?id=${o.p.id}`; priceEl.textContent = money(o.p.price); };
   const setTabs = () => {
     tabs.forEach((t, j) => { t.classList.toggle('on', j === cur); bars[j].classList.toggle('done', j < cur); bars[j].classList.remove('m-run'); });
@@ -125,28 +148,24 @@ void main(){
       return L;
     } catch (e) { cv.remove(); return null; }
   };
-  // item: exactly the Sutro motion (melts out sideways, assembles in from the other side)
-  const LP = makeLiquid({ amt: 1, glow: 1, ref: 328, move: [260, 300], padX: r => 300 * r.w / 328 + r.w * .3, padY: r => r.h * .55 });
   // model: dissolves in place into the new outfit (shorter travel, softer smear)
   const LF = makeLiquid({ amt: .55, glow: .18, ref: 300, move: [40, 60], padX: r => r.w * .45, padY: () => 16 });
-  const rel = el => { const a = el.getBoundingClientRect(), s = stage.getBoundingClientRect(); return { x: a.left - s.left, y: a.top - s.top, w: a.width, h: a.height }; };
-  const layoutGL = () => { if (LP) LP.layout(rel(prod)); if (LF) LF.layout(rel(fig)); };
+  const layoutGL = () => { if (LF) LF.layout(rel(fig)); };
   // textures: item normalized into a 1024x512 canvas (same fit as the <img>), model uploaded as-is
   const uploadAll = () => {
     let q = Promise.resolve();
     LIST.forEach(o => {
-      q = q.then(() => Promise.all([o.prodIm.decode(), o.figIm.decode()])).then(() => new Promise(r => requestAnimationFrame(r))).then(() => {
-        if (LP) { const c2 = document.createElement('canvas'); c2.width = 1024; c2.height = 512; const f = fitItem(o, 1024, 512); c2.getContext('2d').drawImage(o.prodIm, f.l, f.t, f.w, f.h); LP.upload(o, c2); }
+      q = q.then(() => o.figIm.decode()).then(() => new Promise(r => requestAnimationFrame(r))).then(() => {
         if (LF) LF.upload(o, o.figIm);
       }).catch(() => {});
     });
   };
-  const ready = (...os) => LP && LF && os.every(o => LP.has(o) && LF.has(o));
+  const ready = (...os) => LF && os.every(o => LF.has(o));
 
   const DURL = 1650;
   // runs both liquid layers in sync; onFirst after the first frame is on screen, onEnd when finished
   const liquid = (A, B, dir, onFirst, onEnd) => {
-    const s0 = performance.now(), sts = [[LP, [260, 300]], [LF, [40, 60]]].map(([L, mv]) => ({ L, mv, st: { A, B, dir, ax: 0, as: 1, aa: 0, ad: 0, bx: 0, bs: .86, ba: 1, bd: 1, glow: 0 } }));
+    const s0 = performance.now(), sts = [[LF, [40, 60]]].map(([L, mv]) => ({ L, mv, st: { A, B, dir, ax: 0, as: 1, aa: 0, ad: 0, bx: 0, bs: .86, ba: 1, bd: 1, glow: 0 } }));
     let first = true;
     const tick = now => {
       const p = clamp((now - s0) / DURL), pa = clamp(p / .58), pb = clamp((p - .2) / .8), e = eo4(pb);
@@ -157,9 +176,9 @@ void main(){
         st.glow = Math.sin(Math.PI * clamp(p * 1.15)) * .95;
         L.draw(st);
       });
-      if (first) { first = false; LP.cv.style.opacity = LF.cv.style.opacity = 1; onFirst(); }
+      if (first) { first = false; LF.cv.style.opacity = 1; onFirst(); }
       if (p < 1) requestAnimationFrame(tick);
-      else { onEnd(); requestAnimationFrame(() => { LP.cv.style.opacity = LF.cv.style.opacity = 0; }); }
+      else { onEnd(); requestAnimationFrame(() => { LF.cv.style.opacity = 0; }); }
     };
     requestAnimationFrame(tick);
   };
@@ -177,48 +196,72 @@ void main(){
     }, () => {});
   };
 
-  // fallback (no WebGL): model cross-fades, item slides out / in
-  const fallback = (d, firstView) => {
-    const EZ = 'cubic-bezier(.16,1,.3,1)';
-    const out = firstView ? Promise.resolve() : Promise.all([
-      fig.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 280, easing: 'ease-in', fill: 'forwards' }).finished,
-      pimg.animate([{ transform: 'none', opacity: 1 }, { transform: `translateX(${-d * 60}px)`, opacity: 0 }], { duration: 300, easing: 'ease-in', fill: 'forwards' }).finished]);
-    return out.then(() => {
-      setStatic(); fig.style.opacity = pimg.style.opacity = '';
-      fig.getAnimations().forEach(a => a.cancel()); pimg.getAnimations().forEach(a => a.cancel());
-      return Promise.all([
-        fig.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 600, easing: 'ease-out' }).finished,
-        pimg.animate([{ transform: `translateX(${d * 80}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 800, easing: EZ }).finished]);
-    });
-  };
+  // fallback (no WebGL): the model cross-fades
+  const figFade = () => fig.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 280, easing: 'ease-in', fill: 'forwards' }).finished.then(() => {
+    setStatic(); fig.getAnimations().forEach(a => a.cancel()); return fig.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 600, easing: 'ease-out' }).finished;
+  });
+
+  // side items: slide like the earlier try-on (motion trail on the pair that flies onto the face)
+  const EZ = 'cubic-bezier(.7,0,.2,1)', DUR = 1150;
+  const drop = g => g.parentNode && g.parentNode.removeChild(g);
+  const trail = (el, kf, dur) => [[40, .3], [85, .18], [130, .09]].forEach(([lag, op]) => {
+    const g = el.cloneNode(true); g.className = 'gc-item gc-ghost'; g.removeAttribute('href'); g.setAttribute('aria-hidden', 'true'); g.style.zIndex = 2;
+    stage.insertBefore(g, el);
+    g.animate([{ transform: kf[0].transform, opacity: 0 }, { opacity: op, offset: .2 }, { opacity: op * .6, offset: .6 }, { transform: kf[kf.length - 1].transform, opacity: 0 }],
+      { duration: dur, delay: lag, easing: EZ, fill: 'both' }).finished.then(() => drop(g), () => drop(g));
+  });
+  const slideItems = (prevI, d) => els.forEach((el, i) => {
+    const k0 = wrapK(i - prevI), k1 = wrapK(i - cur);
+    el.style.zIndex = k1 === 0 || k0 === 0 ? 3 : 1;
+    el.style.transform = T(i, k1); el.style.opacity = O(k1);
+    if (reduce) return;
+    if (k1 === 0) {
+      // next pair flies onto the face, then hands over to the glasses in the new outfit
+      const kf = [{ transform: T(i, k0), opacity: O(k0) }, { opacity: 1, offset: .3 }, { transform: T(i, 0), opacity: 1, offset: .62, easing: 'linear' }, { transform: T(i, 0), opacity: 1, offset: .8 }, { transform: T(i, 0), opacity: 0 }];
+      trail(el, [kf[0], { transform: T(i, 0) }], 1700 * .62);
+      el.animate(kf, { duration: 1700, easing: 'cubic-bezier(.5,0,.3,1)' });
+    } else if (k0 === 0) {
+      // the pair the model wore lifts off the face and settles faintly on the other side
+      el.animate([{ transform: T(i, 0), opacity: 0 }, { transform: T(i, 0), opacity: .9, offset: .18 }, { transform: T(i, k1), opacity: O(k1) }], { duration: DUR, delay: 420, easing: EZ, fill: 'backwards' });
+    } else if (Math.abs(k1 - k0) === 1) {
+      el.animate([{ transform: T(i, k0), opacity: O(k0) }, { transform: T(i, k1), opacity: O(k1) }], { duration: DUR, easing: EZ });
+    }
+  });
 
   const goTo = (n, d) => {
     n = ((n % N) + N) % N; if (n === cur && shown) return;
     if (busy) { queued = n; return; }
     d = d || (n > cur ? 1 : -1);
-    const prev = LIST[cur]; cur = n; busy = true; setTabs();
+    const prevI = cur, prev = LIST[cur]; cur = n; busy = true; setTabs();
     const done = () => { busy = false; if (queued !== null) { const q = queued; queued = null; goTo(q); } };
+    slideItems(prevI, d);
     if (reduce) { setStatic(); setMeta(); return done(); }
     textSwap();
-    if (ready(prev, LIST[cur])) {
-      liquid(prev, LIST[cur], d, () => { fig.style.opacity = pimg.style.opacity = 0; setStatic(); }, () => { fig.style.opacity = pimg.style.opacity = ''; done(); });
-    } else fallback(d).then(done, done);
+    // the outfit changes as the new pair reaches the face
+    const swap = () => ready(prev, LIST[cur])
+      ? new Promise(r => liquid(prev, LIST[cur], d, () => { fig.style.opacity = 0; setStatic(); }, () => { fig.style.opacity = ''; r(); }))
+      : figFade();
+    new Promise(r => setTimeout(r, 120)).then(swap).then(done, done);
   };
   const go = d => goTo(cur + d, d);
   tabs.forEach((t, j) => bars[j].addEventListener('animationend', e => { if (e.animationName === 'barfill' && j === cur && shown) go(1); }));
 
-  setStatic(); setMeta(); setTabs();
+  layoutItems(); setStatic(); setMeta(); setTabs(); place();
   // near the screen: start decoding + uploading textures
-  new IntersectionObserver((es, io) => { if (!es.some(e => e.isIntersecting)) return; io.disconnect(); preload(); if (LP || LF) uploadAll(); }, { rootMargin: '120% 0px 120% 0px' }).observe(sec);
+  new IntersectionObserver((es, io) => { if (!es.some(e => e.isIntersecting)) return; io.disconnect(); preload(); if (LF) uploadAll(); }, { rootMargin: '120% 0px 120% 0px' }).observe(sec);
   // hide model + item until first view (when animating), so they can assemble from light like Sutro's first slide
-  if (!reduce) fig.style.opacity = pimg.style.opacity = 0;
+  if (!reduce) fig.style.opacity = 0;
   new IntersectionObserver(es => {
     const e = es[es.length - 1]; sec.classList.toggle('gc-pause', !e.isIntersecting);
     if (!e.isIntersecting || shown) return; shown = true;
-    if (reduce) return setTabs();
+    if (reduce) { place(); return setTabs(); }
     busy = true;
-    const fin = () => { fig.style.opacity = pimg.style.opacity = ''; busy = false; setTabs(); };
-    const run = () => ready(LIST[cur]) ? liquid(null, LIST[cur], 1, () => {}, fin) : fallback(1, true).then(fin, fin);
+    const fin = () => { fig.style.opacity = ''; busy = false; setTabs(); };
+    // side pairs slide in from further out while the model assembles from light
+    els.forEach((el, i) => { const k = wrapK(i - cur); if (Math.abs(k) !== 1) return; el.style.opacity = O(k);
+      el.animate([{ transform: T(i, k * 2), opacity: 0 }, { transform: T(i, k), opacity: O(k) }], { duration: 1200, delay: 250, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' }); });
+    const run = () => ready(LIST[cur]) ? liquid(null, LIST[cur], 1, () => {}, fin)
+      : (setStatic(), fig.style.opacity = '', fig.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 600 }).finished.then(fin, fin));
     let k = 0; const w = () => (ready(LIST[cur]) || ++k > 30) ? run() : setTimeout(w, 50); w();
   }, { threshold: .4 }).observe(sec);
   document.addEventListener('visibilitychange', () => sec.classList.toggle('gc-hidden', document.hidden));
@@ -230,6 +273,8 @@ void main(){
   }
   sec.addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) sec.classList.add('gc-focus'); });
   sec.addEventListener('focusout', e => { if (!sec.contains(e.relatedTarget)) sec.classList.remove('gc-focus'); });
+  // click a faint side pair = go there
+  els.forEach((el, i) => el.addEventListener('click', e => { const k = wrapK(i - cur); if (k !== 0) { e.preventDefault(); if (Math.abs(k) === 1) goTo(cur + k, k); } }));
   // swipe / drag on the stage
   let sx = null, moved = false;
   stage.addEventListener('pointerdown', e => { sx = e.clientX; moved = false; });
@@ -237,7 +282,7 @@ void main(){
   stage.addEventListener('pointercancel', () => { sx = null; });
   stage.addEventListener('click', e => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
   sec.addEventListener('keydown', e => { if (e.key === 'ArrowRight') go(1); else if (e.key === 'ArrowLeft') go(-1); });
-  const relayout = () => { placeItem(LIST[cur]); layoutGL(); };
+  const relayout = () => { layoutItems(); layoutGL(); if (!busy) place(); };
   layoutGL(); addEventListener('resize', relayout);
-  if (!fig.complete) fig.addEventListener('load', layoutGL, { once: true });
+  if (!fig.complete) fig.addEventListener('load', relayout, { once: true });
 })();

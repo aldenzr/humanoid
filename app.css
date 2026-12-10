@@ -1148,9 +1148,9 @@ body[data-page="about"] .hero.banner .bg,body[data-page="about"] .hero.banner h1
 .gcol{height:900px;background:none;color:#000;margin-bottom:0}
 .gc-stage{position:absolute;inset:0;touch-action:pan-y;user-select:none}
 .gc-fig{position:absolute;left:50%;top:168px;height:620px;width:auto;max-width:none;transform:translateX(-50%);pointer-events:none;-webkit-user-drag:none}
-.gc-prod{position:absolute;right:6%;top:42%;width:min(400px,28vw);aspect-ratio:2/1;transform:translateY(-50%);display:block;-webkit-tap-highlight-color:transparent;outline-offset:8px}
-.gc-prod img{position:absolute;max-width:none;pointer-events:none;-webkit-user-drag:none;transition:transform .5s cubic-bezier(.16,1,.3,1)}
-.gc-prod:hover img{transform:scale(1.04)}
+.gc-item{position:absolute;left:0;top:0;display:block;will-change:transform,opacity;-webkit-tap-highlight-color:transparent;outline-offset:6px}
+.gc-item img{display:block;width:100%;height:auto;pointer-events:none;user-select:none;-webkit-user-drag:none}
+.gc-ghost{pointer-events:none}
 .gc-copy{position:absolute;left:16px;right:16px;top:40px;z-index:5;text-align:center}
 .gc-copy .h1{text-transform:uppercase}
 .gc-meta{position:absolute;left:16px;right:16px;bottom:36px;z-index:5;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
@@ -1169,8 +1169,7 @@ body[data-page="about"] .hero.banner .bg,body[data-page="about"] .hero.banner h1
 
 @media (max-width:767px){
   .gcol{height:800px}
-  .gc-fig{left:40%;top:120px;height:560px}
-  .gc-prod{right:10px;top:420px;width:120px}
+  .gc-fig{top:120px;height:560px}
   .gc-copy{top:28px}
   .gc-copy .h1{font-size:32px;line-height:36px}
   .gc-meta{bottom:28px}
