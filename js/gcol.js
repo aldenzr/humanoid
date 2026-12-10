@@ -37,7 +37,7 @@
   // a small pendant lamp above each side slot: warm beam, glow and a soft shadow under the glasses
   const lamps = [-1, 1].map(() => {
     const l = document.createElement('div'); l.className = 'gc-lamp'; l.setAttribute('aria-hidden', 'true');
-    l.innerHTML = '<i class="gc-cord"></i><i class="gc-shade"></i><i class="gc-beam"></i><i class="gc-pool"></i><i class="gc-shd"></i>';
+    l.innerHTML = '<i class="gc-cord"></i><i class="gc-shade"></i><i class="gc-beam"></i><i class="gc-pool"></i><i class="gc-dust"><b></b><b></b><b></b><b></b><b></b></i><i class="gc-shd"></i>';
     stage.insertBefore(l, stage.firstChild); return l;
   });
 
