@@ -14,7 +14,7 @@
     ['Ice skating', 'skate', 'winter skating outfit', 's10', 'c914d.webp', [21, 77, 618, 306], [640, 384], [1, .62, .12]],
     ['Running', 'run', 'running outfit', 's2', '48c8b-nr.webp', [199, 207, 1800, 811], [2000, 1000], [.25, .75, 1]],
     ['Casual', 'casual', 'casual outfit', 's11', '9c87c.webp', [21, 97, 618, 287], [640, 384], [.85, .6, .35]]
-  ].map(([cat, fig, figAlt, id, img, b, sz, c]) => ({ cat, fig: `assets/m-fig3-${fig}.webp`, figAlt, p: findProduct(id), img: 'assets/' + img, b, sz, c })).filter(x => x.p);
+  ].map(([cat, fig, figAlt, id, img, b, sz, c]) => ({ cat, fig: `assets/m-fig4-${fig}.webp`, figAlt, p: findProduct(id), img: 'assets/' + img, b, sz, c })).filter(x => x.p);
   const N = LIST.length; if (!N) return;
   const stage = sec.querySelector('.gc-stage'), fig = sec.querySelector('.gc-fig'), prod = sec.querySelector('.gc-prod'), pimg = prod.querySelector('img');
   const catEl = sec.querySelector('.gc-cat'), nameEl = sec.querySelector('.gc-name'), priceEl = sec.querySelector('.gc-price'), meta = sec.querySelector('.gc-meta');
