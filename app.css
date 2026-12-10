@@ -693,7 +693,7 @@ input,select,textarea{font:inherit;color:inherit}
 
 /* kategori: zoom foto + label naik */
 .cat img{transition:transform .7s var(--ease),filter .5s}
-.cat:hover img{transform:scale(1.06);filter:brightness(.9)}
+.cat:hover img{transform:scale(1.06);filter:none}
 .cat span{transition:transform .4s var(--ease)}
 .cat:hover span{transform:translateY(-4px)}
 
@@ -793,10 +793,10 @@ html:not(.m-land-go) .m-settled .pdx-info>*,html:not(.m-land-go) .m-settled .pdx
 .m-wheel .cat{transform-origin:50% 260%;will-change:transform,filter,opacity;transition:box-shadow .5s var(--ease)}
 .m-wheel .cat::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;opacity:calc(var(--hov,0) * .9);
   background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.28),transparent 45%)}
-.m-wheel .cat:hover{box-shadow:0 24px 50px rgba(0,0,0,.28);z-index:2}
+.m-wheel .cat:hover{box-shadow:0 12px 28px rgba(0,0,0,.1);z-index:2}
 .m-wheel .cat img{transition:transform 1s var(--ease),filter .6s var(--ease)}
 .m-wheel .cat:hover img{transform:scale(1.08);filter:none}
-.m-wheel .catrow:hover .cat:not(:hover) img{filter:brightness(.55) saturate(.7)}
+.m-wheel .catrow:hover .cat:not(:hover) img{filter:brightness(.85) saturate(.9)}
 .m-wheel .cat span{z-index:2;transition:transform .6s var(--ease),letter-spacing .6s var(--ease)}
 .m-wheel .cat:hover span{transform:translateY(-8px);letter-spacing:1.5px}
 .m-word{display:inline-block;opacity:0;filter:blur(8px);transform:translateY(14px);transition:opacity .8s var(--ease),filter .8s var(--ease),transform .9s var(--ease);transition-delay:calc(var(--i) * 90ms)}
