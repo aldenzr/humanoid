@@ -1209,3 +1209,18 @@ body[data-page="about"] .hero.banner .bg,body[data-page="about"] .hero.banner h1
 .sec.find .m-tile-in{position:absolute;inset:0;overflow:hidden;will-change:transform}
 .sec.find .m-tile-in img{will-change:transform}
 .sec.find .m-tile-in img{position:absolute;max-width:none}
+
+/* Players Collection: pendant lamps over the side glasses + lens glint */
+.gc-lamp{position:absolute;z-index:0;pointer-events:none;opacity:0;transition:opacity .35s}
+.gcol:not(.gc-lm):not(.gc-pre) .gc-lamp{opacity:1;animation:gclamp 1.1s .75s backwards}
+@keyframes gclamp{0%{opacity:0}12%{opacity:.85}18%{opacity:.15}28%{opacity:.95}34%{opacity:.4}50%,100%{opacity:1}}
+.gc-lamp i{position:absolute;display:block}
+.gc-cord{left:50%;top:-60px;width:1px;height:60px;background:#1a1a1a}
+.gc-shade{left:42%;top:0;width:16%;aspect-ratio:2/1;background:#1a1a1a;border-radius:100% 100% 0 0/200% 200% 0 0;z-index:2}
+.gc-shade::after{content:"";position:absolute;left:10%;right:10%;bottom:-5px;height:10px;background:radial-gradient(closest-side,rgba(255,236,190,1),rgba(255,214,150,0))}
+.gc-beam{left:0;right:0;top:6%;bottom:13%;clip-path:polygon(43% 0,57% 0,100% 100%,0 100%);background:linear-gradient(to bottom,rgba(255,196,110,.34),rgba(255,210,150,.14) 65%,rgba(255,214,160,0));filter:blur(3px)}
+.gc-pool{left:-15%;width:130%;top:52%;height:42%;background:radial-gradient(closest-side,rgba(255,205,130,.32),rgba(255,214,160,0))}
+.gc-shd{left:24%;width:52%;top:85%;height:5%;background:radial-gradient(closest-side,rgba(0,0,0,.2),rgba(0,0,0,0))}
+.gc-item:not(.gc-ghost)::after{content:"";position:absolute;inset:0;pointer-events:none;-webkit-mask:var(--m) center/100% 100% no-repeat;mask:var(--m) center/100% 100% no-repeat;background:linear-gradient(105deg,rgba(255,255,255,0) 42%,rgba(255,255,255,.85) 50%,rgba(255,255,255,0) 58%) no-repeat;background-size:250% 100%;background-position:150% 0;animation:gcglint 4.5s 1.5s infinite}
+@keyframes gcglint{0%,55%{background-position:150% 0}85%,100%{background-position:-50% 0}}
+@media (prefers-reduced-motion:reduce){.gc-lamp,.gc-item::after{animation:none!important}}

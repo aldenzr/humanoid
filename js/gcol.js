@@ -31,7 +31,14 @@
     const a = document.createElement('a'); a.className = 'gc-item'; a.href = `detail.html?id=${o.p.id}`; a.draggable = false; a.tabIndex = -1;
     a.setAttribute('aria-label', o.p.name);
     const im = new Image(); im.src = o.img; im.alt = ''; im.draggable = false; im.decoding = 'async';
+    a.style.setProperty('--m', `url("${o.img}")`);   // lens glint is masked to the glasses' shape
     a.appendChild(im); stage.appendChild(a); return a;
+  });
+  // a small pendant lamp above each side slot: warm beam, glow and a soft shadow under the glasses
+  const lamps = [-1, 1].map(() => {
+    const l = document.createElement('div'); l.className = 'gc-lamp'; l.setAttribute('aria-hidden', 'true');
+    l.innerHTML = '<i class="gc-cord"></i><i class="gc-shade"></i><i class="gc-beam"></i><i class="gc-pool"></i><i class="gc-shd"></i>';
+    stage.insertBefore(l, stage.firstChild); return l;
   });
 
   const pad2 = n => String(n).padStart(2, '0');
@@ -59,7 +66,7 @@
   // model rect from layout (ignores running transforms)
   const figR = () => ({ x: fig.offsetLeft - fig.offsetWidth / 2, y: fig.offsetTop, w: fig.offsetWidth, h: fig.offsetHeight });
   // geometry: side items are SW wide (product box), centred on the face height; at k=0 they shrink onto the face
-  let SW = 240, D = 440, FACE = null, LU = [];
+  let SW = 240, D = 440, DY = 0, FACE = null, LU = [];
   const wrapK = k => ((k % N) + N + 2) % N - 2;               // -2..2
   const layoutLine = () => {
     const W = sec.clientWidth, R = figR(), mob = W < 768;
@@ -83,20 +90,24 @@
     c.animate([{ transform: 'translate(0,0)' }, { transform: `translate(${sx * 6}px,${sy * 6}px)`, offset: .35 }, { transform: 'translate(0,0)' }], { duration: 420, easing: 'cubic-bezier(.3,0,.2,1)' }); });
   const layoutItems = () => {
     const W = sec.clientWidth, r = figR(), s = r.h / 1500;
-    SW = W < 768 ? Math.min(72, W * .185) : Math.min(190, W * .135);
-    D = W < 768 ? W * .365 : Math.min(370, W * .26);
+    SW = W < 768 ? Math.min(58, W * .15) : Math.min(140, W * .1);
+    D = W < 768 ? W * .37 : Math.min(330, W * .23);
     FACE = { x: r.x + r.w / 2, y: r.y + 180 * s, s, r };
+    DY = r.h * .46 - 180 * s;                                  // side slots sit at the model's vertical centre
     LIST.forEach((o, i) => {
       const [x0, y0, x1, y1] = o.b, ew = SW * o.sz[0] / (x1 - x0), k = ew / o.sz[0], cx = (x0 + x1) / 2 * k, cy = (y0 + y1) / 2 * k;
       Object.assign(els[i].style, { width: ew + 'px', left: FACE.x - cx + 'px', top: FACE.y - cy + 'px', transformOrigin: `${cx}px ${cy}px` });
     });
+    // lamp box: glasses centre at 72% of its height
+    const LW = SW * 1.9, LH = SW * 2.4, gy = FACE.y + DY;
+    lamps.forEach((l, j) => Object.assign(l.style, { left: FACE.x + (j ? 1 : -1) * D - LW / 2 + 'px', top: gy - LH * .72 + 'px', width: LW + 'px', height: LH + 'px' }));
   };
   // pose k for item i: 0 = on the model's face (its own figure), ±1 = side, ±2 = off stage
   const T = (i, k) => {
     if (k === 0) { const o = LIST[i], f = o.face, s = FACE.s; const dx = FACE.r.x + f[0] * s - FACE.x, dy = FACE.r.y + f[1] * s - FACE.y; return `translate3d(${dx.toFixed(1)}px,${dy.toFixed(1)}px,0) scale(${(f[2] * s * 1.04 / SW).toFixed(4)})`; }
-    const a = Math.abs(k); return `translate3d(${(Math.sign(k) * D * (a > 1 ? 1.45 : 1)).toFixed(1)}px,0,0) scale(${a > 1 ? .8 : 1})`;
+    const a = Math.abs(k); return `translate3d(${(Math.sign(k) * D * (a > 1 ? 1.45 : 1)).toFixed(1)}px,${DY.toFixed(1)}px,0) scale(${a > 1 ? .8 : 1})`;
   };
-  const O = k => Math.abs(k) === 1 ? .32 : 0;
+  const O = k => Math.abs(k) === 1 ? 1 : 0;
   const place = () => els.forEach((el, i) => { const k = wrapK(i - cur); el.style.transform = T(i, k); el.style.opacity = mode === 'look' && (shown || reduce) ? O(k) : 0; el.style.zIndex = k === 0 ? 3 : 1; });
   const setStatic = () => { const o = LIST[cur]; fig.src = o.fig; fig.alt = `Model in a ${o.figAlt}`; };
   const setMeta = () => { const o = LIST[cur]; catEl.textContent = o.cat; nameEl.textContent = o.p.name; nameEl.href = `detail.html?id=${o.p.id}`; priceEl.textContent = money(o.p.price); };
