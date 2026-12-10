@@ -97,8 +97,7 @@ function renderNav() {
     <a class="logo" href="index.html"${page === 'home' ? '' : ' style="width:188px"'}><img src="${A('12a3b.svg')}" alt="" width="24" height="20"><span>umanoid</span></a>
     <div class="links up">${link('product.html', 'Shop', 'shop')}${link('contact.html', 'Contact', 'contact')}${link('about.html', 'About', 'about')}</div>
     <div class="right">
-      ${page === 'home' ? `<span class="cur">UNITED STATES ( US $ )<img src="${A('51188.svg')}" alt="" width="20" height="20"></span>`
-        : `<span class="lang"><img src="${A('973e0.svg')}" alt="" width="12" height="12">EN/ID</span>`}
+      ${page === 'home' ? `<span class="cur">UNITED STATES ( US $ )<img src="${A('51188.svg')}" alt="" width="20" height="20"></span>` : ''}
       <a class="ic" href="wishlist.html" title="Wishlist"><img src="${A('986ad.svg')}" alt="Wishlist" width="20" height="20"><b data-wish-count hidden></b></a>
       <button class="ic" type="button" data-search-open title="Search"><img src="${A('8f56c.svg')}" alt="Search" width="20" height="20"></button>
       <a class="ic" href="account.html" title="Account"><img src="${A('e8437.svg')}" alt="Account" width="20" height="20"></a>
@@ -151,7 +150,7 @@ function renderFooter() {
     <img class="abs" src="${A('9da0a.svg')}" alt="" style="left:44px;top:277px;width:263px;height:216px">
     <p class="abs big">umanoid</p>
     <div class="abs ftop"><span>Humanoid 2025 @All Rights Reserved</span>
-      <div class="fl up"><a href="product.html">Shop</a><a href="contact.html">Contact</a><a href="about.html">About</a><a href="#" style="text-transform:none"><img src="${A('89cbb.svg')}" alt="" width="12" height="12"> EN/ID</a></div></div>
+      <div class="fl up"><a href="product.html">Shop</a><a href="contact.html">Contact</a><a href="about.html">About</a></div></div>
     <p class="abs fcopy">Humanoid redefines eyewear with bold design, everyday comfort, and future ready style. <br>More than just glasses it’s a statement.</p>
     <div class="abs fbot">
       <form class="nl" data-newsletter><span>Join Our News Letter</span>
