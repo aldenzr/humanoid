@@ -15,7 +15,7 @@
     ['s10', 'c914d.webp', [21, 77, 618, 306], [640, 384]]
   ].map(([id, img, b, sz]) => ({ p: findProduct(id), img, b, sz })).filter(x => x.p);
   // posisi kacamata di foto model (pecahan lebar/tinggi gambar m-tryon.webp)
-  const FACE = { cx: .5025, top: .2269, w: .3561 };
+  const FACE = { cx: .5025, top: .1475, w: .3561 };
   const stage = sec.querySelector('.gc-stage'), person = sec.querySelector('.gc-person');
   const nameEl = sec.querySelector('.gc-name'), priceEl = sec.querySelector('.gc-price'), countEl = sec.querySelector('.gc-count'), meta = sec.querySelector('.gc-meta');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -29,8 +29,8 @@
   let cur = 0, D = 400, busy = false, queued = 0, shown = false;
   const wrapK = k => ((k % N) + N + 2) % N - 2;               // -2..2
   const layout = () => {
-    const W = sec.clientWidth, H = sec.clientHeight, ph = person.offsetHeight, pw = ph * 1400 / 1231;
-    const pl = W / 2 - pw / 2, pt = H - ph;
+    const W = sec.clientWidth, ph = person.offsetHeight, pw = ph * 1400 / 1893;
+    const pl = W / 2 - pw / 2, pt = person.offsetTop;
     const fx = pl + FACE.cx * pw, fy = pt + FACE.top * ph, gw = FACE.w * pw;
     LIST.forEach((o, i) => {
       const [x0, y0, x1] = o.b, [iw, ih] = o.sz, ew = gw * iw / (x1 - x0), eh = ew * ih / iw;

@@ -1148,7 +1148,7 @@ body[data-page="about"] .hero.banner .bg,body[data-page="about"] .hero.banner h1
 .gcol{height:720px;background:#eee;color:#000}
 .gc-stage{position:absolute;inset:0;touch-action:pan-y;cursor:grab;user-select:none}
 .gc-stage:active{cursor:grabbing}
-.gc-person{position:absolute;left:50%;bottom:0;height:680px;width:auto;max-width:none;transform:translateX(-50%);pointer-events:none;-webkit-user-drag:none}
+.gc-person{position:absolute;left:50%;top:64px;height:800px;width:auto;max-width:none;transform:translateX(-50%);pointer-events:none;-webkit-user-drag:none}
 .gc-item{position:absolute;left:0;top:0;display:block;will-change:transform,opacity;-webkit-tap-highlight-color:transparent;outline-offset:6px}
 .gc-item img{display:block;width:100%;height:auto;pointer-events:none;user-select:none;-webkit-user-drag:none}
 .gc-ghost{pointer-events:none}
@@ -1164,7 +1164,7 @@ body[data-page="about"] .hero.banner .bg,body[data-page="about"] .hero.banner h1
 .gc-count{font-size:12px;letter-spacing:.08em;font-variant-numeric:tabular-nums;min-width:52px;text-align:center}
 @media (max-width:767px){
   .gcol{height:620px}
-  .gc-person{height:430px}
+  .gc-person{top:150px;height:560px}
   .gc-copy{left:16px;top:36px;transform:none;max-width:none}
   .gc-copy .h1{font-size:32px;line-height:36px}
   .gc-copy p{display:none}
