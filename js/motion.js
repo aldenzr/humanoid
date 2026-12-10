@@ -1375,13 +1375,13 @@ vec3 heroCol(vec2 ip,vec3 ph,vec4 ov){
   // sumber tekstur bersama (dipakai kanvas hero & kanvas intro)
   const HERO_SRC = heroBase ? Promise.all([
     heroBase.decode ? heroBase.decode().then(() => heroBase, () => imgLoad(heroBase.src)) : imgLoad(heroBase.src),
-    imgLoad('assets/m-heromask.webp'), imgLoad('assets/m-heroperson.webp'),
+    imgLoad('assets/m-heromask.webp?v=2'), imgLoad('assets/m-heroperson.webp?v=2'),
     (document.fonts ? document.fonts.ready : Promise.resolve()).then(textCanvas)
   ]).then(r => {
     if (!r.every(Boolean)) return null;
     // siapkan ImageBitmap di luar main thread → unggah tekstur jauh lebih cepat (tanpa tersendat)
     if (!window.createImageBitmap || !window.fetch) return r;
-    const srcs = [heroBase.currentSrc || heroBase.src, 'assets/m-heromask.webp', 'assets/m-heroperson.webp'];
+    const srcs = [heroBase.currentSrc || heroBase.src, 'assets/m-heromask.webp?v=2', 'assets/m-heroperson.webp?v=2'];
     return Promise.all([...srcs.map((u, i) => fetch(u).then(x => x.blob()).then(b => createImageBitmap(b, { premultiplyAlpha: 'none' })).catch(() => r[i])), r[3]]).then(b => { r.bm = b; return r; });
   }) : Promise.resolve(null);
   // unggah 4 tekstur besar satu per frame (bukan sekaligus) → tidak ada frame panjang saat hero mulai
