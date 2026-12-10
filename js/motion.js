@@ -1484,10 +1484,7 @@ gl_FragColor=vec4(heroCol(ip,texture2D(uPh,ip/uI).rgb,vec4(0.)),1.);}`, HU + ' u
     const end = () => { root.classList.remove('m-intro', 'm-intro-ui', 'm-intro-run', 'm-intro-pull'); try { sessionStorage.setItem('m-intro', '1'); } catch (_) {} };
     const cv = document.createElement('canvas'); cv.className = 'm-intro-cv'; document.body.appendChild(cv);
     const [gl, gl2] = glCtx(cv);
-    const logo = document.createElement('div'); logo.className = 'm-intro-logo';
-    logo.innerHTML = '<span class="g"><img src="assets/12a3b.svg" alt=""><img class="f" src="assets/12a3b.svg" alt=""></span><b>0%</b>';
-    document.body.appendChild(logo);
-    const bail = () => { cv.remove(); logo.remove(); lenis && lenis.start(); end(); LL.ready.then(() => LL.start()); };
+    const bail = () => { cv.remove(); lenis && lenis.start(); end(); LL.ready.then(() => LL.start()); };
     if (!gl) { bail(); return; }
     scrollTo(0, 0); lenis && lenis.stop();
 
@@ -1583,18 +1580,14 @@ void main(){
     let velS = 0, t = 0, last = performance.now(), speed = 1, p = 0, t0 = -1, prevLZ = LZ, uiOn = false, played = false, lastVT = -1;
     const skip = () => { speed = 3.2; vid.playbackRate = 3.2; };
     ['pointerdown', 'wheel', 'keydown', 'touchstart'].forEach(e => addEventListener(e, skip, { passive: true, once: true }));
-    const pct = logo.querySelector('b');
     const upload = () => { if (vid.readyState >= 2 && vid.currentTime !== lastVT) { lastVT = vid.currentTime; gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, vtx); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, vid); } };
 
     const frame = now => {
       const dt = Math.min(.05, (now - last) / 1000); last = now; t += dt * speed;
       const W = innerWidth, H = innerHeight;
-      // ---- loader: logo terisi dari bawah, persen mengikuti progres muat sungguhan ----
+      // ---- tunggu muat (tanpa logo loader): begitu video & tekstur siap, video langsung tampil ----
       if (t0 < 0) {
-        const target = Math.min(clamp(t / 1.7), T ? 1 : LL.prog() * .8 + loaded * .06);
-        p += (target - p) * Math.min(1, dt * 7 * speed); if (target === 1 && p > .995) p = 1;
-        logo.style.setProperty('--p', p.toFixed(3)); pct.textContent = Math.round(p * 100) + '%';
-        if (p === 1) t0 = t + .35;
+        if (T) { t0 = t + .06; upload(); }
         if (t > 13 && !T) { finish(); return; }
         gl.clearColor(.078, .067, .122, 1); gl.clear(gl.COLOR_BUFFER_BIT);
         requestAnimationFrame(frame); return;
@@ -1606,12 +1599,6 @@ void main(){
       upload(); MS.step();
       const br = base.getBoundingClientRect(), hb = heroI.getBoundingClientRect();
       const wipe = eio(clamp(r / R.wipe));
-      // logo ikut terpotong garis sapuan
-      if (wipe < 1) {
-        const lr = logo.getBoundingClientRect(), e = (wipe * 1.25 - .02) * W;
-        const x0 = e - lr.left - lr.top / H * .2 * W, x1 = e - lr.left - lr.bottom / H * .2 * W;
-        logo.style.clipPath = `polygon(${x0}px 0,${lr.width + 400}px 0,${lr.width + 400}px ${lr.height}px,${x1}px ${lr.height}px)`;
-      } else if (logo.isConnected) logo.remove();
       const lc = CUTS.filter(c => vt >= c - .01).pop();
       gl.uniform4f(U.uTW, ...TW); gl.uniform2f(U.uR, W, H); gl.uniform2f(U.uIS, vid.videoWidth || 1280, vid.videoHeight || 720); gl.uniform2f(U.uI, T.w, T.h);
       gl.uniform2f(U.uBP, br.left, br.top); gl.uniform2f(U.uBS, br.width, br.height); gl.uniform4f(U.uMB, ...LMB); gl.uniform1f(U.uHB, hb.bottom);
@@ -1653,7 +1640,6 @@ void main(){
     const finish = () => {
       if (done) return; done = true;
       vid.playbackRate = 1; LL.start(true);
-      logo.remove();
       // kanvas hero hidup (gambar sama persis) mengambil alih → kanvas intro dilepas 2 frame kemudian
       requestAnimationFrame(() => requestAnimationFrame(() => { cv.remove(); lenis && lenis.start(); end(); }));
     };
