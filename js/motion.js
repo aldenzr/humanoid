@@ -1779,7 +1779,9 @@ void main(){
       [c.querySelector('.pi'), c.querySelector('.tags'), c.querySelector('.bm'), c.querySelector('.add')].forEach(el => el && el.animate(
         [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(10px)' }], { duration: 260, easing: 'ease-in', fill: 'forwards' }));
       // kartu ditekan sebentar
-      c.animate([{ transform: 'scale(1)' }, { transform: 'scale(.97)', offset: .5 }, { transform: 'scale(1)' }], { duration: 220, easing: 'ease-out' });
+      // the shadow fades out and the card settles back softly (no hard press)
+      c.classList.add('m-picked'); const ct = getComputedStyle(c).transform;
+      c.animate([{ transform: ct === 'none' ? 'translateY(0px) scale(1)' : ct }, { transform: 'translateY(-1px) scale(.985)', offset: .45 }, { transform: 'translateY(0px) scale(1)' }], { duration: 520, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'forwards' });
 
       // panggung: latar abu kartu meluas ke layar penuh (transform saja)
       const r = img.getBoundingClientRect();
@@ -1825,7 +1827,7 @@ void main(){
     });
     addEventListener('pageshow', e => {
       if (!e.persisted || !going) return;
-      going = false; root.classList.toggle('m-going', false);
+      going = false; root.classList.toggle('m-going', false); $$('.pc.m-picked').forEach(x => x.classList.remove('m-picked'));
       $$('.m-stage,.m-fly-p,.m-fly-sh,style.m-nvt').forEach(x => x.parentNode.removeChild(x));
       $$('.pc, .pc *, .golf, .filter, .toolbar, .pdx-more h2, .shop>h1, #chips, #mfbar').forEach(x => { x.getAnimations().forEach(a => a.cancel()); x.style.visibility = ''; });
     });

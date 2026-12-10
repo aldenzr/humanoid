@@ -723,7 +723,8 @@ input,select,textarea{font:inherit;color:inherit}
 
 /* kartu produk */
 .pc{transition:box-shadow .35s var(--ease),transform .35s var(--ease)}
-.pc:hover{box-shadow:0 14px 34px rgba(0,0,0,.08);transform:translateY(-4px)}
+.pc:hover{box-shadow:0 8px 22px rgba(0,0,0,.045);transform:translateY(-4px)}
+.pc.m-picked,.pc.m-picked:hover{box-shadow:0 0 0 rgba(0,0,0,0);transition:box-shadow .45s cubic-bezier(.22,1,.36,1)}
 .pc:hover .ph>img.pimg{transform:scale(1.06) rotate(-2deg)}
 .pc .bm{transition:transform .25s var(--ease)}
 .pc .bm:hover{transform:scale(1.12)}
@@ -985,7 +986,7 @@ html.m-intro{overflow:hidden}
 .m-fly-p{position:fixed;z-index:9999;pointer-events:none;transform-origin:0 0;will-change:transform,filter}
 .m-fly-p img{display:block;width:100%;height:100%;object-fit:contain}
 .m-fly-p .m-glint{position:absolute;inset:0}
-.m-fly-sh{position:fixed;z-index:9998;pointer-events:none;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.1),rgba(0,0,0,.035) 60%,transparent)}
+.m-fly-sh{position:fixed;z-index:9998;pointer-events:none;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.07),rgba(0,0,0,.025) 60%,transparent)}
 /* Detail: info masuk bertahap setelah kacamata mendarat */
 .motion.m-land-go .pdx-media{animation:none}
 .motion.m-land-go .pdx-info>*{animation:up .8s var(--ease) both;animation-delay:.75s}
