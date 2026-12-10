@@ -1144,3 +1144,30 @@ body[data-page="about"] .hero.banner .bg,body[data-page="about"] .hero.banner h1
 @media (min-width:768px){.pdx:empty{min-height:923px}}
 /* Sutro: foto model & kanvas lensa sudah di layer GPU sendiri → animasi "menyelam" saat Shop Now tidak berkedip hitam */
 .m-sutro .side>img:first-child,.m-sutro .m-side-cv{will-change:transform,opacity}
+/* ===================== THE PLAYERS COLLECTION: panggung kacamata ===================== */
+.gcol{height:680px;background:#fff;color:#000}
+.gc-copy{position:absolute;left:40px;top:80px;z-index:3;pointer-events:none}
+.gc-copy .h1{text-transform:uppercase}
+.gc-copy p{margin-top:16px;font-size:16px;line-height:24px;color:#6b6b6b}
+.gc-stage{position:absolute;left:0;right:0;top:110px;bottom:170px;touch-action:pan-y;cursor:grab}
+.gc-stage:active{cursor:grabbing}
+.gc-item{position:absolute;left:50%;top:50%;width:min(600px,46vw);transform:translate(-50%,-50%);will-change:transform,opacity;display:block;-webkit-tap-highlight-color:transparent;outline-offset:8px}
+.gc-item img{display:block;width:100%;height:auto;pointer-events:none;user-select:none;-webkit-user-drag:none}
+.gc-ghost{pointer-events:none}
+.gc-meta{position:absolute;left:0;right:0;bottom:104px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+.gc-name{font-size:18px;line-height:24px;font-weight:500;color:#000;text-decoration:none}
+.gc-price{font-size:14px;line-height:20px;color:#6b6b6b}
+.gc-nav{position:absolute;left:50%;bottom:40px;transform:translateX(-50%);display:flex;align-items:center;gap:20px}
+.gc-nav button{width:44px;height:44px;border-radius:50%;border:1px solid rgba(0,0,0,.18);background:none;color:#000;display:grid;place-items:center;cursor:pointer;transition:background .25s,color .25s,border-color .25s}
+.gc-nav button:hover{background:#000;color:#fff;border-color:#000}
+.gc-count{font-size:13px;letter-spacing:.08em;font-variant-numeric:tabular-nums;min-width:56px;text-align:center}
+@media (max-width:767px){
+  .gcol{height:600px}
+  .gc-copy{left:16px;top:48px}
+  .gc-copy .h1{font-size:36px;line-height:40px}
+  .gc-copy p{margin-top:8px;font-size:14px;line-height:20px}
+  .gc-stage{top:180px;bottom:150px}
+  .gc-item{width:78vw}
+  .gc-meta{bottom:96px}
+  .gc-nav{bottom:32px}
+}
