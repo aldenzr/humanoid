@@ -1247,3 +1247,11 @@ body[data-page="about"] .hero.banner .bg,body[data-page="about"] .hero.banner h1
 .gc-lu img{animation:gcwave 3.6s ease-in-out infinite;animation-delay:calc(var(--j,0)*.22s - 3.6s)}
 @keyframes gcwave{0%,100%{translate:0 0}50%{translate:0 calc(-6px*var(--wa))}}
 @media (prefers-reduced-motion:reduce){.gc-fig,.gc-cv,.gc-ground,.gc-lu img{animation:none!important}}
+
+/* ===== lens-cards (try-out): lens colour preview on product cards — see js/lens-cards.js. Remove this block + the script to undo ===== */
+.pc .ph>img.lc-tint,.pc .ph>img.lc-glint{z-index:0}
+.pc .ph>img.lc-glint{-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+.pc .pi .sws i{transition:transform .3s cubic-bezier(.22,1,.36,1),box-shadow .3s}
+.pc .pi .sws.lc-act i:not(.lc-on){box-shadow:none}
+.pc .pi .sws i.lc-on{box-shadow:inset 0 0 0 1px #000;transform:scale(1.15)}
+@media (hover:hover) and (pointer:fine){.pc .pi .sws i{cursor:pointer}.pc .pi .sws i:hover{transform:scale(1.2)}}
