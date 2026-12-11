@@ -53,7 +53,6 @@
   sec.appendChild(frame);
   const corners = [...frame.querySelectorAll('.gc-c')], scanEl = frame.querySelector('.gc-scan'), lnEl = frame.querySelector('.gc-ln');
   const segs = [...frame.querySelectorAll('.gc-prog i')], allBtn = frame.querySelector('.gc-all');
-  const hint = document.createElement('p'); hint.className = 'gc-hint'; hint.textContent = 'Choose a look'; sec.appendChild(hint);
 
   let cur = 0, busy = false, shown = false, mode = reduce ? 'look' : 'line', onI = 0, seen = 1, next = 0;
   sec.classList.toggle('gc-lm', mode === 'line'); if (!reduce) sec.classList.add('gc-pre');
