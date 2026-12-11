@@ -1847,65 +1847,53 @@ void main(){
     });
   })();
 
-  // ---------- Find: foto tersusun per panel (mengikuti referensi) ----------
-  //   Saat section masuk layar, foto besar muncul panel demi panel (grid tak beraturan).
-  //   Tiap panel "membuka" dari satu sisi sambil gambarnya sedikit zoom-out (transform saja → GPU),
-  //   garis tipis di tepi panel memudar di akhir, lalu panel dibuang dan foto asli dipakai lagi.
+  // ---------- Find: scroll-linked reveal ----------
+  //   While the section scrolls in, the photo opens from a rounded, inset card to full size and
+  //   settles from a slight zoom (gentle depth while scrolling). The heading then rises word by word
+  //   from behind a mask, followed by the text and the button. At rest the section looks as designed.
   (() => {
     const box = document.querySelector('.sec.find .box'), img = box && box.querySelector(':scope>img');
     if (!img || reduce) return;
-    if (box.getBoundingClientRect().top < vh() * .85) return;   // sudah terlihat saat dibuka: biarkan
-    const copy = $$(':scope>.find-copy, :scope>.btn', box);
-    img.style.opacity = '0'; copy.forEach(el => { el.style.opacity = '0'; });
-    const ready = img.decode ? img.decode().catch(() => {}) : Promise.resolve();
-    const mob = innerWidth < 768;
-    // garis grid (pecahan lebar/tinggi kotak), urutan muncul, arah buka (0 kiri, 1 atas, 2 kanan, 3 bawah)
-    const XS = mob ? [0, .5, 1] : [0, .34, .7, 1], YS = mob ? [0, .32, .66, 1] : [0, .38, .72, 1];
-    const ORDER = mob ? [0, 1, 3, 2, 5, 4] : [1, 2, 5, 8, 7, 4, 3, 6, 0];
-    const DIRS = [1, 2, 3, 0, 1, 2, 3, 0, 1];
-    const run = () => {
-      const W = box.clientWidth, H = box.clientHeight;
-      const il = img.offsetLeft, it = img.offsetTop, iw = img.offsetWidth, ih = img.offsetHeight;
-      const cols = XS.length - 1, tiles = [];
-      for (let r = 0; r < YS.length - 1; r++) for (let c = 0; c < cols; c++) {
-        const x = Math.round(XS[c] * W), y = Math.round(YS[r] * H), w = Math.round(XS[c + 1] * W) - x, h = Math.round(YS[r + 1] * H) - y;
-        const t = document.createElement('div'); t.className = 'm-tile';
-        Object.assign(t.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' });
-        const inner = document.createElement('div'); inner.className = 'm-tile-in';
-        const im = img.cloneNode(); im.removeAttribute('style'); im.alt = '';
-        Object.assign(im.style, { left: il - x + 'px', top: it - y + 'px', width: iw + 'px', height: ih + 'px', transformOrigin: `${x + w / 2 - il}px ${y + h / 2 - it}px` });
-        inner.appendChild(im); t.appendChild(inner); tiles.push(t);
-      }
-      const frag = document.createDocumentFragment(); tiles.forEach(t => frag.appendChild(t));
-      box.insertBefore(frag, img.nextSibling);
-      const EZT = 'cubic-bezier(.77,0,.18,1)', DUR = 1000, GAP = 130;
-      const V = [['-100%', '0'], ['0', '-100%'], ['100%', '0'], ['0', '100%']];
-      const neg = s => s === '0' ? '0' : s[0] === '-' ? s.slice(1) : '-' + s;
-      let last = null;
-      ORDER.forEach((idx, k) => {
-        const t = tiles[idx]; if (!t) return;
-        const [vx, vy] = V[DIRS[k % DIRS.length]], d = k * GAP;
-        t.animate([{ transform: `translate(${vx},${vy})` }, { transform: 'translate(0,0)' }], { duration: DUR, delay: d, easing: EZT, fill: 'backwards' });
-        t.firstChild.animate([{ transform: `translate(${neg(vx)},${neg(vy)})` }, { transform: 'translate(0,0)' }], { duration: DUR, delay: d, easing: EZT, fill: 'backwards' });
-        last = t.firstChild.firstChild.animate([{ transform: 'scale(1.15)' }, { transform: 'scale(1)' }], { duration: DUR + 300, delay: d, easing: EZT, fill: 'backwards' });
-      });
-      const end = ORDER.length * GAP + DUR;
-      // garis tepi panel memudar; teks masuk setelah foto hampir utuh
-      tiles.forEach(t => t.animate([{ boxShadow: 'inset 0 0 0 1px rgba(255,255,255,.6)' }, { boxShadow: 'inset 0 0 0 1px rgba(255,255,255,0)' }],
-        { duration: 600, delay: end - 100, fill: 'both' }));
-      copy.forEach((el, i) => el.animate([{ opacity: 0, transform: 'translateY(24px)' }, { opacity: 1, transform: 'none' }],
-        { duration: 800, delay: end - 450 + i * 120, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' }));
-      copy.forEach(el => { el.style.opacity = ''; });
-      const cleanup = () => setTimeout(() => {
-        img.style.opacity = '';
-        requestAnimationFrame(() => requestAnimationFrame(() => tiles.forEach(t => t.parentNode && t.parentNode.removeChild(t))));
-      }, 700);
-      (last ? last.finished : Promise.resolve()).then(cleanup, cleanup);
+    const h = box.querySelector('.find-copy .h1'), para = box.querySelector('.find-copy p'), btn = box.querySelector(':scope>.btn');
+    // heading → words that rise inside their own line mask
+    if (h && !h.querySelector('.m-fw')) {
+      const words = h.textContent.trim().split(/\s+/);
+      h.setAttribute('aria-label', h.textContent.trim());
+      h.innerHTML = words.map(w => `<span class="m-fw" aria-hidden="true"><span>${w}</span></span>`).join(' ');
+    }
+    const ws = h ? [...h.querySelectorAll('.m-fw>span')] : [];
+    const later = [para, btn].filter(Boolean);
+    let shown = false;
+    const showCopy = instant => {
+      if (shown) return; shown = true; box.classList.add('m-find-in');
+      if (instant) return;
+      ws.forEach((w, i) => w.animate([{ transform: 'translateY(110%)' }, { transform: 'translateY(0)' }], { duration: 900, delay: i * 70, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' }));
+      later.forEach((el, i) => el.animate([{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }], { duration: 800, delay: 260 + ws.length * 70 + i * 110, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' }));
     };
-    const ob = new IntersectionObserver(es => {
-      if (!es.some(e => e.isIntersecting)) return;
-      ob.disconnect(); ready.then(run);
-    }, { threshold: .3 });
-    ob.observe(box);
+    box.classList.add('m-find');
+    const clamp01 = x => Math.min(1, Math.max(0, x));
+    const ease = x => x * x * (3 - 2 * x);   // gentle start and finish, so the first and last bits of scroll move it softly
+    const mob = () => innerWidth < 768;
+    let on = false, raf = 0, last = -1;
+    const frame = () => {
+      raf = on ? requestAnimationFrame(frame) : 0;
+      const r = box.getBoundingClientRect(), H = vh();
+      // 0 when the top edge enters the bottom of the screen → 1 when it reaches ~22% from the top
+      const p = clamp01((H - r.top) / (H * .78)), e = ease(p);
+      // parallax: the photo drifts slightly as the box crosses the screen
+      const k = clamp01((H - r.top) / (H + r.height)) - .5;
+      const key = Math.round(e * 2000) + ':' + Math.round(k * 2000);
+      if (key !== last) {
+        last = key;
+        const ix = (1 - e) * (mob() ? 4 : 7), iy = (1 - e) * (mob() ? 5 : 9), rad = (1 - e) * (mob() ? 18 : 28);
+        box.style.clipPath = e >= .999 ? '' : `inset(${iy.toFixed(2)}% ${ix.toFixed(2)}% round ${rad.toFixed(1)}px)`;
+        img.style.transform = `translate3d(0,${(k * -14).toFixed(1)}px,0) scale(${(1.14 - .14 * e + .02).toFixed(4)})`;
+      }
+      if (p > .55) showCopy(false);
+    };
+    // already on screen at load (e.g. returning to the page): show the text straight away
+    if (box.getBoundingClientRect().top < vh() * .6) showCopy(true);
+    new IntersectionObserver(([en]) => { on = en.isIntersecting; if (on && !raf) raf = requestAnimationFrame(frame); }, { rootMargin: '10% 0px' }).observe(box);
+    frame();
   })();
 })();

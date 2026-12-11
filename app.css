@@ -1206,11 +1206,12 @@ body[data-page="about"] .hero.banner .bg,body[data-page="about"] .hero.banner h1
 }
 .sec.find{margin-bottom:80px}
 @media (max-width:767px){.sec.find{margin-bottom:48px}}
-/* Find: foto tersusun per panel (tile reveal) */
-.sec.find .m-tile{position:absolute;overflow:hidden;will-change:transform;backface-visibility:hidden}
-.sec.find .m-tile-in{position:absolute;inset:0;overflow:hidden;will-change:transform}
-.sec.find .m-tile-in img{will-change:transform}
-.sec.find .m-tile-in img{position:absolute;max-width:none}
+/* Find: scroll-linked reveal (see motion.js "Find") */
+.sec.find .box.m-find>img{transform-origin:50% 45%;will-change:transform}
+.sec.find .m-fw{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.08em;margin-bottom:-.08em}
+.sec.find .m-fw>span{display:inline-block}
+.motion .sec.find .box.m-find:not(.m-find-in) .m-fw>span{transform:translateY(110%)}
+.motion .sec.find .box.m-find:not(.m-find-in) .find-copy p,.motion .sec.find .box.m-find:not(.m-find-in)>.btn{opacity:0}
 
 /* Players Collection: floating side glasses + lens glint */
 @property --fa{syntax:"<number>";inherits:false;initial-value:0}
