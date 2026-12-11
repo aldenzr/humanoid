@@ -1,4 +1,4 @@
-// "Explore Categories" try-out effects (self-contained; delete this file + the "gcol FX" CSS block to remove):
+// "The Collection" try-out effects (self-contained; delete this file + the "gcol FX" CSS block to remove):
 // - a soft ground shadow under the model (it breathes with the model, see CSS);
 // - lineup figures get their index for the idle wave;
 // - desktop: pointer depth — title, model and side glasses shift by different amounts, glasses tilt,

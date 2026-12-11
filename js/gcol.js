@@ -53,6 +53,7 @@
   sec.appendChild(frame);
   const corners = [...frame.querySelectorAll('.gc-c')], scanEl = frame.querySelector('.gc-scan'), lnEl = frame.querySelector('.gc-ln');
   const segs = [...frame.querySelectorAll('.gc-prog i')], allBtn = frame.querySelector('.gc-all');
+  sec.appendChild(allBtn);   // "All looks" sits at the bottom of the section, under the product name
 
   let cur = 0, busy = false, shown = false, mode = reduce ? 'look' : 'line', onI = 0, seen = 1, next = 0;
   sec.classList.toggle('gc-lm', mode === 'line'); if (!reduce) sec.classList.add('gc-pre');
@@ -64,7 +65,7 @@
   const layoutLine = () => {
     const W = sec.clientWidth, R = figR(), mob = W < 768;
     const sp = mob ? (W - 12) / N : Math.min(W * .17, 240);
-    const h = mob ? Math.min(R.h * .42, sp / .4 * 1.08) : Math.min(R.h * .7, 430), w = h * .4, cy = R.y + R.h / 2 - (mob ? 26 : 32);   // lineup stays put while the look view sits a little lower
+    const h = mob ? Math.min(R.h * .42, sp / .4 * 1.08) : Math.min(R.h * .8, 460), w = h * .4, cy = R.y + R.h / 2 + (mob ? 40 : 30);   // lineup centred in the section (the look view keeps room below for the name + "All looks")
     LU = LIST.map((_, j) => ({ x: W / 2 + (j - (N - 1) / 2) * sp - w / 2, y: cy - h / 2, w, h }));
     lus.forEach((b, j) => Object.assign(b.style, { left: LU[j].x + 'px', top: LU[j].y + 'px', width: w + 'px' }));
   };
