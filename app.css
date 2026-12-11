@@ -1146,15 +1146,15 @@ body[data-page="about"] .hero.banner .bg,body[data-page="about"] .hero.banner h1
 /* Sutro: foto model & kanvas lensa sudah di layer GPU sendiri → animasi "menyelam" saat Shop Now tidak berkedip hitam */
 .m-sutro .side>img:first-child,.m-sutro .m-side-cv{will-change:transform,opacity}
 /* ===================== PLAYERS COLLECTION: full-body model, outfit per category ===================== */
-.gcol{height:900px;background:none;color:#000;margin-bottom:0}
+.gcol{--gH:clamp(700px,100svh,900px);height:var(--gH);background:none;color:#000;margin-bottom:0}
 .gc-stage{position:absolute;inset:0;touch-action:pan-y;user-select:none}
-.gc-fig{position:absolute;left:50%;top:168px;height:620px;width:auto;max-width:none;transform:translateX(-50%);pointer-events:none;-webkit-user-drag:none}
+.gc-fig{position:absolute;left:50%;top:200px;height:calc(var(--gH) - 344px);width:auto;max-width:none;transform:translateX(-50%);pointer-events:none;-webkit-user-drag:none}
 .gc-item{position:absolute;left:0;top:0;display:block;will-change:transform,opacity;-webkit-tap-highlight-color:transparent;outline-offset:6px}
 .gc-item img{display:block;width:100%;height:auto;pointer-events:none;user-select:none;-webkit-user-drag:none}
 .gc-ghost{pointer-events:none}
 .gc-copy{position:absolute;left:16px;right:16px;top:40px;z-index:5;text-align:center}
 .gc-copy .h1{text-transform:uppercase}
-.gc-meta{position:absolute;left:16px;right:16px;bottom:36px;z-index:5;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
+.gc-meta{position:absolute;left:16px;right:16px;bottom:44px;z-index:5;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
 .gc-cat{font-size:12px;line-height:16px;letter-spacing:.08em;text-transform:uppercase;color:#6b6b6b;margin-bottom:4px}
 .gc-name{font-size:16px;line-height:22px;font-weight:500;color:#000;text-decoration:none}
 .gc-price{font-size:14px;line-height:20px;color:#6b6b6b}
@@ -1187,7 +1187,7 @@ body[data-page="about"] .hero.banner .bg,body[data-page="about"] .hero.banner h1
 .gc-prog{display:flex;gap:4px;margin-top:8px}
 .gc-prog i{position:relative;width:14px;height:2px;background:rgba(0,0,0,.14);overflow:hidden}
 .gc-prog i::after{content:"";position:absolute;inset:0;background:#000;transform:scaleX(var(--p,0));transform-origin:left}
-.gc-all{left:50%;top:6px;transform:translateX(-50%);white-space:nowrap;padding:4px;border:0;background:none;font-family:inherit;cursor:pointer;pointer-events:auto;text-decoration:underline transparent;text-underline-offset:4px;transition:opacity .5s .85s,visibility 0s,text-decoration-color .25s}
+.gc-all{left:50%;top:-20px;transform:translateX(-50%);white-space:nowrap;padding:4px;border:0;background:none;font-family:inherit;cursor:pointer;pointer-events:auto;text-decoration:underline transparent;text-underline-offset:4px;transition:opacity .5s .85s,visibility 0s,text-decoration-color .25s}
 .gc-all:hover{text-decoration-color:currentColor}
 .gcol.gc-lm .gc-look,.gcol.gc-lm .gc-all{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s,visibility 0s .3s}
 .gc-hint{position:absolute;left:16px;right:16px;bottom:44px;z-index:5;margin:0;text-align:center;font-size:12px;line-height:16px;letter-spacing:.1em;text-transform:uppercase;color:#6b6b6b;opacity:0;pointer-events:none;transition:opacity .3s}
@@ -1195,11 +1195,12 @@ body[data-page="about"] .hero.banner .bg,body[data-page="about"] .hero.banner h1
 .gcol.gc-pre .gc-line,.gcol.gc-pre .gc-frame{opacity:0}
 
 @media (max-width:767px){
-  .gcol{height:800px}
-  .gc-fig{top:120px;height:560px}
+  .gcol{--gH:clamp(640px,100svh,800px)}
+  .gc-fig{top:168px;height:calc(var(--gH) - 306px)}
+  .gc-all{top:-14px}
   .gc-copy{top:28px}
   .gc-copy .h1{font-size:32px;line-height:36px}
-  .gc-meta{bottom:28px}
+  .gc-meta{bottom:36px}
   .gc-hint{bottom:36px}
   .gc-lu-t{margin-top:10px;font-size:10px}
   .gc-lu:not(.on) .gc-lu-t span{visibility:hidden}
