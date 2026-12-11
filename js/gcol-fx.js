@@ -15,6 +15,10 @@
   layout(); addEventListener('resize', layout); fig.addEventListener('load', layout);
   // lineup buttons are created by gcol.js (loaded before this file)
   sec.querySelectorAll('.gc-lu').forEach((b, j) => b.style.setProperty('--j', j));
+  // model photo, outfit-change canvas and ground shadow breathe on one clock, so swapping between them never jumps
+  const sync = () => [fig, ground, ...stage.querySelectorAll('.gc-cv')].forEach(el =>
+    el.getAnimations().forEach(a => { if (a.animationName && a.startTime !== 0) a.startTime = 0; }));
+  sync(); requestAnimationFrame(sync); fig.addEventListener('load', sync);
 
   if (matchMedia('(prefers-reduced-motion: reduce)').matches || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
   let tx = 0, ty = 0, x = 0, y = 0, raf = 0;

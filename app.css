@@ -1025,7 +1025,7 @@ html.m-intro{overflow:hidden}
 .sec.air .air-glint-band{position:absolute;top:0;bottom:0;left:calc(var(--g0) - 2.2%);width:5.6%;rotate:10deg;transform-origin:50% var(--gy,40%);will-change:transform;
   background:linear-gradient(90deg,transparent 0,rgba(255,255,255,.16) 21%,rgba(255,250,240,.85) 39%,rgba(255,255,255,.16) 54%,transparent 71%,transparent 82%,rgba(255,255,255,.45) 91%,transparent 100%);
   animation:mAirBand 4.8s cubic-bezier(.45,0,.2,1) 2.4s infinite both}
-@keyframes mAirBand{0%{transform:translateX(0)}38%,100%{transform:translateX(var(--gtx))}}
+@keyframes mAirBand{0%{transform:translateX(0);opacity:0}5%{opacity:1}32%{opacity:1}38%,100%{transform:translateX(var(--gtx));opacity:0}}
 @media (min-width:768px){
   .sec.air .air-glint{inset:auto;left:calc(var(--ao) + 446px - var(--aw) * .4856);top:calc(326px - var(--aw) * .2075);
     width:var(--aw);aspect-ratio:3331/1600;height:auto;transform-origin:61% 17%;--gtx:calc(var(--aw) * .16)}
@@ -1213,26 +1213,37 @@ body[data-page="about"] .hero.banner .bg,body[data-page="about"] .hero.banner h1
 .sec.find .m-tile-in img{position:absolute;max-width:none}
 
 /* Players Collection: floating side glasses + lens glint */
-.gc-item.gc-float{animation:gcfloat 4.2s ease-in-out infinite}
-@keyframes gcfloat{0%,100%{translate:0 0;rotate:-1.6deg}50%{translate:0 -7px;rotate:1.6deg}}
+@property --fa{syntax:"<number>";inherits:false;initial-value:0}
+.gc-item{--fa:0;transition:--fa .6s cubic-bezier(.4,0,.2,1);animation:gcfloat 4.2s ease-in-out infinite}
+.gc-item.gc-float{--fa:1;transition:--fa 1s cubic-bezier(.4,0,.2,1) .35s}
+.gc-ghost{animation:none}
+@keyframes gcfloat{0%,100%{translate:0 0;rotate:calc(-1.6deg*var(--fa))}50%{translate:0 calc(-7px*var(--fa));rotate:calc(1.6deg*var(--fa))}}
 .gc-item:not(.gc-ghost)::after{content:"";position:absolute;inset:0;pointer-events:none;-webkit-mask:var(--m) center/100% 100% no-repeat;mask:var(--m) center/100% 100% no-repeat;background:linear-gradient(105deg,rgba(255,255,255,0) 42%,rgba(255,255,255,.85) 50%,rgba(255,255,255,0) 58%) no-repeat;background-size:250% 100%;background-position:150% 0;animation:gcglint 4.5s 1.5s infinite}
 @keyframes gcglint{0%,55%{background-position:150% 0}85%,100%{background-position:-50% 0}}
-@media (prefers-reduced-motion:reduce){.gc-item::after,.gc-item.gc-float{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.gc-item::after,.gc-item{animation:none!important}}
 
 /* ===== gcol FX (try-out): breathing model + ground shadow, cursor depth, lineup wave. Remove this block + js/gcol-fx.js to undo ===== */
-.gcol:not(.gc-lm) .gc-fig{animation:gcbreathe 5.6s ease-in-out infinite}
-@keyframes gcbreathe{0%,100%{scale:1 1;translate:calc(var(--mx,0)*7px) calc(var(--my,0)*4px)}50%{scale:1.004 1.008;translate:calc(var(--mx,0)*7px) calc(var(--my,0)*4px - .4%)}}
-.gc-cv{translate:calc(var(--mx,0)*7px) calc(var(--my,0)*4px)}
+@property --ba{syntax:"<number>";inherits:true;initial-value:0}
+@property --wa{syntax:"<number>";inherits:true;initial-value:0}
+.gcol{--ba:0;transition:--ba .45s ease-out}
+.gcol:not(.gc-lm):not(.gc-pre){--ba:1;transition:--ba 1.2s ease-in-out 1.1s}
+.gc-fig,.gc-cv{animation:gcbreathe 5.6s ease-in-out infinite}
+@keyframes gcbreathe{0%,100%{scale:1 1;translate:calc(var(--mx,0)*7px) calc(var(--my,0)*4px)}50%{scale:calc(1 + .004*var(--ba)) calc(1 + .008*var(--ba));translate:calc(var(--mx,0)*7px) calc(var(--my,0)*4px - 2.4px*var(--ba))}}
 .gc-copy{translate:calc(var(--mx,0)*-5px) calc(var(--my,0)*-3px)}
 .gc-ground{position:absolute;z-index:0;display:block;pointer-events:none;opacity:0;background:radial-gradient(closest-side,rgba(0,0,0,.16),rgba(0,0,0,.05) 60%,rgba(0,0,0,0));translate:calc(var(--mx,0)*5px) 0;transition:opacity .25s}
-.gcol:not(.gc-lm):not(.gc-pre) .gc-ground{opacity:1;transition:opacity .6s .8s;animation:gcground 5.6s ease-in-out infinite}
-@keyframes gcground{0%,100%{scale:1 1}50%{scale:.94 .88}}
-.gc-item.gc-float{animation-name:gcfloat2}
-@keyframes gcfloat2{0%,100%{translate:calc(var(--mx,0)*18px) calc(var(--my,0)*12px);rotate:calc(-1.6deg + var(--mx,0)*5deg)}50%{translate:calc(var(--mx,0)*18px) calc(var(--my,0)*12px - 7px);rotate:calc(1.6deg + var(--mx,0)*5deg)}}
+.gc-ground{animation:gcground 5.6s ease-in-out infinite}
+.gcol:not(.gc-lm):not(.gc-pre) .gc-ground{opacity:1;transition:opacity .6s .8s}
+@keyframes gcground{0%,100%{scale:1 1}50%{scale:calc(1 - .06*var(--ba)) calc(1 - .12*var(--ba))}}
+.gc-item{animation-name:gcfloat2}
+.gc-ghost{animation:none}
+@keyframes gcfloat2{0%,100%{translate:calc(var(--mx,0)*18px*var(--fa)) calc(var(--my,0)*12px*var(--fa));rotate:calc((-1.6deg + var(--mx,0)*5deg)*var(--fa))}50%{translate:calc(var(--mx,0)*18px*var(--fa)) calc((var(--my,0)*12px - 7px)*var(--fa));rotate:calc((1.6deg + var(--mx,0)*5deg)*var(--fa))}}
 .gcol.gc-ptr .gc-item:not(.gc-ghost)::after{animation:none;background-position:calc(50% - var(--mx,0)*70%) 0}
 .gc-lu{transform-origin:50% 100%;transition:opacity .45s,color .45s,scale .6s cubic-bezier(.22,1,.36,1)}
-.gcol.gc-lm .gc-lu.on{scale:1.035}
+.gcol{--on-s:1.035}
+.gcol.gc-lm .gc-lu.on{scale:var(--on-s)}
 .gcol.gc-lm .gc-line:hover .gc-lu:not(.on){scale:.975}
-.gcol.gc-lm .gc-lu img{animation:gcwave 3.6s ease-in-out infinite;animation-delay:calc(var(--j,0)*.22s - 3.6s)}
-@keyframes gcwave{0%,100%{translate:0 0}50%{translate:0 -6px}}
-@media (prefers-reduced-motion:reduce){.gc-fig,.gc-ground,.gc-lu img{animation:none!important}}
+.gc-line{--wa:0;transition:--wa .35s ease-out}
+.gcol.gc-lm .gc-line{--wa:1;transition:--wa 1.2s ease-in-out 1.2s}
+.gc-lu img{animation:gcwave 3.6s ease-in-out infinite;animation-delay:calc(var(--j,0)*.22s - 3.6s)}
+@keyframes gcwave{0%,100%{translate:0 0}50%{translate:0 calc(-6px*var(--wa))}}
+@media (prefers-reduced-motion:reduce){.gc-fig,.gc-cv,.gc-ground,.gc-lu img{animation:none!important}}

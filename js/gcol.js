@@ -100,7 +100,9 @@
   const O = k => Math.abs(k) === 1 ? 1 : 0;
   // floating sway: side pairs bob on a shared clock (left and right in counter-phase)
   const FP = 4200, phase = j => `${-((performance.now() + (j > 0 ? FP / 2 : 0)) % FP).toFixed(0)}ms`;
-  const flo = (el, k) => { const on = Math.abs(k) === 1; if (on && !el.classList.contains('gc-float')) el.style.animationDelay = phase(k); el.classList.toggle('gc-float', on); };
+  const flo = (el, k) => { const on = Math.abs(k) === 1;
+    if (on && !el.classList.contains('gc-float')) { const a = el.getAnimations().find(x => x.animationName && x.animationName.startsWith('gcfloat')); if (a) a.startTime = k > 0 ? -FP / 2 : 0; else el.style.animationDelay = phase(k); }
+    el.classList.toggle('gc-float', on); };
   const place = () => els.forEach((el, i) => { const k = wrapK(i - cur); flo(el, k); el.style.transform = T(i, k); el.style.opacity = mode === 'look' && (shown || reduce) ? O(k) : 0; el.style.zIndex = k === 0 ? 3 : 1; });
   const setStatic = () => { const o = LIST[cur]; fig.src = o.fig; fig.alt = `Model in a ${o.figAlt}`; };
   const setMeta = () => { const o = LIST[cur]; catEl.textContent = o.cat; nameEl.textContent = o.p.name; nameEl.href = `detail.html?id=${o.p.id}`; priceEl.textContent = money(o.p.price); };
@@ -175,7 +177,7 @@ void main(){
         // r = element rect relative to the stage
         layout(r) {
           const px = cfg.padX(r), py = cfg.padY(r), cw = r.w + px * 2, ch = r.h + py * 2, dpr = Math.min(1.75, devicePixelRatio || 1);
-          Object.assign(cv.style, { left: `${r.x - px}px`, top: `${r.y - py}px`, width: `${cw}px`, height: `${ch}px` });
+          Object.assign(cv.style, { left: `${r.x - px}px`, top: `${r.y - py}px`, width: `${cw}px`, height: `${ch}px`, transformOrigin: `${cw / 2 + r.w / 2}px 50%` });
           cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr); gl.viewport(0, 0, cv.width, cv.height);
           geo = { cw, ch, cx: cw / 2, cy: ch / 2, w: r.w, h: r.h, s: r.w / cfg.ref };
         },
@@ -244,7 +246,7 @@ void main(){
 
   // fallback (no WebGL): the model cross-fades
   const figFade = () => fig.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 280, easing: 'ease-in', fill: 'forwards' }).finished.then(() => {
-    setStatic(); fig.getAnimations().forEach(a => a.cancel()); return fig.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 600, easing: 'ease-out' }).finished;
+    setStatic(); fig.getAnimations().forEach(a => a instanceof CSSAnimation || a.cancel()); return fig.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 600, easing: 'ease-out' }).finished;
   });
 
   // side items: slide like the earlier try-on (motion trail on the pair that flies onto the face)
@@ -263,12 +265,12 @@ void main(){
     if (reduce) return;
     if (k1 === 0) {
       // next pair flies onto the face, then hands over to the glasses in the new outfit
-      const kf = [{ transform: T(i, k0), opacity: O(k0) }, { opacity: 1, offset: .3 }, { transform: T(i, 0), opacity: 1, offset: .62, easing: 'linear' }, { transform: T(i, 0), opacity: 1, offset: .8 }, { transform: T(i, 0), opacity: 0 }];
+      const kf = [{ transform: T(i, k0), opacity: O(k0), easing: EZ }, { opacity: 1, offset: .3 }, { transform: T(i, 0), opacity: 1, offset: .62 }, { transform: T(i, 0), opacity: 1, offset: .8, easing: 'ease-in' }, { transform: T(i, 0), opacity: 0 }];
       trail(el, [kf[0], { transform: T(i, 0) }], 1700 * .62);
-      el.animate(kf, { duration: 1700, easing: 'cubic-bezier(.5,0,.3,1)' });
+      el.animate(kf, { duration: 1700, easing: 'linear' });
     } else if (k0 === 0) {
       // the pair the model wore lifts off the face and settles faintly on the other side
-      el.animate([{ transform: T(i, 0), opacity: 0 }, { transform: T(i, 0), opacity: .9, offset: .18 }, { transform: T(i, k1), opacity: O(k1) }], { duration: DUR, delay: 420, easing: EZ, fill: 'backwards' });
+      el.animate([{ transform: T(i, 0), opacity: 0, easing: 'ease-out' }, { transform: T(i, 0), opacity: .9, offset: .18, easing: EZ }, { transform: T(i, k1), opacity: O(k1) }], { duration: DUR, delay: 420, easing: 'linear', fill: 'backwards' });
     } else if (Math.abs(k1 - k0) === 1) {
       el.animate([{ transform: T(i, k0), opacity: O(k0) }, { transform: T(i, k1), opacity: O(k1) }], { duration: DUR, easing: EZ });
     }
@@ -299,7 +301,11 @@ void main(){
     scanEl.animate([{ transform: 'translateY(-140px)', opacity: 0 }, { opacity: 1, offset: .15 }, { opacity: 1, offset: .8 }, { transform: `translateY(${frame.offsetHeight}px)`, opacity: 0 }], { duration: 1400, easing: 'cubic-bezier(.45,0,.25,1)' });
   };
   const DZ = 1150, EZZ = 'cubic-bezier(.72,0,.16,1)', FIG0 = 'translate(0px,0px) translateX(-50%) scale(1)';
-  const flip = i => { const R = figR(), L = LU[i]; return `translate(${(L.x + L.w / 2 - R.x - R.w / 2).toFixed(1)}px,${(L.y + L.h / 2 - R.y - R.h / 2).toFixed(1)}px) translateX(-50%) scale(${(L.h / R.h).toFixed(4)})`; };
+  const flip = (i, s = 1, dy = 0) => { const R = figR(), L = LU[i], b = lus[i], by = b.offsetTop + b.offsetHeight, cy = by + (L.y + L.h / 2 - by) * s + dy;
+    return `translate(${(L.x + L.w / 2 - R.x - R.w / 2).toFixed(1)}px,${(cy - R.y - R.h / 2).toFixed(1)}px) translateX(-50%) scale(${(L.h * s / R.h).toFixed(4)})`; };
+  const num = (v, n = 0) => { const p = String(v).split(' ')[n]; const f = parseFloat(p); return isFinite(f) ? f : null; };
+  const luNow = i => { const s = num(getComputedStyle(lus[i]).scale) ?? 1, dy = num(getComputedStyle(luImgs[i]).translate, 1) ?? 0; return [s, dy * s]; };
+  const onS = () => parseFloat(getComputedStyle(sec).getPropertyValue('--on-s')) || 1;
   const away = j => `translate(${Math.sign(j) * (80 + 70 * Math.abs(j))}px,0) scale(.9)`;
   const sideIn = dl => els.forEach((el, i) => { const k = wrapK(i - cur); if (Math.abs(k) !== 1) return;
     el.animate([{ transform: T(i, k * 2), opacity: 0 }, { transform: T(i, k), opacity: O(k) }], { duration: 1200, delay: dl, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' }); });
@@ -307,12 +313,12 @@ void main(){
 
   // lineup -> look i: the look grows from its place in the row to the centre, the others drift away
   const zoomIn = async i => {
-    if (busy || mode === 'look') return; busy = true; mode = 'look'; cur = i; seen = 1; setOn(i);
+    if (busy || mode === 'look') return; const from = luNow(i); busy = true; mode = 'look'; cur = i; seen = 1; setOn(i);
     setStatic(); setProg(0); rollLook(); sec.classList.remove('gc-lm');
     if (reduce) { line.classList.add('off'); fig.style.opacity = ''; place(); metaIn(); frameTo(lookRect()); keepFocus(line, allBtn); busy = false; return; }
     await LIST[i].figIm.decode().catch(() => {});
     luImgs[i].style.visibility = 'hidden'; fig.style.opacity = '';
-    const fa = fig.animate([{ transform: flip(i) }, { transform: FIG0 }], { duration: DZ, easing: EZZ });
+    const fa = fig.animate([{ transform: flip(i, ...from) }, { transform: FIG0 }], { duration: DZ, easing: EZZ });
     luTs[i].animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, fill: 'forwards' });
     lus.forEach((b, j) => { if (j !== i) b.animate([{ transform: 'translate(0,0) scale(1)', opacity: .45 }, { transform: away(j - i), opacity: 0 }],
       { duration: 820, delay: 30 * (Math.abs(j - i) - 1), easing: 'cubic-bezier(.55,0,.2,1)', fill: 'forwards' }); });
@@ -320,7 +326,7 @@ void main(){
     place(); sideIn(620); metaIn(620);
     await fa.finished.catch(() => {});
     keepFocus(line, allBtn); line.classList.add('off');
-    lus.forEach(b => b.getAnimations().forEach(a => a.cancel())); luTs[i].getAnimations().forEach(a => a.cancel()); luImgs[i].style.visibility = '';
+    lus.forEach(b => b.getAnimations().forEach(a => a instanceof CSSTransition || a.cancel())); luTs[i].getAnimations().forEach(a => a.cancel()); luImgs[i].style.visibility = '';
     lock(); scan(); busy = false;
   };
   // look -> lineup: the model shrinks back into its place in the row, the others return
@@ -334,7 +340,7 @@ void main(){
     luTs[i].animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, delay: DZ - 300, fill: 'backwards' });
     lus.forEach((b, j) => { if (j !== i) b.animate([{ transform: away(j - i), opacity: 0 }, { transform: 'translate(0,0) scale(1)', opacity: .45 }],
       { duration: 1000, delay: 380 + 40 * (Math.abs(j - i) - 1), easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' }); });
-    const fa = fig.animate([{ transform: FIG0 }, { transform: flip(i) }], { duration: DZ, easing: EZZ, fill: 'forwards' });
+    const fa = fig.animate([{ transform: FIG0 }, { transform: flip(i, onS()) }], { duration: DZ, easing: EZZ, fill: 'forwards' });
     frameTo(lineRect(i), DZ, EZZ);
     await fa.finished.catch(() => {});
     luImgs[i].style.visibility = ''; fig.style.opacity = 0; fa.cancel(); lock(); busy = false;

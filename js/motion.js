@@ -1313,7 +1313,7 @@ void main(){
   const LS = 4.37;                     // m-reel.mp4: 0–4.37 dtk pembuka (main salju berkacamata, Pexels), sisanya klip aksi (di-loop di lensa)
   const CUTS = [4.367, 5.833];
   const HERO_GLSL = `
-uniform sampler2D uV,uPh,uMk,uPm,uTx;uniform vec2 uI,uMs;uniform vec4 uMB;uniform float uClk,uLive;
+uniform sampler2D uV,uV2,uPh,uMk,uPm,uTx;uniform vec2 uI,uMs;uniform vec4 uMB;uniform float uClk,uLive,uXf;
 float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
 float fbm(vec2 p){return n2(p)*.55+n2(p*2.1+3.1)*.28+n2(p*4.3+7.7)*.17;}
@@ -1350,7 +1350,7 @@ vec3 heroCol(vec2 ip,vec3 ph,vec4 ov){
   vec2 lp=(ip-uMB.xy)/uMB.zw; vec2 ee=step(vec2(0.),lp)*step(lp,vec2(1.));
   float m=texture2D(uMk,clamp(lp,0.,1.)).r*ee.x*ee.y;
   vec2 lq=vec2(1.-lp.x,lp.y);   // foto dicerminkan: koordinat lensa asli (video tetap tidak terbalik)
-  if(m>0.){ vec2 vu=lensUV(clamp(lq,0.,1.)); vu.x=1.-vu.x; vec3 L=ov.a<.999?lensCol(ph,texture2D(uV,vu).rgb,lq,t):ov.rgb; c=mix(c,mix(L,ov.rgb,ov.a),m); }
+  if(m>0.){ vec2 vu=lensUV(clamp(lq,0.,1.)); vu.x=1.-vu.x; vec3 L=ov.a<.999?lensCol(ph,mix(texture2D(uV2,vu).rgb,texture2D(uV,vu).rgb,uXf),lq,t):ov.rgb; c=mix(c,mix(L,ov.rgb,ov.a),m); }
   return c;}`;
   const glProg = (gl, vs, fs, names) => {
     const sh = (ty, src) => { const s = gl.createShader(ty); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
@@ -1390,8 +1390,10 @@ vec3 heroCol(vec2 ip,vec3 ph,vec4 ov){
     const step = () => { const [u, im, m] = jobs.shift(); gl.activeTexture(gl.TEXTURE0 + u); glTex(gl, im, m); gl.activeTexture(gl.TEXTURE0); if (jobs.length) requestAnimationFrame(step); else done(); };
     step();
   });
-  const heroUnits = (gl, U) => { gl.uniform1i(U.uV, 0); gl.uniform1i(U.uPh, 1); gl.uniform1i(U.uMk, 2); gl.uniform1i(U.uPm, 3); gl.uniform1i(U.uTx, 4); };
-  const HU = 'uV uPh uMk uPm uTx uI uMs uMB uClk uLive uTW uTF uTZ';
+  const heroUnits = (gl, U) => { gl.uniform1i(U.uV, 0); gl.uniform1i(U.uPh, 1); gl.uniform1i(U.uMk, 2); gl.uniform1i(U.uPm, 3); gl.uniform1i(U.uTx, 4); gl.uniform1i(U.uV2, 5); gl.uniform1f(U.uXf, 1); };
+  const HU = 'uV uV2 uPh uMk uPm uTx uI uMs uMB uClk uLive uXf uTW uTF uTZ';
+  // scene cuts in m-reel.mp4 (s); in the lens each cut dissolves from the last frame of the old clip
+  const REEL_CUTS = [4.367, 5.833, 8, 9.967, 11.933], XF = 450;
   // parallax mouse (dihaluskan), dipakai bersama
   const MS = { x: 0, y: 0, tx: 0, ty: 0, step() { this.x += (this.tx - this.x) * .06; this.y += (this.ty - this.y) * .06; } };
   addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { MS.tx = e.clientX / innerWidth * 2 - 1; MS.ty = e.clientY / innerHeight * 2 - 1; } }, { passive: true });
@@ -1418,7 +1420,7 @@ vec3 heroCol(vec2 ip,vec3 ph,vec4 ov){
       setTimeout(() => r(vid.readyState >= 3), 12000);
     });
     vid.addEventListener('ended', () => { vid.currentTime = LS; vid.play().catch(() => {}); });
-    const api = { vid, ready, prog: () => api0.progress, vtime: () => vid.requestVideoFrameCallback ? vT : vid.currentTime, start() {} };
+    const api = { vid, ready, prog: () => api0.progress, vtime: () => vid.requestVideoFrameCallback ? vT : vid.currentTime, start() {}, feed() {} };
 
     const cv = document.createElement('canvas'); cv.className = 'm-lens-cv'; heroBase.after(cv);
     const [gl, gl2] = glCtx(cv);
@@ -1430,7 +1432,15 @@ void main(){vec2 bp=vU*uBS;float s=max(uBS.x/uI.x,uBS.y/uI.y);vec2 ip=(bp-(uBS-u
 gl_FragColor=vec4(heroCol(ip,texture2D(uPh,ip/uI).rgb,vec4(0.)),1.);}`, HU + ' uBS');
     } catch (e) { cv.remove(); return api; }
     heroUnits(gl, U);
-    gl.activeTexture(gl.TEXTURE0); const vtx = glTex(gl);
+    gl.activeTexture(gl.TEXTURE0); let vtx = glTex(gl); gl.activeTexture(gl.TEXTURE5); let vHeld = glTex(gl); gl.activeTexture(gl.TEXTURE0);
+    let xf0 = -1e9;
+    // upload the current video frame; at a scene cut keep the previous frame as 'held' and dissolve from it
+    const feed = () => {
+      if (vid.readyState < 2 || vid.currentTime === lastVT) return;
+      const t = vid.currentTime;
+      if (lastVT >= 0 && (t < lastVT - .05 || REEL_CUTS.some(c => lastVT < c - .02 && t >= c - .02))) { [vtx, vHeld] = [vHeld, vtx]; xf0 = performance.now(); }
+      lastVT = t; gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, vtx); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, vid);
+    };
     let IW = 2880, IH = 1916, texOk = false;
     HERO_SRC.then(r => { if (!r) return; heroTex(gl, gl2, r).then(() => { IW = r[0].naturalWidth; IH = r[0].naturalHeight; texOk = true; kick(); }); });
     let BW = 0, BH = 0;
@@ -1440,12 +1450,14 @@ gl_FragColor=vec4(heroCol(ip,texture2D(uPh,ip/uI).rgb,vec4(0.)),1.);}`, HU + ' u
       Object.assign(cv.style, { left: heroBase.offsetLeft + 'px', top: heroBase.offsetTop + 'px', width: BW + 'px', height: BH + 'px' });
     };
     layout(); addEventListener('resize', layout);
-    let run = false, vis = true, raf = 0, lastVT = -1, live = 0, t0 = 0;
+    var lastVT = -1; let run = false, vis = true, raf = 0, live = 0, t0 = 0;
     const draw = now => {
       raf = 0; if (!run || !vis || !texOk) return;
       if (root.classList.contains('m-going')) { vid.pause(); return; }
       if (vid.paused) vid.play().catch(() => {});
-      if (vid.readyState >= 2 && vid.currentTime !== lastVT) { lastVT = vid.currentTime; gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, vtx); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, vid); }
+      feed();
+      { const k = Math.min(1, (now - xf0) / XF); gl.uniform1f(U.uXf, k * k * (3 - 2 * k)); }
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, vtx); gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D, vHeld); gl.activeTexture(gl.TEXTURE0);
       if (live < 1) live = Math.min(1, (now - t0) / 1600);
       MS.step();
       gl.uniform2f(U.uBS, BW, BH); gl.uniform2f(U.uI, IW, IH); gl.uniform4f(U.uTW, ...TW); gl.uniform1f(U.uTZ, 1); gl.uniform4f(U.uMB, ...LMB); gl.uniform2f(U.uMs, MS.x, MS.y);
@@ -1456,6 +1468,7 @@ gl_FragColor=vec4(heroCol(ip,texture2D(uPh,ip/uI).rgb,vec4(0.)),1.);}`, HU + ' u
     };
     const kick = () => { if (!raf && run && vis) raf = requestAnimationFrame(draw); };
     new IntersectionObserver(([e]) => { vis = e.isIntersecting; if (!vis) vid.pause(); kick(); }).observe(heroI);
+    api.feed = () => { if (texOk) feed(); };   // the intro keeps the hero's frames current, so a cut during the hand-over dissolves too
     api.start = fromIntro => {
       if (run) return; run = true; t0 = performance.now(); if (fromIntro) live = 1;
       if (!fromIntro || vid.currentTime < LS) vid.currentTime = LS; kick();
@@ -1545,7 +1558,7 @@ void main(){
     try { U = glProg(gl, VS, FS, HU + ' uR uIS uF uC uBP uBS uT uZ uFull uWipe uVel uHB uTint uShot uPush uSmear uX uFlash uRot uPortal uRim uFlare uZS uVB'); }
     catch (e) { bail(); return; }
     heroUnits(gl, U);
-    gl.activeTexture(gl.TEXTURE0); const vtx = glTex(gl);
+    gl.activeTexture(gl.TEXTURE0); const vtx = glTex(gl); gl.activeTexture(gl.TEXTURE5); glTex(gl); gl.activeTexture(gl.TEXTURE0);
     const base = heroBase;
     let T = null, loaded = 0;
     const track = p => p.then(v => { loaded++; return v; });
@@ -1566,7 +1579,8 @@ void main(){
     let velS = 0, t = 0, last = performance.now(), speed = 1, p = 0, t0 = -1, prevLZ = LZ, uiOn = false, played = false, lastVT = -1;
     const skip = () => { speed = 3.2; vid.playbackRate = 3.2; };
     ['pointerdown', 'wheel', 'keydown', 'touchstart'].forEach(e => addEventListener(e, skip, { passive: true, once: true }));
-    const upload = () => { if (vid.readyState >= 2 && vid.currentTime !== lastVT) { lastVT = vid.currentTime; gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, vtx); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, vid); } };
+    const upload = () => { LL.feed(); if (played && vid.currentTime >= 8 - .02 && vid.currentTime < 8.6) return;   // lens holds its last frame before the 8 s cut; the hero canvas dissolves on from it
+      if (vid.readyState >= 2 && vid.currentTime !== lastVT) { lastVT = vid.currentTime; gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, vtx); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, vid); } };
 
     const frame = now => {
       const dt = Math.min(.05, (now - last) / 1000); last = now; t += dt * speed;
