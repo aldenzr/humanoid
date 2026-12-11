@@ -967,10 +967,10 @@ float fbm(vec2 p){return n(p)*.5+n(p*2.03+3.1)*.3+n(p*4.01+7.7)*.2;}`;
     side.insertBefore(scv, side.querySelector('.mark'));
     const sgl = scv.getContext('webgl', { alpha: false, antialias: false, preserveDrawingBuffer: true });
     const MB = [396, 636, 408, 192], FOC = [600, 735];   // kotak masker lensa & titik fokus (px foto)
-    let sdraw = null, sgeo = { w: 1, h: 1 }, sideState = { A: V[0], B: V[0], p: 1, dir: 1, t: 0 };
+    let sdraw = null, sgeo = { w: 1, h: 1 }, sideState = { A: V[0], B: V[0], p: 1, lin: 1, dir: 1, t: 0 };
     if (sgl) try {
       const U = prog(sgl, `precision highp float;
-uniform vec2 uR,uI;uniform vec4 uMB;uniform sampler2D uImg,uMask;uniform float uP,uT,uDir,uKA,uKB,uZ;uniform vec2 uF;
+uniform vec2 uR,uI;uniform vec4 uMB;uniform sampler2D uImg,uMask,uMat;uniform float uP,uT,uDir,uKA,uKB,uZ,uFl;uniform vec2 uF;
 uniform vec3 uA0,uA1,uA2,uA3,uB0,uB1,uB2,uB3,uC;varying vec2 vP;
 ${NOISE}
 vec3 pal(vec3 c,vec3 p0,vec3 p1,vec3 p2,vec3 p3,float k,vec2 lp){
@@ -1000,8 +1000,17 @@ void main(){
   vec3 col=mix(c,lens,m);
   float v=sin(3.14159*uP)*.32; float r=length((vP-f)/uR);
   col*=1.-v*smoothstep(.15,.85,r);
-  gl_FragColor=vec4(col,1.);}`, ['uR', 'uI', 'uMB', 'uImg', 'uMask', 'uP', 'uT', 'uDir', 'uKA', 'uKB', 'uZ', 'uF', 'uA0', 'uA1', 'uA2', 'uA3', 'uB0', 'uB1', 'uB2', 'uB3', 'uC']);
-      sgl.uniform1i(U.uImg, 0); sgl.uniform1i(U.uMask, 1);
+  if(uFl>.001){
+    // colour flash behind the rider (person cut-out) + thin rim light on his outline
+    vec2 uv=clamp(ip/uI,0.,1.); float pm=texture2D(uMat,uv).r;
+    vec2 lc=vec2(.53,.34)*uI; vec2 dl=(ip-lc)/uI.y; float rr=length(dl);
+    vec2 q=ip-normalize(ip-lc+.001)*uI.y*.007; float pq=texture2D(uMat,clamp(q/uI,0.,1.)).r;
+    float glow=exp(-rr*rr*7.)*1.15+exp(-rr*rr*1.6)*.4;
+    vec3 add=uC*(glow*(1.-pm)+pm*(1.-pq)*1.1)*uFl;
+    col=1.-(1.-col)*(1.-clamp(add,0.,1.));
+    col=mix(col,col*(.75+uC*.5),(1.-pm)*uFl*.35);}
+  gl_FragColor=vec4(col,1.);}`, ['uR', 'uI', 'uMB', 'uImg', 'uMask', 'uMat', 'uP', 'uT', 'uDir', 'uKA', 'uKB', 'uZ', 'uF', 'uFl', 'uA0', 'uA1', 'uA2', 'uA3', 'uB0', 'uB1', 'uB2', 'uB3', 'uC']);
+      sgl.uniform1i(U.uImg, 0); sgl.uniform1i(U.uMask, 1); sgl.uniform1i(U.uMat, 2);
       const tex = (unit, src, cb) => { const el = () => { const im = new Image(); im.src = src; return im.decode().then(() => im); };
         bmp(src, { premultiplyAlpha: 'none' }).catch(el).then(im => nextFrame().then(() => im)).then(b => { const im = b.naturalWidth ? b : { naturalWidth: b.width, naturalHeight: b.height, b };
         const tx = sgl.createTexture(); sgl.activeTexture(sgl.TEXTURE0 + unit); sgl.bindTexture(sgl.TEXTURE_2D, tx); sgl.texImage2D(sgl.TEXTURE_2D, 0, sgl.RGBA, sgl.RGBA, sgl.UNSIGNED_BYTE, im.b || im);
@@ -1010,12 +1019,13 @@ void main(){
       let ready = 0, isz = [1280, 1920];
       tex(0, sideImg.getAttribute('src'), im => { isz = [im.naturalWidth, im.naturalHeight]; ready++; });
       tex(1, 'assets/m-lensmask.webp?v=3', () => ready++);
-      const t0 = performance.now(), Z = [0, 0, 0];
+      tex(2, 'assets/m-sutro-matte.webp?v=1', () => ready++);
+      const t0 = performance.now(), Z = [0, 0, 0], ss = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); };
       sdraw = () => {
-        if (ready < 2) return false;
+        if (ready < 3) return false;
         const { A, B, p, dir } = sideState, pa = A.pal || [Z, Z, Z, Z], pb = B.pal || [Z, Z, Z, Z];
         sgl.uniform2f(U.uR, sgeo.w, sgeo.h); sgl.uniform2f(U.uI, ...isz); { const k = isz[0] / 1280; sgl.uniform4f(U.uMB, ...MB.map(v => v * k)); sgl.uniform2f(U.uF, FOC[0] * k, FOC[1] * k); }   // MB/FOC diukur di foto 1280px → skala ke ukuran foto sebenarnya
-        sgl.uniform1f(U.uP, p); sgl.uniform1f(U.uT, (performance.now() - t0) / 1000); sgl.uniform1f(U.uDir, dir);
+        sgl.uniform1f(U.uP, p); sgl.uniform1f(U.uFl, reduce || p >= 1 ? 0 : ss(.26, .44, sideState.lin) * Math.pow(1 - ss(.44, .98, sideState.lin), 1.25)); sgl.uniform1f(U.uT, (performance.now() - t0) / 1000); sgl.uniform1f(U.uDir, dir);
         sgl.uniform1f(U.uKA, A.pal ? 1 : 0); sgl.uniform1f(U.uKB, B.pal ? 1 : 0);
         sgl.uniform1f(U.uZ, 1 + Math.sin(Math.PI * p) * .16);
         ['uA0', 'uA1', 'uA2', 'uA3'].forEach((k, i) => sgl.uniform3f(U[k], ...pa[i])); ['uB0', 'uB1', 'uB2', 'uB3'].forEach((k, i) => sgl.uniform3f(U[k], ...pb[i]));
@@ -1028,12 +1038,12 @@ void main(){
     let sideTr = false;
     const sideSwap = (from, to, dir) => {
       if (!sdraw) return;
-      Object.assign(sideState, { A: from, B: to, p: 0, dir }); sideTr = true;
+      Object.assign(sideState, { A: from, B: to, p: 0, lin: 0, dir }); sideTr = true;
       if (sdraw()) scv.style.opacity = 1;
     };
     // p 0→1 mengikuti transisi kacamata; slide 1 → kanvas disembunyikan (foto asli persis Figma)
-    const sideStep = p => {
-      if (!sideTr) return; sideState.p = p; if (!sdraw()) return;
+    const sideStep = (p, lin = p) => {
+      if (!sideTr) return; sideState.p = p; sideState.lin = lin; if (!sdraw()) return;
       if (p >= 1) { sideTr = false; if (!sideState.B.pal) requestAnimationFrame(() => { if (!sideTr) scv.style.opacity = 0; }); }
     };
 
@@ -1141,7 +1151,7 @@ void main(){
         st.ax = tr.x0 + (-d * 260 - tr.x0) * eio3(pa); st.as = 1 - .14 * eio3(pa); st.aa = clamp(tr.a0 + ei2(pa) * 1.2, 0, 1); st.ad = ei2(pa) * 1.05;
         const e = eo4(pb); st.bx = d * 300 * (1 - e); st.bs = .86 + .14 * e; st.ba = Math.pow(1 - pb, 2.2); st.bd = clamp(1 - pb * 1.45);
         st.glow = Math.sin(Math.PI * clamp(p * 1.15)) * .95;
-        sideStep(eio3(clamp((p - .04) / .9)));
+        sideStep(eio3(clamp((p - .04) / .9)), clamp((p - .04) / .9));
         if (p >= 1) finish();
       }
       st.mz += (st.tmz - st.mz) * .08;
