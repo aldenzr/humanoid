@@ -1260,3 +1260,20 @@ body[data-page="about"] .hero.banner .bg,body[data-page="about"] .hero.banner h1
 .pc .pi .sws.lc-act i:not(.lc-on){box-shadow:none}
 .pc .pi .sws i.lc-on{box-shadow:inset 0 0 0 1px #000;transform:scale(1.15)}
 @media (hover:hover) and (pointer:fine){.pc .pi .sws i{cursor:pointer}.pc .pi .sws i:hover{transform:scale(1.2)}}
+
+/* ===================== text logo: "humanoid" vector wordmark ===================== */
+.wm{display:block;height:var(--wmh,18px);width:calc(var(--wmh,18px) * 355 / 39);overflow:visible}
+.logo{gap:0}
+.logo .wm{--wmh:17px}
+.foot img.abs[src$="f3eb0.svg"],.foot img.abs[src$="9da0a.svg"]{display:none!important}   /* the H symbol is replaced by the full wordmark */
+.foot .big{left:40px;top:310px;width:1360px;font-size:0;line-height:0;letter-spacing:0}
+.foot .big .wm{width:100%;height:auto}
+.cx-logo .wm{--wmh:26px}
+.gx-brand{margin-left:22px;line-height:0}
+.gx-brand .wm{--wmh:20px}
+@media (max-width:767px){
+  .nav .logo .wm{--wmh:15px}
+  .foot .in .big{flex:none;width:100%;top:0;margin:44px 0 0;font-size:0;line-height:0}
+  .cx-logo .wm{--wmh:16px}
+  .gx-brand .wm{--wmh:15px}
+}

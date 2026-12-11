@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;500;600&display=swap">
 <style id="m-vt-opt">@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>
-<link rel="stylesheet" href="app.css?v=88">
+<link rel="stylesheet" href="app.css?v=91">
 <link rel="stylesheet" href="m/base.css?v=4" media="(max-width:767px)">
 <link rel="stylesheet" href="m/payment.css?v=2" media="(max-width:767px)">
 <style>.gx-mtog,.gx-bn{display:none}</style>
@@ -23,7 +23,7 @@
 </div>
 
 <script src="js/data.js?v=16"></script>
-<script src="js/app.js?v=18"></script>
+<script src="js/app.js?v=19"></script>
 <script src="js/vendor/lenis.min.js" defer></script>
 <script src="js/motion.js?v=66" defer></script>
 <script>
@@ -92,7 +92,7 @@ function drawSide() {
 }
 
 const head = () => `<div class="gx-head"><a href="cart.html" class="gx-back" aria-label="Back">${IC.back}</a>
-  <img src="assets/12a3b.svg" class="gx-mark" alt="" width="44" height="36"><span class="gx-brand"><span class="gx-bH">H</span>umanoid</span>
+  <span class="gx-brand" role="img" aria-label="Humanoid">${LOGO}</span>
   <label class="gx-lang"><select id="lang"><option value="en" ${lang === 'en' ? 'selected' : ''}>English</option><option value="id" ${lang === 'id' ? 'selected' : ''}>Bahasa Indonesia</option></select><svg width="10" height="10" viewBox="0 0 24 24" fill="#555"><path d="m12 13.17 4.95-4.95 1.41 1.42L12 16 5.64 9.64l1.41-1.42L12 13.17Z"/></svg></label></div>`;
 
 function drawMain() {

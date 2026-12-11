@@ -94,7 +94,7 @@ function renderNav() {
   nav.innerHTML = `
     <button class="m-ic m-burger" type="button" data-menu-open hidden aria-label="Menu">${MI.burger}</button>
     <button class="m-ic m-srch" type="button" data-search-open hidden aria-label="Search"><img src="${A('8f56c.svg')}" alt="" width="24" height="24"></button>
-    <a class="logo" href="index.html"><img src="${A('12a3b.svg')}" alt="" width="24" height="20"><span>umanoid</span></a>
+    <a class="logo" href="index.html" aria-label="Humanoid, home">${LOGO}</a>
     <div class="links up">${link('product.html', 'Shop', 'shop')}${link('contact.html', 'Contact', 'contact')}${link('about.html', 'About', 'about')}</div>
     <div class="right">
       <a class="ic" href="wishlist.html" title="Wishlist"><img src="${A('986ad.svg')}" alt="Wishlist" width="20" height="20"><b data-wish-count hidden></b></a>
@@ -141,13 +141,16 @@ const PAY_ICONS = [['full', '0ee03.svg', 'Visa'], ['full', '2d464.svg', 'Amex'],
 const payIcons = (skip = []) => `<div class="pms">${PAY_ICONS.filter(x => !skip.includes(x[2])).map(([i, s, a]) =>
   `<div class="pm"><img ${i === 'full' ? 'class="full"' : `style="--i:${i}"`} src="${A(s)}" alt="${a}"></div>`).join('')}</div>`;
 
+// text logo (vector wordmark, sharp at any size; colour follows the text colour)
+const LOGO = '<svg class="wm" viewBox="45 42 355 39" aria-hidden="true" focusable="false"><path d="M48.8 42V81M48.8 55.8H80.4A4.6 4.6 0 0 1 85.0 60.4V81M97.6 52V72.60000000000001A4.6 4.6 0 0 0 102.2 77.2H128.4A4.6 4.6 0 0 0 133.0 72.6V52M145.6 81V60.4A4.6 4.6 0 0 1 150.2 55.8H190.4A4.6 4.6 0 0 1 195.0 60.4V81M170.6 55.8V81M205 55.8H237.6A4.6 4.6 0 0 1 242.2 60.4V72.60000000000001A4.6 4.6 0 0 1 237.6 77.2H213.2A4.6 4.6 0 0 1 208.6 72.6V71.1A4.6 4.6 0 0 1 213.2 66.5H242.2M255 81V60.4A4.6 4.6 0 0 1 259.6 55.8H285.0A4.6 4.6 0 0 1 289.6 60.4V81M306.40000000000003 55.8H331.59999999999997A4.6 4.6 0 0 1 336.2 60.4V72.60000000000001A4.6 4.6 0 0 1 331.6 77.2H306.40000000000003A4.6 4.6 0 0 1 301.8 72.6V60.4A4.6 4.6 0 0 1 306.4 55.8ZM349 52V81M396.6 42V72.60000000000001A4.6 4.6 0 0 1 392.0 77.2H366.0A4.6 4.6 0 0 1 361.4 72.6V60.4A4.6 4.6 0 0 1 366.0 55.8H396.6" fill="none" stroke="currentColor" stroke-width="7.6" stroke-linejoin="round"/><g fill="currentColor"><rect x="345" y="42" width="8" height="7" rx="1"/></g></svg>';
+
 function renderFooter() {
   const f = document.querySelector('[data-foot]'); if (!f) return;
   f.className = 'sec foot';
   f.innerHTML = `<div class="in">
     <img class="abs" src="${A('f3eb0.svg')}" alt="" style="left:1137px;top:277px;width:263px;height:216px">
     <img class="abs" src="${A('9da0a.svg')}" alt="" style="left:44px;top:277px;width:263px;height:216px">
-    <p class="abs big">umanoid</p>
+    <p class="abs big" role="img" aria-label="Humanoid">${LOGO}</p>
     <div class="abs ftop"><span>Humanoid 2025 @All Rights Reserved</span>
       <div class="fl up"><a href="product.html">Shop</a><a href="contact.html">Contact</a><a href="about.html">About</a></div></div>
     <p class="abs fcopy">Humanoid redefines eyewear with bold design, everyday comfort, and future ready style. <br>More than just glasses it’s a statement.</p>
