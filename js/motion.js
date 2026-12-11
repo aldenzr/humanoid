@@ -1412,7 +1412,7 @@ vec3 heroCol(vec2 ip,vec3 ph,vec4 ov){
       for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; api0.progress = Math.min(1, got / n); }
       api0.progress = 1; setSrc(URL.createObjectURL(new Blob(parts, { type: 'video/mp4' })));
     }).catch(() => { api0.progress = 1; setSrc(SRC); });
-    let vT = 0; const onVF = (n, md) => { vT = md.mediaTime; vid.requestVideoFrameCallback(onVF); };
+    let vT = 0, vN = 0; const onVF = (n, md) => { vT = md.mediaTime; vN++; vid.requestVideoFrameCallback(onVF); };
     if (vid.requestVideoFrameCallback) vid.requestVideoFrameCallback(onVF);
     const ready = new Promise(r => {
       if (vid.readyState >= 4) r(true);
@@ -1436,8 +1436,8 @@ gl_FragColor=vec4(heroCol(ip,texture2D(uPh,ip/uI).rgb,vec4(0.)),1.);}`, HU + ' u
     let xf0 = -1e9;
     // upload the current video frame; at a scene cut keep the previous frame as 'held' and dissolve from it
     const feed = () => {
-      if (vid.readyState < 2 || vid.currentTime === lastVT) return;
-      const t = vid.currentTime;
+      if (vid.readyState < 2 || vid.currentTime === lastVT || (vid.requestVideoFrameCallback && vN === lastVN)) return;
+      lastVN = vN; const t = vid.currentTime;
       if (lastVT >= 0 && (t < lastVT - .05 || REEL_CUTS.some(c => lastVT < c - .02 && t >= c - .02))) { [vtx, vHeld] = [vHeld, vtx]; xf0 = performance.now(); }
       lastVT = t; gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, vtx); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, vid);
     };
@@ -1450,9 +1450,12 @@ gl_FragColor=vec4(heroCol(ip,texture2D(uPh,ip/uI).rgb,vec4(0.)),1.);}`, HU + ' u
       Object.assign(cv.style, { left: heroBase.offsetLeft + 'px', top: heroBase.offsetTop + 'px', width: BW + 'px', height: BH + 'px' });
     };
     layout(); addEventListener('resize', layout);
-    var lastVT = -1; let run = false, vis = true, raf = 0, live = 0, t0 = 0;
+    var lastVT = -1, lastVN = -1; let run = false, vis = true, raf = 0, live = 0, t0 = 0;
+    let lastDraw = 0;
     const draw = now => {
       raf = 0; if (!run || !vis || !texOk) return;
+      if (HMOB && now - lastDraw < 30 && now - xf0 > XF) { raf = requestAnimationFrame(draw); return; }   // phones: ~30 fps (= the video), lighter on the GPU
+      lastDraw = now;
       if (root.classList.contains('m-going')) { vid.pause(); return; }
       if (vid.paused) vid.play().catch(() => {});
       feed();
@@ -1568,7 +1571,8 @@ void main(){
     });
 
     const FI = [2040, 790], ZS = 10, LZ = Math.log(ZS);   // titik fokus lensa (foto dicerminkan)
-    const size = () => { const d = Math.min(1.5, devicePixelRatio || 1); cv.width = Math.round(innerWidth * d); cv.height = Math.round(innerHeight * d); gl.viewport(0, 0, cv.width, cv.height); };
+    const size = () => { const d = Math.min(1.5, devicePixelRatio || 1); cv.width = Math.round(innerWidth * d); cv.height = Math.round(innerHeight * d); gl.viewport(0, 0, cv.width, cv.height);
+      cv.style.width = innerWidth + 'px'; cv.style.height = innerHeight + 'px'; };   // match the visible screen (on phones 100vh is taller than it)
     size(); addEventListener('resize', size);
     const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
     const eio = t => t < .5 ? 4 * t ** 3 : 1 - Math.pow(-2 * t + 2, 3) / 2;
