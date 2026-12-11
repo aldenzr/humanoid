@@ -1198,12 +1198,12 @@ body[data-page="about"] .hero.banner .bg,body[data-page="about"] .hero.banner h1
 .gcol.gc-pre .gc-line,.gcol.gc-pre .gc-frame{opacity:0}
 
 @media (max-width:767px){
-  .gcol{--gh:780px}
-  .gc-fig{top:84px;height:calc(var(--gh) - 248px)}
+  .gcol{--gh:860px}
+  .gc-fig{top:116px;height:calc(var(--gh) - 328px)}
   .gc-copy{top:28px}
   .gc-copy .h1{font-size:32px;line-height:36px}
-  .gc-meta{bottom:84px}
-  .gc-all{bottom:24px;height:42px;min-width:156px;padding:0 24px;font-size:11px}
+  .gc-meta{bottom:104px}
+  .gc-all{bottom:32px;height:42px;min-width:156px;padding:0 24px;font-size:11px}
   .gc-hint{bottom:36px}
   .gc-lu-t{margin-top:10px;font-size:10px}
   .gc-lu:not(.on) .gc-lu-t span{visibility:hidden}
