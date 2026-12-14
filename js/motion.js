@@ -1532,7 +1532,7 @@ void main(){
   vec2 uv=vP/uR; vec4 o;
   if(uFull>.5){
     // no sliding sweep: the video fades up under the humanoid logo overlay
-    o=vec4(smear(uv)*uWipe,1.);
+    float zk=1.-uWipe; o=vec4(smear((uv-.5)/(1.+.07*zk*zk)+.5)*uWipe,1.);   // video brightens and settles from a slight zoom
   } else {
     // kamera: roll halus + zoom-out; video = "jendela" yang menempel di lensa (portal)
     vec2 v=vP-uC; float cs=cos(uRot),sn=sin(uRot); v=mat2(cs,sn,-sn,cs)*v;
@@ -1597,7 +1597,7 @@ void main(){
       const vt = LL.vtime();
       upload(); MS.step();
       const br = base.getBoundingClientRect(), hb = heroI.getBoundingClientRect();
-      const wipe = eio(clamp(r / .45));
+      const wipe = .5 - .5 * Math.cos(Math.PI * clamp(r / 1.2));   // gentle 1.2 s fade-up (sine in-out)
       const lc = CUTS.filter(c => vt >= c - .01).pop();
       gl.uniform4f(U.uTW, ...TW); gl.uniform2f(U.uR, W, H); gl.uniform2f(U.uIS, vid.videoWidth || 1280, vid.videoHeight || 720); gl.uniform2f(U.uI, T.w, T.h);
       gl.uniform2f(U.uBP, br.left, br.top); gl.uniform2f(U.uBS, br.width, br.height); gl.uniform4f(U.uMB, ...LMB); gl.uniform1f(U.uHB, hb.bottom);
