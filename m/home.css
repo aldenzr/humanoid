@@ -4,11 +4,10 @@
 .sec.hero{height:628px}
 .sec.hero .bg{height:100%;inset:0;object-fit:cover;object-position:80% 0}
 .sec.hero .in{max-width:none}
-.sec.hero .hero-copy{left:calc(50% - 139px);top:auto;bottom:75px;width:278px;align-items:center;text-align:center;gap:8px}
+.sec.hero .hero-copy{left:calc(50% - 139px);top:auto;bottom:40px;width:278px;align-items:center;text-align:center;gap:8px}
 .sec.hero .hero-copy .h1{font-size:36px;line-height:44px;letter-spacing:-.36px}
 .sec.hero .hero-copy p{font-size:14px;line-height:22px}
 .sec.hero .hero-copy .btn{width:278px;height:48px;margin-top:16px}
-.sec.hero .bars{left:calc(50% - 139px)!important;top:586px!important;width:278px!important;gap:0}
 
 /* ---------- Express yourself (horizontal cards) ---------- */
 .sec.frames{height:auto;padding:48px 0}
