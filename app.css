@@ -1284,7 +1284,8 @@ body[data-page="about"] .hero.banner .bg,body[data-page="about"] .hero.banner h1
 
 /* ===================== laptop fit: tall home sections shrink to the window height ===================== */
 @media (min-width:768px){
-  body[data-page="home"] .sec.hero{--hh:clamp(560px,100svh,834px);height:var(--hh)}
+  body[data-page="home"] .sec.hero{--hh:100vh;height:100vh}
+  body[data-page="home"] .sec.hero .bg{height:max(958px,114.9%)}
   body[data-page="home"] .sec.hero .hero-copy{top:auto;bottom:40px}
   body[data-page="home"] .sec.sutro{--sh:clamp(600px,100svh,732px);height:var(--sh)}
   body[data-page="home"] .sec.sutro .sutro-copy{top:max(76px,calc(var(--sh) - 604px))}
