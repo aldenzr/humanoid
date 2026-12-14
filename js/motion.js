@@ -119,6 +119,7 @@
     '.filter', '.toolbar', '.golf', '.pdx-more h2', '.pdx-cards .pc', '#grid .pc', '.pdx-promo',
     '.cart-head', '.line', '.summary', '.cx-form section', '.wrap>h1', '.wrap>section', '.wrap>div'
   ].join(',');
+  const FIRST_IN = '#grid .pc, #grid .golf, .pdx-cards .pc';
   const io = new IntersectionObserver(es => es.forEach(en => {
     if (!en.isIntersecting) return;
     en.target.classList.add('m-shown'); io.unobserve(en.target);
@@ -126,8 +127,14 @@
   const arm = (el, i = 0) => {
     if (el.dataset.mrv) return; el.dataset.mrv = '1';
     const r = el.getBoundingClientRect();
-    if (r.top < vh() * .92) return; // sudah terlihat di layar pertama: biarkan
-    el.classList.add('m-rv'); el.style.setProperty('--d', (i % 6) * 70 + 'ms'); io.observe(el);
+    if (r.top < vh() * .92) {   // sudah terlihat di layar pertama
+      // product cards on screen at load still animate in (the grid's card pop, staggered) instead of just appearing
+      if (el.matches(FIRST_IN)) { el.style.setProperty('--d', Math.min(i, 10) * 60 + 'ms'); el.classList.add('m-pop'); }
+      return;
+    }
+    // hide instantly (no visible fade-out of items peeking in at the bottom edge), then let the reveal transition run as usual
+    el.style.transition = 'none'; el.classList.add('m-rv'); el.style.setProperty('--d', (i % 6) * 70 + 'ms'); void el.offsetWidth; el.style.transition = '';
+    io.observe(el);
   };
   const scan = () => {
     const groups = new Map();
