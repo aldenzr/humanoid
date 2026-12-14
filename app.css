@@ -1286,10 +1286,9 @@ body[data-page="about"] .hero.banner .bg,body[data-page="about"] .hero.banner h1
   body[data-page="home"] .sec.air,body[data-page="home"] .sec.find,body[data-page="home"] .sec.find .box{height:clamp(600px,100svh,652px)}
 }
 
-/* ===================== responsive grid: 40px edge margins at every width (1440 = the design) ===================== */
-.in,.features,.wrap,.shop,.pd,.pdx,.pdx-more,.cx{max-width:none}
+/* ===================== responsive: 1440 grid centred on wide screens, 40px edge margins below 1440 ===================== */
 @media (min-width:768px){
-  .find .box{width:calc(100% - 80px);max-width:none}
+  .find .box{width:min(1360px,calc(100% - 80px));max-width:none}
   .find .box>img{width:max(1798px,132.21%);height:auto;aspect-ratio:1798/879}
   .sec.find .find-btn{left:auto;right:40px;top:auto;bottom:40px}
   .foot .big{width:calc(100% - 80px)}
@@ -1298,14 +1297,14 @@ body[data-page="about"] .hero.banner .bg,body[data-page="about"] .hero.banner h1
   body[data-page="home"] .quote .h1{font-size:clamp(36px,3.334vw,48px);line-height:1.0834}
   /* Sutro: the photo gives way so the copy column never runs under it */
   body[data-page="home"] .sec.sutro{--sw:min(66.5%,max(50%,100% - 483px))}
-  body[data-page="home"] .sec.sutro .side{width:var(--sw);max-width:none}
+  body[data-page="home"] .sec.sutro .side{width:var(--sw);max-width:957px}
   body[data-page="home"] .sec.sutro .sutro-copy{width:min(423px,calc(100% - var(--sw) - 80px))}
   body[data-page="home"] .sec.sutro .sutro-copy p{width:100%;max-width:413px}
   body[data-page="home"] .sec.sutro .sutro-copy>img{max-width:100%;height:auto}
   body[data-page="home"] .sec.sutro .bars{width:min(403px,calc(100% - var(--sw) - 80px))!important}
   /* Airbrake: photo, hotspot line, dot, tag and copy share one scale (1 at 1440 and up) */
-  body[data-page="home"] .sec.air{--u:clamp(.711px,100vw / 1440,1.5px);--ao:0px;--aw:max(calc(2193 * var(--u)),calc((100vw - 446 * var(--u)) / .5144 + 40px))}
-  body[data-page="home"] .sec.air .bg,body[data-page="home"] .sec.air .air-glint{left:calc(446 * var(--u) - var(--aw) * .4856);top:calc(326 * var(--u) - var(--aw) * .2075)}
+  body[data-page="home"] .sec.air{--u:clamp(.711px,100vw / 1440,1px);--ao:max(0px,calc(50% - 720px));--aw:max(calc(2193 * var(--u)),calc(97.2vw + 533px))}
+  body[data-page="home"] .sec.air .bg,body[data-page="home"] .sec.air .air-glint{left:calc(var(--ao) + 446 * var(--u) - var(--aw) * .4856);top:calc(326 * var(--u) - var(--aw) * .2075)}
   body[data-page="home"] .sec.air .abs[src$="23e4a.svg"]{left:calc(447 * var(--u))!important;top:calc(120 * var(--u))!important;width:calc(460 * var(--u))!important;height:calc(209 * var(--u))!important}
   body[data-page="home"] .sec.air .dot{left:calc(911 * var(--u));top:calc(104 * var(--u))}
   body[data-page="home"] .sec.air .tag{left:calc(911 * var(--u) + 44px);top:calc(104 * var(--u) - 23px)}
@@ -1329,7 +1328,6 @@ body[data-page="about"] .hero.banner .bg,body[data-page="about"] .hero.banner h1
 @media (min-width:768px){
   .cart-grid{grid-template-columns:minmax(0,1fr) 278px}
   .cart-page .line{height:auto;min-height:222px}
-  .gx{grid-template-columns:minmax(0,960fr) minmax(0,480fr)}
   .acct{grid-template-columns:minmax(0,380px) minmax(0,1fr)}
   .cx{grid-template-columns:minmax(0,728fr) minmax(0,712fr)}
   .cx-form{padding-left:max(40px,calc(100% - 573px))}
@@ -1337,6 +1335,9 @@ body[data-page="about"] .hero.banner .bg,body[data-page="about"] .hero.banner h1
 }
 @media (min-width:768px) and (max-width:1279px){
   .cx-side>div{padding-right:40px}
+}
+@media (min-width:768px) and (max-width:1439px){
+  .gx{grid-template-columns:minmax(0,960fr) minmax(0,480fr)}
 }
 @media (min-width:768px) and (max-width:1023px){
   .cart-grid{grid-template-columns:minmax(0,1fr)}
@@ -1352,4 +1353,9 @@ body[data-page="about"] .hero.banner .bg,body[data-page="about"] .hero.banner h1
 }
 @media (min-width:768px) and (max-width:1023px){
   .gx{grid-template-columns:minmax(0,1fr)}
+}
+/* full-width bars (light nav, checkout header) follow the same centred 1440 grid as the content: 40px at ≤1440, 280px at 1920 */
+@media (min-width:768px){
+  .nav{padding-left:max(40px,calc(50% - 680px));padding-right:max(40px,calc(50% - 680px))}
+  .cx-top{padding-left:max(40px,calc(50% - 680px));padding-right:max(38px,calc(50% - 682px))}
 }
