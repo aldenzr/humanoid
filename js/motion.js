@@ -1624,13 +1624,14 @@ void main(){
     let winOn = true;
     const logoWin = (r, W, H) => {
       if (!winOn) return;
+      { const g = clamp((r - .8) / 1); root.style.setProperty('--m-lgo', (1 - g * g * (3 - 2 * g)).toFixed(3)); }   // white logo melts as the video fills the letters
       const lw = W <= 767 ? W * .62 : Math.min(W * .46, 460), lh = lw * 43 / 359;
       const z = clamp((r - WZ0) / (WZ1 - WZ0)), ze = z * z * z * (z * (z * 6 - 15) + 10);   // smootherstep → no jolt at either end
       const k = Math.exp(Math.log(KMAX) * ze);                                                 // log-space zoom → constant perceived speed
       const fx = W / 2 + (LF[0] - .5) * lw, fy = H / 2 + (LF[1] - .5) * lh;                     // the focus point inside the "a"
       const cx = fx + (W / 2 - fx) * ze, cy = fy + (H / 2 - fy) * ze;                           // drifts to the centre while zooming
       const a = clamp((z - .5) / .45); const fill = a * a * (3 - 2 * a);                         // dissolve to the full frame in the second half
-      if (z >= 1) { winOn = false; cv.style.webkitMask = cv.style.mask = ''; root.classList.add('m-intro-wdone'); return; }
+      if (z >= 1) { winOn = false; cv.style.webkitMask = cv.style.mask = ''; root.classList.add('m-intro-wdone'); root.style.removeProperty('--m-lgo'); return; }
       const m = `${LGW} ${cx - LF[0] * lw * k}px ${cy - LF[1] * lh * k}px / ${lw * k}px ${lh * k}px no-repeat, linear-gradient(rgba(0,0,0,${fill.toFixed(3)}),rgba(0,0,0,${fill.toFixed(3)}))`;
       cv.style.webkitMask = m; cv.style.mask = m;
     };
