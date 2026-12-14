@@ -34,7 +34,7 @@
   <section>
     <div class="m-fbar" id="mfbar" hidden><button type="button" class="m-fbtn" data-mopen aria-controls="filterSheet">Filter &amp; Sort<b id="mfcount" hidden></b></button><span id="mchips" class="m-chips"></span></div>
     <div class="toolbar"><span id="count">0 products</span>
-      <label class="sort">Short by:
+      <label class="sort">Sort by:
         <select id="sort">
           <option value="az">Alphabetically, a-z</option>
           <option value="za">Alphabetically, z-a</option>
@@ -51,10 +51,10 @@
 
 <footer data-foot></footer>
 
-<script src="js/data.js?v=16"></script>
-<script src="js/app.js?v=19"></script>
+<script src="js/data.js?v=17"></script>
+<script src="js/app.js?v=20"></script>
 <script src="js/vendor/lenis.min.js" defer></script>
-<script src="js/motion.js?v=77" defer></script>
+<script src="js/motion.js?v=78" defer></script>
 <script src="js/lensfx.js?v=7"></script>
 <script src="js/lens-cards.js?v=1"></script>
 <script>
@@ -80,7 +80,7 @@ const SORTG = { key: 'sort', title: 'Sort by', opts: [['az', 'Alphabetically, a-
 const mclosed = new Set(['sort', ...GROUPS.map(g => g.key)]);
 const shut = () => isM() ? mclosed : closed;
 
-const priceLabel = () => `Price: ${S.min ? money(S.min) : 0} - ${money(S.max)}`;
+const priceLabel = () => `Price: ${money(S.min)} – ${money(S.max)}`;
 const activeCount = () => S.discount.length + S.use.length + S.gender.length + S.lens.length + S.size.length + (S.min > 0 || S.max < PMAX ? 1 : 0);
 
 function drawFilters() {
@@ -123,7 +123,7 @@ function filtered() {
   return list.sort(by[S.sort]);
 }
 
-const GOLF = `<div class="golf"><img src="assets/57a28.webp" alt=""><div><h2>Golf Collection</h2><p>This cutting-edge technology features high-impact resistance and is the first MX design with a pure Plutonite™ lens.</p></div><a class="btn" href="product.html?collection=Golf+Collection">Shop Now</a></div>`;
+const GOLF = `<div class="golf"><img src="assets/57a28.webp" alt=""><div><h2>Golf Collection</h2><p>Clear, comfortable frames with high-impact lenses, made for long rounds on the course.</p></div><a class="btn" href="product.html?collection=Golf+Collection">Shop Now</a></div>`;
 
 function drawGrid() {
   const list = filtered();

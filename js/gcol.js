@@ -11,7 +11,7 @@
   // category, outfit image, product id, product image, item box in the image (x0,y0,x1,y1), image size, lens accent color
   const LIST = [
     ['Cycling', 'cycling', 'cycling outfit', 's1', '07437-nr.webp', [310, 218, 1689, 786], [2000, 1000], [1, .28, .62], [308, 183, 127]],
-    ['Motorbike', 'moto', 'motocross outfit and helmet', 'airbrake-50th', '299f7.webp', [42, 31, 1236, 736], [1280, 768], [1, .42, .1], [307, 196, 125]],
+    ['Motorbike', 'moto', 'motocross outfit and helmet', 'mx-03', '299f7.webp', [42, 31, 1236, 736], [1280, 768], [1, .42, .1], [307, 196, 125]],
     ['Ice skating', 'skate', 'winter skating outfit', 's10', 'c914d.webp', [21, 77, 618, 306], [640, 384], [1, .62, .12], [299, 166, 118]],
     ['Running', 'run', 'running outfit', 's2', '48c8b-nr.webp', [199, 207, 1800, 811], [2000, 1000], [.25, .75, 1], [302, 158, 134]],
     ['Casual', 'casual', 'casual outfit', 's11', '9c87c.webp', [21, 97, 618, 287], [640, 384], [.85, .6, .35], [302, 176, 131]]

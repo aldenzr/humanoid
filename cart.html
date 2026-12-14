@@ -29,16 +29,16 @@
 
 <footer data-foot></footer>
 
-<script src="js/data.js?v=16"></script>
-<script src="js/app.js?v=19"></script>
+<script src="js/data.js?v=17"></script>
+<script src="js/app.js?v=20"></script>
 <script src="js/vendor/lenis.min.js" defer></script>
-<script src="js/motion.js?v=77" defer></script>
+<script src="js/motion.js?v=78" defer></script>
 <script>
 const ck = on => `<img src="assets/${on ? '8938b.svg' : '6e7a5.svg'}" width="24" height="24" alt="">`;
 
 function draw() {
   const items = Cart.items(), n = Cart.count();
-  document.getElementById('ccount').textContent = `${n} item in your cart`;
+  document.getElementById('ccount').textContent = `${n} item${n === 1 ? '' : 's'} in your cart`;
   document.getElementById('lines').innerHTML = items.length ? items.map((i, idx) => {
     const p = findProduct(i.id), on = i.sel !== false;
     return `<article class="line">
@@ -49,15 +49,15 @@ function draw() {
         <div class="qty sm"><button type="button" data-dq="${idx}" data-d="-1">-</button><input data-qin="${idx}" value="${i.qty}" inputmode="numeric"><button type="button" data-dq="${idx}" data-d="1">+</button></div></div>
       <div class="lright">${p.discount ? `<span class="pill sale">SALE ${p.discount}% OFF</span>` : ''}
         <div class="lp">${money(p.price * i.qty)}${p.discount ? `<s>${money(p.base * i.qty)}</s>` : ''}</div>
-        <div class="lact"><button type="button" data-later="${idx}"><img src="assets/96009.svg" width="20" height="20" alt="">Save for letter</button>
+        <div class="lact"><button type="button" data-later="${idx}"><img src="assets/96009.svg" width="20" height="20" alt="">Save for later</button>
           <button type="button" class="rm" data-rm="${idx}">${TRASH}Remove</button></div></div>
     </article>`;
   }).join('') : `<div class="empty"><h3>Your cart is empty</h3><p>Find a pair you love and it will show up here.</p><a class="btn dark" href="product.html">Continue shopping</a></div>`;
 
   const t = Cart.totals();
   document.getElementById('summary').innerHTML = `
-    <h2>Order Summary</h2><p class="muted">${t.qty} products</p>
-    <dl><dt>Subtotal</dt><dd>${money(t.subtotal)}</dd><dt>Shipping coast</dt><dd class="muted">Free Shipping</dd>
+    <h2>Order Summary</h2><p class="muted">${t.qty} product${t.qty === 1 ? '' : 's'}</p>
+    <dl><dt>Subtotal</dt><dd>${money(t.subtotal)}</dd><dt>Shipping cost</dt><dd class="muted">Free Shipping</dd>
       <dt>Estimated tax</dt><dd class="muted">-</dd><dt>Discount</dt><dd class="green">${t.discount ? '-' + money(t.discount) : '$0.00'}</dd></dl>
     <dl class="tot"><dt>Total</dt><dd>${money(t.total)}</dd></dl>
     <button type="button" class="b-black sm" id="go" ${t.qty ? '' : 'disabled'}><img src="assets/bc2e4.svg" width="16" height="16" alt="">PROCEED TO CHECKOUT</button>

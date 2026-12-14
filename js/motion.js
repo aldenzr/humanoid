@@ -709,7 +709,7 @@
   const air = document.querySelector('.sec.air');
   if (air) {
     const bg = air.querySelector('.bg'), dot = air.querySelector('.dot'), tag = air.querySelector('.tag'), inn = air.querySelector('.in');
-    const p = findProduct('airbrake-mx');
+    const p = findProduct('mx-01');
 
     // Masuk saat di-scroll — terikat posisi scroll (mulus, ikut maju/mundur):
     // 1) section membuka dari "kartu" membulat jadi selebar layar,
@@ -779,14 +779,14 @@
       kick();
     }
 
-    dot.setAttribute('role', 'button'); dot.setAttribute('tabindex', '0'); dot.setAttribute('aria-label', 'Lihat Airbrake MX Goggles');
+    dot.setAttribute('role', 'button'); dot.setAttribute('tabindex', '0'); dot.setAttribute('aria-label', `View ${p.name}`);
     const panel = document.createElement('div'); panel.className = 'abs m-hot';
-    panel.innerHTML = `<button type="button" class="m-hot-x" aria-label="Tutup">✕</button>
+    panel.innerHTML = `<button type="button" class="m-hot-x" aria-label="Close">✕</button>
       <span class="m-hot-pill">SALE ${p.discount}% OFF</span><h3>${esc(p.name)}</h3>
       <p>${esc(p.desc)}</p>
       <div class="m-hot-row"><b>${money(p.price)}</b><s>${money(p.base)}</s><span>★ ${p.rating}</span></div>
       <div class="m-hot-sw">${p.lenses.map((l, i) => `<button type="button" title="${l}" class="${i ? '' : 'on'}" style="background:${LENSES[l]}"></button>`).join('')}</div>
-      <div class="m-hot-btns"><button type="button" class="m-hot-add">+ Add to chart</button><a href="detail.html?id=${p.id}">View detail</a></div>`;
+      <div class="m-hot-btns"><button type="button" class="m-hot-add">+ Add to cart</button><a href="detail.html?id=${p.id}">View detail</a></div>`;
     inn.appendChild(panel);
     const airPre = new Image(); airPre.src = "assets/" + (p.detailImg || p.img); airPre.decode && airPre.decode().catch(() => {}); // siapkan gambar goggle untuk transisi "View detail"
     let lens = p.lenses[0];

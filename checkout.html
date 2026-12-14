@@ -71,7 +71,7 @@
         <label class="cx-cb"><input type="checkbox" name="sameBilling"><span>Use shipping address as billing address</span></label>
       </div>
       <label class="crad"><input type="radio" name="pay" value="Affirm"><span>Affirm - Pay Over Time</span><span class="lg-affirm">affirm</span></label>
-      <label class="crad"><input type="radio" name="pay" value="PayPal"><span>Pay Pal</span><span class="lg-pp"><img src="assets/569ae.svg" alt="PayPal"></span></label>
+      <label class="crad"><input type="radio" name="pay" value="PayPal"><span>PayPal</span><span class="lg-pp"><img src="assets/569ae.svg" alt="PayPal"></span></label>
       <label class="crad"><input type="radio" name="pay" value="Solana Pay"><span>Solana Pay</span><span class="lg-sol"><i style="background:#f7931a">₿</i><i style="background:#627eea">Ξ</i><i style="background:#9e9e9e">Ł</i><i style="background:#f4511e">◆</i></span></label>
     </div>
 
@@ -88,7 +88,7 @@
     <div class="cx-secure"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="#999"><path d="M18 8h2a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1h2V7a6 6 0 1 1 12 0v1Zm-2 0V7a4 4 0 0 0-8 0v1h8Zm-5 6v4h2v-4h-2Z"/></svg> Secure and encrypted</span><b>shop</b></div>
     <p class="err" id="err" hidden></p>
     <button type="submit" class="cx-pay">PAY NOW</button>
-    <p class="cx-terms">Your info will be saved to a Shop account. By continuing, you agree to Shop’s<br><a href="#">Terms of Service</a> and acknowledge the <a href="#">Privacy Policy.</a></p>
+    <p class="cx-terms">By continuing, you agree to Humanoid’s<br><a href="#">Terms of Service</a> and acknowledge the <a href="#">Privacy Policy.</a></p>
     <div class="cx-links"><a href="#">Refund policy.</a><a href="#">Privacy policy.</a><a href="#">Terms of service</a></div>
   </form>
 
@@ -97,10 +97,10 @@
 
 <footer data-foot></footer>
 
-<script src="js/data.js?v=16"></script>
-<script src="js/app.js?v=19"></script>
+<script src="js/data.js?v=17"></script>
+<script src="js/app.js?v=20"></script>
 <script src="js/vendor/lenis.min.js" defer></script>
-<script src="js/motion.js?v=77" defer></script>
+<script src="js/motion.js?v=78" defer></script>
 <script>
 const form = document.getElementById('form'), F = n => form.elements[n];
 const PROV = { Indonesia: ['Jawa Tengah', 'DKI Jakarta', 'Jawa Barat', 'Jawa Timur', 'DI Yogyakarta', 'Banten', 'Bali', 'Sumatera Utara', 'Sulawesi Selatan', 'Kalimantan Timur'],
@@ -153,9 +153,9 @@ function drawSide() {
       <div><h4>${esc(l.p.name)}</h4><p>Color:&nbsp; ${esc(l.lens)}</p><p>Size:&nbsp; ${esc(l.size)}</p></div><span>${money(l.p.price * l.qty)}</span></div>`).join('')}
     <form class="cx-promo" data-promo><input name="code" placeholder="Discount code or gift card" value="${promo || ''}"><button>Apply</button></form>
     ${promo ? `<p class="cx-applied">Code ${promo} applied — ${PROMO_CODES[promo] * 100}% off <button type="button" class="linkbtn" data-rmpromo>remove</button></p>` : ''}
-    <dl class="cx-dl"><dt>Subtotal&nbsp; •&nbsp; ${t.qty} tems</dt><dd>${money(t.total)}</dd>
+    <dl class="cx-dl"><dt>Subtotal&nbsp; •&nbsp; ${t.qty} item${t.qty === 1 ? '' : 's'}</dt><dd>${money(t.total)}</dd>
       ${promo ? `<dt>Discount</dt><dd class="green">-${money(t.promoOff)}</dd>` : ''}
-      <dt>Shipping coast</dt><dd>${isPickup() ? 'Free (pick up)' : addrReady() ? (t.ship ? money(t.ship) : 'Free') : 'Enter shipping address'}</dd></dl>
+      <dt>Shipping cost</dt><dd>${isPickup() ? 'Free (pick up)' : addrReady() ? (t.ship ? money(t.ship) : 'Free') : 'Enter shipping address'}</dd></dl>
     <dl class="cx-total"><dt>Total</dt><dd><small>$</small> ${t.grand.toFixed(2)}</dd></dl>`;
   // same summary in the sidebar (desktop / bottom on mobile) and the mobile collapsible panel
   document.getElementById('side').innerHTML = html;

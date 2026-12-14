@@ -151,11 +151,11 @@ function renderFooter() {
     <img class="abs" src="${A('f3eb0.svg')}" alt="" style="left:1137px;top:277px;width:263px;height:216px">
     <img class="abs" src="${A('9da0a.svg')}" alt="" style="left:44px;top:277px;width:263px;height:216px">
     <p class="abs big" role="img" aria-label="Humanoid">${LOGO}</p>
-    <div class="abs ftop"><span>Humanoid 2025 @All Rights Reserved</span>
+    <div class="abs ftop"><span>© 2025 Humanoid. All Rights Reserved</span>
       <div class="fl up"><a href="product.html">Shop</a><a href="contact.html">Contact</a><a href="about.html">About</a></div></div>
-    <p class="abs fcopy">Humanoid redefines eyewear with bold design, everyday comfort, and future ready style. <br>More than just glasses it’s a statement.</p>
+    <p class="abs fcopy">Humanoid redefines eyewear with bold design, everyday comfort, and future-ready style. <br>More than just glasses — it’s a statement.</p>
     <div class="abs fbot">
-      <form class="nl" data-newsletter><span>Join Our News Letter</span>
+      <form class="nl" data-newsletter><span>Join Our Newsletter</span>
         <label><input type="email" required placeholder="Enter your email address"><button type="submit" aria-label="Subscribe"><img src="${A('3f09a.svg')}" alt="" width="16" height="16"></button></label></form>
       <div class="pay"><span>Secure Payment</span>${payIcons()}</div>
     </div></div>`;
@@ -184,7 +184,7 @@ function setupSearch() {
     <input name="q" type="search" placeholder="Search glasses, collections, sports…" autocomplete="off">
     <button type="button" data-search-close>Close</button>
     <button class="m-ic m-sx" type="button" data-search-close hidden aria-label="Close search">${MI.x}</button></form><div class="search-res"></div>
-    <div class="m-pop" hidden><b>Popular</b>${['Holbrook XS (Youth Fit)', 'Inner Spark Collection', 'Encoder Strike Inner'].map(t => `<a href="product.html?q=${encodeURIComponent(t)}">${t}</a>`).join('')}</div>`;
+    <div class="m-pop" hidden><b>Popular</b>${['Sport Collection', 'Running', 'Blue Lagoon'].map(t => `<a href="product.html?q=${encodeURIComponent(t)}">${t}</a>`).join('')}</div>`;
   document.body.appendChild(ov);
   const inp = ov.querySelector('input'), res = ov.querySelector('.search-res');
   const mq = matchMedia('(max-width:767px)'), ph = inp.placeholder;
@@ -214,7 +214,7 @@ function productCard(p) {
     <div class="ph"><img class="pimg" src="${A(sm(p.img))}" data-full="${A(p.img)}" decoding="async" style="width:${p.w}px;height:${p.h}px" alt="${esc(p.name)}">
       <div class="tags">${tagsHtml(p)}</div>
       <button type="button" class="bm${Wish.has(p.id) ? ' on' : ''}" data-wish="${p.id}" aria-label="Save to wishlist"><img src="${A('96009.svg')}" width="20" height="20" alt=""></button>
-      <button type="button" class="add" data-add="${p.id}"><img src="${A('bc2e4.svg')}" width="16" height="16" alt="">Add to chart</button></div>
+      <button type="button" class="add" data-add="${p.id}"><img src="${A('bc2e4.svg')}" width="16" height="16" alt="">Add to cart</button></div>
     <div class="pi"><div class="sws">${FILTER_LENSES.map(l => `<i title="${l}" style="background:${LENSES[l]}"></i>`).join('')}</div>
       <div><small>${esc(p.collection)}</small>${esc(p.name)}<div>${money(p.price)}${p.discount ? `<s>${money(p.base)}</s>` : ''}</div></div></div></a>`;
 }

@@ -25,24 +25,24 @@
   <h2>You may also like</h2>
   <div class="pdx-cards" id="related"></div>
   <div class="pdx-promos">
-    <div class="pdx-promo"><div class="pt"><h3>Trending<br>Collections</h3><p>Check out our stylish eyewear collections that blend innovation with classic designs. Find your perfect pair!</p>
+    <div class="pdx-promo"><div class="pt"><h3>Trending<br>Collections</h3><p>Explore eyewear collections that pair modern technology with classic design, and find the pair that fits you best.</p>
       <a class="pbtn2" href="product.html">Explore Collection</a></div><img src="assets/116c8.webp" alt=""></div>
-    <div class="pdx-promo"><div class="pt"><h3>A New Course<br>Is Calling</h3><p>Discover the Humanoid Sport Collection, where cutting-edge style meets timeless elegance. Uncover your ideal pair today!</p>
+    <div class="pdx-promo"><div class="pt"><h3>A New Course<br>Is Calling</h3><p>Discover the Humanoid Sport Collection: performance frames with a clean, timeless look. Find your ideal pair today.</p>
       <a class="pbtn2" href="product.html">Explore Collection</a></div><img src="assets/f6433.webp" alt=""></div>
   </div>
 </section>
 
 <footer data-foot></footer>
 
-<script src="js/data.js?v=16"></script>
-<script src="js/app.js?v=19"></script>
+<script src="js/data.js?v=17"></script>
+<script src="js/app.js?v=20"></script>
 <script src="js/lensfx.js?v=7"></script>
 <script src="js/vendor/lenis.min.js" defer></script>
-<script src="js/motion.js?v=77" defer></script>
+<script src="js/motion.js?v=78" defer></script>
 <script src="js/lens-cards.js?v=1"></script>
 <script>
 // Tanpa ?id= tampil Airbrake® MX Goggles seperti desain
-const p = findProduct(qs('id')) || findProduct('airbrake-mx');
+const p = findProduct(qs('id')) || findProduct('mx-01');
 document.title = `${p.name} · Humanoid`;
 const img = p.detailImg || p.img;
 // warna lensa bisa diganti (WebGL) — warna awal = warna lensa di foto asli
@@ -72,11 +72,11 @@ function draw() {
       <dl><dt>Frame Material</dt><dd>${p.material}</dd><dt>Frame Width</dt><dd>${p.width}</dd><dt>Frame Height</dt><dd>${p.height}</dd></dl></details>
     <details class="pdx-acc"><summary>Review</summary>
       <div class="pdx-rv"><b>★ ${p.rating}</b> from 128 reviews<p>“Crisp lenses and a fit that stays put.” — Dimas R.</p><p>“Light, comfortable, worth every dollar.” — Sarah L.</p></div></details>
-    <details class="pdx-acc"><summary>Free Shipping &amp; Return</summary>
+    <details class="pdx-acc"><summary>Free Shipping &amp; Returns</summary>
       <p class="pdx-rv">Free worldwide shipping on every order. Not the right fit? Return it within 30 days for a full refund.</p></details>
     <div class="pdx-secure"><span>Secure payment</span>${payIcons()}</div>
     <button type="button" class="pdx-buy" id="buy">${CART}BUY NOW</button>
-    <button type="button" class="pdx-add" id="addc"><b>+</b>ADD TO CHART</button>
+    <button type="button" class="pdx-add" id="addc"><b>+</b>ADD TO CART</button>
   </div>
   <div class="pdx-media">
     <button type="button" class="pdx-bm${Wish.has(p.id) ? ' on' : ''}" data-wish="${p.id}" aria-label="Save to wishlist"><img src="assets/96009.svg" width="20" height="20" alt=""></button>
