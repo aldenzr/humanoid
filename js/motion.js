@@ -1535,7 +1535,7 @@ void main(){
     float rev=smoothstep(e+.002,e-.002,wx);
     float edge=exp(-pow((wx-e)*160.,2.))*step(.001,uWipe)*step(uWipe,.999);
     vec3 r=rev>0.?smear(uv):vec3(0.);
-    o=vec4(mix(vec3(.078,.067,.122),r,rev)+vec3(.8,.84,1.)*edge*.9,1.);
+    o=vec4(mix(vec3(0.),r,rev)+vec3(1.,.93,.82)*edge*.9,1.);
   } else {
     // kamera: roll halus + zoom-out; video = "jendela" yang menempel di lensa (portal)
     vec2 v=vP-uC; float cs=cos(uRot),sn=sin(uRot); v=mat2(cs,sn,-sn,cs)*v;
@@ -1589,9 +1589,9 @@ void main(){
       const W = innerWidth, H = innerHeight;
       // ---- tunggu muat (tanpa logo loader): begitu video & tekstur siap, video langsung tampil ----
       if (t0 < 0) {
-        if (T) { t0 = t + .06; upload(); }
+        if (T && performance.now() > 1700) { t0 = t + .06; upload(); }   // the wordmark gets its full reveal before the video sweeps in
         if (t > 13 && !T) { finish(); return; }
-        gl.clearColor(.078, .067, .122, 1); gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
         requestAnimationFrame(frame); return;
       }
       const r = t - t0;

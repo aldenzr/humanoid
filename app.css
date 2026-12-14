@@ -963,7 +963,15 @@ html.lenis,html.lenis body{height:auto}
 .sec.air.m-zoom .bg{transform:scale(1.42);filter:brightness(.92) saturate(1.1)}
 
 /* ===================== HERO INTRO (reflection pull-back) ===================== */
-html.m-intro body::after{content:"";position:fixed;inset:0;background:#14111f;z-index:8999}
+html.m-intro body::after{content:"";position:fixed;inset:0;background:#000;z-index:8999}
+/* intro: humanoid wordmark on black, revealed left→right; when the light sweep starts the video it grows, blurs and melts into the footage */
+html.m-intro body::before{content:"";position:fixed;z-index:9001;left:50%;top:50%;width:min(46vw,460px);aspect-ratio:359/43;translate:-50% -50%;pointer-events:none;
+  background:url(assets/brand/humanoid-wordmark-white.svg) center/contain no-repeat;animation:mIntroLogoIn 1.1s cubic-bezier(.16,1,.3,1) .15s both}
+html.m-intro-run body::before{animation:mIntroLogoOut .8s cubic-bezier(.55,0,.25,1) both}
+html.m-intro-pull body::before{display:none}
+@keyframes mIntroLogoIn{from{clip-path:inset(0 100% 0 0);opacity:0;filter:blur(6px);scale:.96}60%{opacity:1}to{clip-path:inset(0 0 0 0);opacity:1;filter:blur(0);scale:1}}
+@keyframes mIntroLogoOut{from{opacity:1;filter:blur(0);scale:1}to{opacity:0;filter:blur(10px);scale:1.35}}
+@media (max-width:767px){html.m-intro body::before{width:62vw}}
 html.m-intro-run body::after{display:none}
 html.m-intro{overflow:hidden}
 .m-intro-cv{position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:9000;pointer-events:none;display:block}
