@@ -1250,7 +1250,6 @@ body[data-page="about"] .hero.banner .bg,body[data-page="about"] .hero.banner h1
 .gc-item{animation-name:gcfloat2}
 .gc-ghost{animation:none}
 @keyframes gcfloat2{0%,100%{translate:calc(var(--mx,0)*18px*var(--fa)) calc(var(--my,0)*12px*var(--fa));rotate:calc((-1.6deg + var(--mx,0)*5deg)*var(--fa))}50%{translate:calc(var(--mx,0)*18px*var(--fa)) calc((var(--my,0)*12px - 7px)*var(--fa));rotate:calc((1.6deg + var(--mx,0)*5deg)*var(--fa))}}
-.gcol.gc-ptr .gc-item:not(.gc-ghost)::after{animation:none;background-position:calc(50% - var(--mx,0)*70%) 0}
 .gc-lu{transform-origin:50% 100%;transition:opacity .45s,color .45s,scale .6s cubic-bezier(.22,1,.36,1)}
 .gcol{--on-s:1.035}
 .gcol.gc-lm .gc-lu.on{scale:var(--on-s)}
