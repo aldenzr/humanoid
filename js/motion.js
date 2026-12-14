@@ -1310,8 +1310,8 @@ void main(){
   const HMOB = matchMedia('(max-width:767px)').matches, HPX = HMOB ? .8 : .5, HOX = `*vec2(${HPX},.5)`;   // mobile: crop 80% (= object-position di m/home.css) → kacamata utuh di kanan
   const LS = 4.37;                     // m-reel.mp4: 0–4.37 dtk pembuka (main salju berkacamata, Pexels), sisanya klip aksi (di-loop di lensa)
   const CUTS = [4.367, 5.833];
-  // hero backdrop option: ?hero=b (light through glass) / ?hero=a (rays + dust, default); remembered for the session
-  const HFX = (() => { try { const m = location.search.match(/[?&]hero=([ab])/); if (m) sessionStorage.setItem('m-hero', m[1]); return sessionStorage.getItem('m-hero') || 'a'; } catch (_) { return 'a'; } })();
+  // hero backdrop option: ?hero=b (light through glass, default) / ?hero=a (rays + dust); remembered for the session
+  const HFX = (() => { try { const m = location.search.match(/[?&]hero=([ab])/); if (m) sessionStorage.setItem('m-hero', m[1]); return sessionStorage.getItem('m-hero') || 'b'; } catch (_) { return 'b'; } })();
   const HERO_GLSL = `${HFX === 'b' ? '\n#define FX_B' : ''}
 uniform sampler2D uV,uV2,uPh,uMk,uPm,uTx;uniform vec2 uI,uMs;uniform vec4 uMB;uniform float uClk,uLive,uXf;
 float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
