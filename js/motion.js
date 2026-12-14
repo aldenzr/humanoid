@@ -1310,7 +1310,9 @@ void main(){
   const HMOB = matchMedia('(max-width:767px)').matches, HPX = HMOB ? .8 : .5, HOX = `*vec2(${HPX},.5)`;   // mobile: crop 80% (= object-position di m/home.css) → kacamata utuh di kanan
   const LS = 4.37;                     // m-reel.mp4: 0–4.37 dtk pembuka (main salju berkacamata, Pexels), sisanya klip aksi (di-loop di lensa)
   const CUTS = [4.367, 5.833];
-  const HERO_GLSL = `
+  // hero backdrop option: ?hero=b (light through glass) / ?hero=a (rays + dust, default); remembered for the session
+  const HFX = (() => { try { const m = location.search.match(/[?&]hero=([ab])/); if (m) sessionStorage.setItem('m-hero', m[1]); return sessionStorage.getItem('m-hero') || 'a'; } catch (_) { return 'a'; } })();
+  const HERO_GLSL = `${HFX === 'b' ? '\n#define FX_B' : ''}
 uniform sampler2D uV,uV2,uPh,uMk,uPm,uTx;uniform vec2 uI,uMs;uniform vec4 uMB;uniform float uClk,uLive,uXf;
 float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
@@ -1333,6 +1335,38 @@ float txt(vec2 ip,float t){
   float y=(p.y-20.)/H; if(y>0.&&y<1.) a=max(a,texture2D(uTx,vec2(fract((p.x+t*34.)/(H*uTW.z))*uTW.x,y*.5)).r);
   y=(p.y-850.)/H; if(y>0.&&y<1.) a=max(a,texture2D(uTx,vec2(fract((p.x-t*34.)/(H*uTW.w)+.37)*uTW.y,.5+y*.5)).r);
   return a;}
+// backdrop life (behind the model only): warm studio light rays from the top right + drifting bokeh dust at 3 depths
+#ifdef FX_B
+// option B: light refracted through glass — slow caustic patterns with a faint chromatic edge + a breathing backlight behind the head
+float caus(vec2 p,float t){
+  vec2 w=p;
+  for(int n=0;n<3;n++){ float fn=float(n); w+=vec2(sin(w.y*1.3+t*.9+fn*1.7),cos(w.x*1.1-t*.7+fn*2.3))*.55; }
+  float v=abs(sin(w.x*1.6)*cos(w.y*1.4));
+  return pow(1.-smoothstep(0.,.22,v),2.2);}
+vec3 heroLife(vec2 q,float t){
+  vec2 p=q*2.6+uMs*vec2(.12,.08); float tt=t*.35+23.;
+  vec3 k=vec3(caus(p+vec2(.025,0.),tt),caus(p,tt),caus(p-vec2(.025,0.),tt));
+  float fade=smoothstep(1.15,.25,q.y)*(.55+.45*smoothstep(.0,.9,fbm(q*1.2+vec2(t*.02,0.))));   // strongest in the open upper backdrop, gone near the text
+  vec3 col=k*vec3(1.,.86,.66)*fade*.22;
+  vec2 hd=(q-vec2(.86,.34))*vec2(.8,1.); float halo=exp(-dot(hd,hd)*3.2)*(.75+.25*sin(t*.7));
+  return col+vec3(1.,.78,.5)*halo*.12;}
+#else
+vec3 heroLife(vec2 q,float t){
+  vec2 d=q-vec2(1.62,-.28); float ang=atan(d.y,d.x), r=length(d);
+  float ry=n2(vec2(ang*24.,t*.16))*.6+n2(vec2(ang*57.+3.,-t*.21))*.4;
+  ry=smoothstep(.5,.95,ry)*exp(-r*.6)*(.75+.25*sin(t*.4));
+  vec3 col=vec3(1.,.8,.56)*ry*.2;
+  float du=0.;
+  for(int L=0;L<3;L++){
+    float fl=float(L), sc=16.-fl*5.;
+    vec2 p=q*sc+uMs*(2.+fl*4.)+vec2(t*(.03+.02*fl),-t*(.1+.06*fl)), id=floor(p), fp=fract(p)-.5;
+    float rn=h(id+fl*17.3), rad=.05+.06*fl+.03*h(id+5.);
+    float dd=length(fp-(vec2(h(id+3.1),h(id+7.7))-.5)*.6);
+    float tw=.55+.45*sin(t*(.5+rn)+rn*40.);
+    du+=smoothstep(rad,rad*(.35-.25*fl/2.),dd)*step(.62,rn)*tw*(.5-fl*.12);
+  }
+  return col+vec3(1.,.9,.76)*du*.3;}
+#endif
 vec3 heroCol(vec2 ip,vec3 ph,vec4 ov){
   vec3 c=ph; float t=uClk;
   if(uLive>.001){
@@ -1340,7 +1374,11 @@ vec3 heroCol(vec2 ip,vec3 ph,vec4 ov){
     float a0=0., a1=0., a2=0.;   // huruf latar "KATO / LUNAR" dihapus
     vec3 bg=ph*(1.-.12*a0)+vec3(1.,.9,.8)*clamp(a0-a1,0.,1.)*.07-vec3(.05)*clamp(a0-a2,0.,1.);
     float sh=texture2D(uPm,clamp((ip-vec2(-70.,26.)-uMs*vec2(14.,8.))/uI,0.,1.)).r; bg*=1.-.16*sh*a0-.05*sh;
-    // (backdrop animation now lives in CSS: .hero-amb, masked to sit behind the model)
+    vec2 q=ip/uI.y; float f=fbm(q*1.4+vec2(t*.05,-t*.032));
+    bg*=1.+(f-.5)*.18;
+    float d=dot(q-vec2(fract(t*.04)*3.4-1.,0.),normalize(vec2(1.,.38))); bg+=vec3(1.,.8,.58)*exp(-d*d*16.)*.08;
+    bg=mix(bg,bg*vec3(1.12,.9,.78),smoothstep(.42,.72,fbm(q*.9+vec2(-t*.03,t*.021)))*.4);   // slow warm colour drift
+    bg+=heroLife(q,t);
     c=mix(ph,bg,(1.-pm)*uLive);
   }
   vec2 lp=(ip-uMB.xy)/uMB.zw; vec2 ee=step(vec2(0.),lp)*step(lp,vec2(1.));

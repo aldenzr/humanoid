@@ -1286,7 +1286,6 @@ body[data-page="about"] .hero.banner .bg,body[data-page="about"] .hero.banner h1
 @media (min-width:768px){
   body[data-page="home"] .sec.hero{--hh:100vh;height:100vh}
   body[data-page="home"] .sec.hero .bg{height:max(958px,114.9%)}
-  body[data-page="home"] .sec.hero .hero-amb{height:max(958px,114.9%)}
   body[data-page="home"] .sec.hero .hero-copy{top:auto;bottom:40px}
   body[data-page="home"] .sec.sutro{--sh:clamp(600px,100svh,732px);height:var(--sh)}
   body[data-page="home"] .sec.sutro .sutro-copy{top:max(76px,calc(var(--sh) - 604px))}
@@ -1379,36 +1378,3 @@ body[data-page="about"] .hero.banner .bg,body[data-page="about"] .hero.banner h1
 ::view-transition-new(m-nav){animation:none}
 ::view-transition-old(m-banner):only-child{animation:none;opacity:0}
 ::view-transition-new(m-banner):only-child{animation:none}
-
-/* ===================== hero: cinematic ambient light (background only) =====================
-   One decorative layer sized exactly like the hero photo, masked with the inverse person cut-out
-   (m-herobg-mask) so the light only ever sits behind the model. Children move with transform/opacity
-   only (compositor), slow and seamless. Text, model, glasses and layout are untouched. */
-.sec.hero .hero-amb{position:absolute;left:0;top:0;width:100%;height:100%;overflow:hidden;pointer-events:none;
-  mix-blend-mode:screen;opacity:1;transition:opacity 2.4s cubic-bezier(.4,0,.2,1);
-  -webkit-mask:url(assets/m-herobg-mask.webp) 50% 50%/cover no-repeat;mask:url(assets/m-herobg-mask.webp) 50% 50%/cover no-repeat}
-html.m-intro .sec.hero .hero-amb{opacity:0}
-/* soft blurred glow pools: drift and breathe */
-.sec.hero .hero-amb::before{content:"";position:absolute;inset:-25%;will-change:transform,opacity;
-  background:
-    radial-gradient(28% 32% at 24% 30%,rgba(255,158,72,.50),rgba(255,158,72,0) 70%),
-    radial-gradient(26% 30% at 82% 18%,rgba(255,186,110,.42),rgba(255,186,110,0) 70%),
-    radial-gradient(34% 22% at 62% 72%,rgba(232,120,48,.30),rgba(232,120,48,0) 72%),
-    radial-gradient(18% 20% at 40% 12%,rgba(255,214,160,.24),rgba(255,214,160,0) 70%);
-  animation:hAmbGlow 26s ease-in-out infinite alternate}
-@keyframes hAmbGlow{
-  0%{transform:translate3d(-3%,1.5%,0) scale(1);opacity:.75}
-  50%{transform:translate3d(1.5%,-2%,0) scale(1.06);opacity:1}
-  100%{transform:translate3d(3.5%,1%,0) scale(1.03);opacity:.85}}
-/* light streaks: wide soft diagonal beams that flow slowly across; the tile repeats every 1/5 of the layer → seamless loop */
-.sec.hero .hero-amb::after{content:"";position:absolute;left:-200%;top:-60%;width:500%;height:220%;will-change:transform;
-  background:
-    linear-gradient(90deg,rgba(255,170,90,0) 34%,rgba(255,170,90,.16) 41%,rgba(255,206,150,.34) 45%,rgba(255,170,90,.14) 50%,rgba(255,170,90,0) 58%) 0 0/20% 100% repeat-x,
-    linear-gradient(90deg,rgba(255,190,120,0) 12%,rgba(255,190,120,.13) 16%,rgba(255,190,120,0) 21%) 0 0/10% 100% repeat-x;
-  transform:rotate(-14deg) translate3d(0,0,0);
-  animation:hAmbStreak 48s linear infinite}
-@keyframes hAmbStreak{from{transform:rotate(-14deg) translate3d(0,0,0)}to{transform:rotate(-14deg) translate3d(20%,0,0)}}
-@media (max-width:767px){
-  .sec.hero .hero-amb{-webkit-mask-position:80% 0;mask-position:80% 0}
-  .sec.hero .hero-amb::after{animation-duration:40s}}
-@media (prefers-reduced-motion:reduce){.sec.hero .hero-amb::before,.sec.hero .hero-amb::after{animation:none!important}}
