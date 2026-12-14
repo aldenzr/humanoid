@@ -1311,7 +1311,7 @@ body[data-page="about"] .hero.banner .bg,body[data-page="about"] .hero.banner h1
   body[data-page="home"] .sec.sutro .side{width:var(--sw);max-width:957px}
   body[data-page="home"] .sec.sutro .sutro-copy{width:min(423px,calc(100% - var(--sw) - 80px))}
   body[data-page="home"] .sec.sutro .sutro-copy p{width:100%;max-width:413px}
-  body[data-page="home"] .sec.sutro .sutro-copy>img{max-width:100%;height:auto}
+  body[data-page="home"] .sec.sutro .sutro-copy>img{max-width:100%;height:auto;aspect-ratio:2/1}
   body[data-page="home"] .sec.sutro .bars{width:min(403px,calc(100% - var(--sw) - 80px))!important}
   /* Airbrake: photo, hotspot line, dot, tag and copy share one scale (1 at 1440 and up) */
   body[data-page="home"] .sec.air{--u:clamp(.711px,100vw / 1440,1px);--ao:max(0px,calc(50% - 720px));--aw:max(calc(2193 * var(--u)),calc(97.2vw + 533px))}
