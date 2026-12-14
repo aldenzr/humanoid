@@ -1517,7 +1517,7 @@ gl_FragColor=vec4(heroCol(ip,texture2D(uPh,ip/uI).rgb,vec4(0.)),1.);}`, HU + ' u
   // ---------- 21b. Intro ----------
   if (heroI && LL && root.classList.contains('m-intro')) (() => {
     const vid = LL.vid;
-    const end = () => { root.classList.remove('m-intro', 'm-intro-ui', 'm-intro-run', 'm-intro-pull'); try { sessionStorage.setItem('m-intro', '1'); } catch (_) {} };
+    const end = () => { root.classList.remove('m-intro', 'm-intro-ui', 'm-intro-run', 'm-intro-pull', 'm-intro-win', 'm-intro-wdone'); try { sessionStorage.setItem('m-intro', '1'); } catch (_) {} };
     const cv = document.createElement('canvas'); cv.className = 'm-intro-cv'; document.body.appendChild(cv);
     const [gl, gl2] = glCtx(cv);
     const bail = () => { cv.remove(); lenis && lenis.start(); end(); LL.ready.then(() => LL.start()); };
@@ -1617,6 +1617,24 @@ void main(){
     const upload = () => { LL.feed(); if (played && vid.currentTime >= 8 - .02 && vid.currentTime < 8.6) return;   // lens holds its last frame before the 8 s cut; the hero canvas dissolves on from it
       if (vid.readyState >= 2 && vid.currentTime !== lastVT) { lastVT = vid.currentTime; gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, vtx); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, vid); } };
 
+    // "logo as a window": the video first plays inside the letters of the wordmark, then the wordmark flies
+    // toward the camera through the bottom bar of the "a" (vector CSS mask → crisp at any size) and dissolves into the full video
+    const LGW = 'url("assets/brand/humanoid-wordmark-white.svg")', LF = [(225.4 - 43) / 359, (77.2 - 40) / 43];
+    const WZ0 = 1.35, WZ1 = 2.95, KMAX = 42;   // zoom window (s after the video starts) and final scale
+    let winOn = true;
+    const logoWin = (r, W, H) => {
+      if (!winOn) return;
+      const lw = W <= 767 ? W * .62 : Math.min(W * .46, 460), lh = lw * 43 / 359;
+      const z = clamp((r - WZ0) / (WZ1 - WZ0)), ze = z * z * z * (z * (z * 6 - 15) + 10);   // smootherstep → no jolt at either end
+      const k = Math.exp(Math.log(KMAX) * ze);                                                 // log-space zoom → constant perceived speed
+      const fx = W / 2 + (LF[0] - .5) * lw, fy = H / 2 + (LF[1] - .5) * lh;                     // the focus point inside the "a"
+      const cx = fx + (W / 2 - fx) * ze, cy = fy + (H / 2 - fy) * ze;                           // drifts to the centre while zooming
+      const a = clamp((z - .5) / .45); const fill = a * a * (3 - 2 * a);                         // dissolve to the full frame in the second half
+      if (z >= 1) { winOn = false; cv.style.webkitMask = cv.style.mask = ''; root.classList.add('m-intro-wdone'); return; }
+      const m = `${LGW} ${cx - LF[0] * lw * k}px ${cy - LF[1] * lh * k}px / ${lw * k}px ${lh * k}px no-repeat, linear-gradient(rgba(0,0,0,${fill.toFixed(3)}),rgba(0,0,0,${fill.toFixed(3)}))`;
+      cv.style.webkitMask = m; cv.style.mask = m;
+    };
+    root.classList.add('m-intro-win');
     const frame = now => {
       const dt = Math.min(.05, (now - last) / 1000); last = now; t += dt * speed;
       const W = innerWidth, H = innerHeight;
@@ -1634,6 +1652,7 @@ void main(){
       upload(); MS.step();
       const br = base.getBoundingClientRect(), hb = heroI.getBoundingClientRect();
       const wipe = .5 - .5 * Math.cos(Math.PI * clamp(r / 1.2));   // gentle 1.2 s fade-up (sine in-out)
+      logoWin(r, W, H);
       const lc = CUTS.filter(c => vt >= c - .01).pop();
       gl.uniform4f(U.uTW, ...TW); gl.uniform2f(U.uR, W, H); gl.uniform2f(U.uIS, vid.videoWidth || 1280, vid.videoHeight || 720); gl.uniform2f(U.uI, T.w, T.h);
       gl.uniform2f(U.uBP, br.left, br.top); gl.uniform2f(U.uBS, br.width, br.height); gl.uniform4f(U.uMB, ...LMB); gl.uniform1f(U.uHB, hb.bottom);
