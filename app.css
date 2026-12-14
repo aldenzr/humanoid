@@ -1358,14 +1358,11 @@ body[data-page="about"] .hero.banner .bg,body[data-page="about"] .hero.banner h1
   .cx-top{padding-left:max(40px,calc(50% - 680px));padding-right:max(38px,calc(50% - 682px))}
 }
 
-/* ===================== page change without white flashes =====================
-   The old page used to fade out to the white background before the new one faded in, and the
-   navbar cross-faded between its photo and white versions. Now: page and navbar swap instantly;
-   only the shared photo morphs (category card → Shop banner, glasses → Detail) still animate. */
-::view-transition-old(root){animation:none;opacity:0}
-::view-transition-new(root){animation:none}
+/* ===================== page change: smooth crossfade, never through white =====================
+   The new page fades in ON TOP of the old one, which stays fully visible underneath until the end,
+   so the white page background never shows through. The navbar fades along with the page (no sliding). */
+::view-transition-old(root),::view-transition-old(m-nav),::view-transition-old(m-banner):only-child{animation:mVtHold .42s linear both}
+::view-transition-new(root),::view-transition-new(m-nav),::view-transition-new(m-banner):only-child{animation:mVtFade .42s cubic-bezier(.4,0,.2,1) both}
 ::view-transition-group(m-nav){animation:none}
-::view-transition-old(m-nav){animation:none;opacity:0}
-::view-transition-new(m-nav){animation:none}
-::view-transition-old(m-banner):only-child{animation:none;opacity:0}
-::view-transition-new(m-banner):only-child{animation:none}
+@keyframes mVtHold{from,to{opacity:1}}
+@keyframes mVtFade{from{opacity:0}to{opacity:1}}
