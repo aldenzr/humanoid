@@ -1333,6 +1333,22 @@ float txt(vec2 ip,float t){
   float y=(p.y-20.)/H; if(y>0.&&y<1.) a=max(a,texture2D(uTx,vec2(fract((p.x+t*34.)/(H*uTW.z))*uTW.x,y*.5)).r);
   y=(p.y-850.)/H; if(y>0.&&y<1.) a=max(a,texture2D(uTx,vec2(fract((p.x-t*34.)/(H*uTW.w)+.37)*uTW.y,.5+y*.5)).r);
   return a;}
+// backdrop life (behind the model only): warm studio light rays from the top right + drifting bokeh dust at 3 depths
+vec3 heroLife(vec2 q,float t){
+  vec2 d=q-vec2(1.62,-.28); float ang=atan(d.y,d.x), r=length(d);
+  float ry=n2(vec2(ang*24.,t*.16))*.6+n2(vec2(ang*57.+3.,-t*.21))*.4;
+  ry=smoothstep(.5,.95,ry)*exp(-r*.6)*(.75+.25*sin(t*.4));
+  vec3 col=vec3(1.,.8,.56)*ry*.2;
+  float du=0.;
+  for(int L=0;L<3;L++){
+    float fl=float(L), sc=16.-fl*5.;
+    vec2 p=q*sc+uMs*(2.+fl*4.)+vec2(t*(.03+.02*fl),-t*(.1+.06*fl)), id=floor(p), fp=fract(p)-.5;
+    float rn=h(id+fl*17.3), rad=.05+.06*fl+.03*h(id+5.);
+    float dd=length(fp-(vec2(h(id+3.1),h(id+7.7))-.5)*.6);
+    float tw=.55+.45*sin(t*(.5+rn)+rn*40.);
+    du+=smoothstep(rad,rad*(.35-.25*fl/2.),dd)*step(.62,rn)*tw*(.5-fl*.12);
+  }
+  return col+vec3(1.,.9,.76)*du*.3;}
 vec3 heroCol(vec2 ip,vec3 ph,vec4 ov){
   vec3 c=ph; float t=uClk;
   if(uLive>.001){
@@ -1343,6 +1359,8 @@ vec3 heroCol(vec2 ip,vec3 ph,vec4 ov){
     vec2 q=ip/uI.y; float f=fbm(q*1.4+vec2(t*.05,-t*.032));
     bg*=1.+(f-.5)*.18;
     float d=dot(q-vec2(fract(t*.04)*3.4-1.,0.),normalize(vec2(1.,.38))); bg+=vec3(1.,.8,.58)*exp(-d*d*16.)*.08;
+    bg=mix(bg,bg*vec3(1.12,.9,.78),smoothstep(.42,.72,fbm(q*.9+vec2(-t*.03,t*.021)))*.4);   // slow warm colour drift
+    bg+=heroLife(q,t);
     c=mix(ph,bg,(1.-pm)*uLive);
   }
   vec2 lp=(ip-uMB.xy)/uMB.zw; vec2 ee=step(vec2(0.),lp)*step(lp,vec2(1.));
