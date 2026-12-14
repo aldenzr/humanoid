@@ -1531,11 +1531,8 @@ float mk(vec2 lp){vec2 e=step(vec2(0.),lp)*step(lp,vec2(1.));return texture2D(uM
 void main(){
   vec2 uv=vP/uR; vec4 o;
   if(uFull>.5){
-    float wx=uv.x+uv.y*.2, e=uWipe*1.25-.02;
-    float rev=smoothstep(e+.002,e-.002,wx);
-    float edge=exp(-pow((wx-e)*160.,2.))*step(.001,uWipe)*step(uWipe,.999);
-    vec3 r=rev>0.?smear(uv):vec3(0.);
-    o=vec4(mix(vec3(0.),r,rev)+vec3(1.,.93,.82)*edge*.9,1.);
+    // no sliding sweep: the video fades up under the humanoid logo overlay
+    o=vec4(smear(uv)*uWipe,1.);
   } else {
     // kamera: roll halus + zoom-out; video = "jendela" yang menempel di lensa (portal)
     vec2 v=vP-uC; float cs=cos(uRot),sn=sin(uRot); v=mat2(cs,sn,-sn,cs)*v;
@@ -1600,7 +1597,7 @@ void main(){
       const vt = LL.vtime();
       upload(); MS.step();
       const br = base.getBoundingClientRect(), hb = heroI.getBoundingClientRect();
-      const wipe = eio(clamp(r / R.wipe));
+      const wipe = eio(clamp(r / .45));
       const lc = CUTS.filter(c => vt >= c - .01).pop();
       gl.uniform4f(U.uTW, ...TW); gl.uniform2f(U.uR, W, H); gl.uniform2f(U.uIS, vid.videoWidth || 1280, vid.videoHeight || 720); gl.uniform2f(U.uI, T.w, T.h);
       gl.uniform2f(U.uBP, br.left, br.top); gl.uniform2f(U.uBS, br.width, br.height); gl.uniform4f(U.uMB, ...LMB); gl.uniform1f(U.uHB, hb.bottom);
