@@ -1310,7 +1310,9 @@ void main(){
   const HMOB = matchMedia('(max-width:767px)').matches, HPX = HMOB ? .8 : .5, HOX = `*vec2(${HPX},.5)`;   // mobile: crop 80% (= object-position di m/home.css) → kacamata utuh di kanan
   const LS = 4.37;                     // m-reel.mp4: 0–4.37 dtk pembuka (main salju berkacamata, Pexels), sisanya klip aksi (di-loop di lensa)
   const CUTS = [4.367, 5.833];
-  const HERO_GLSL = `
+  // hero backdrop option: ?hero=b (light through glass) / ?hero=a (rays + dust, default); remembered for the session
+  const HFX = (() => { try { const m = location.search.match(/[?&]hero=([ab])/); if (m) sessionStorage.setItem('m-hero', m[1]); return sessionStorage.getItem('m-hero') || 'a'; } catch (_) { return 'a'; } })();
+  const HERO_GLSL = `${HFX === 'b' ? '\n#define FX_B' : ''}
 uniform sampler2D uV,uV2,uPh,uMk,uPm,uTx;uniform vec2 uI,uMs;uniform vec4 uMB;uniform float uClk,uLive,uXf;
 float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
@@ -1334,6 +1336,21 @@ float txt(vec2 ip,float t){
   y=(p.y-850.)/H; if(y>0.&&y<1.) a=max(a,texture2D(uTx,vec2(fract((p.x-t*34.)/(H*uTW.w)+.37)*uTW.y,.5+y*.5)).r);
   return a;}
 // backdrop life (behind the model only): warm studio light rays from the top right + drifting bokeh dust at 3 depths
+#ifdef FX_B
+// option B: light refracted through glass — slow caustic patterns with a faint chromatic edge + a breathing backlight behind the head
+float caus(vec2 p,float t){
+  vec2 w=p;
+  for(int n=0;n<3;n++){ float fn=float(n); w+=vec2(sin(w.y*1.3+t*.9+fn*1.7),cos(w.x*1.1-t*.7+fn*2.3))*.55; }
+  float v=abs(sin(w.x*1.6)*cos(w.y*1.4));
+  return pow(1.-smoothstep(0.,.22,v),2.2);}
+vec3 heroLife(vec2 q,float t){
+  vec2 p=q*2.6+uMs*vec2(.12,.08); float tt=t*.35+23.;
+  vec3 k=vec3(caus(p+vec2(.025,0.),tt),caus(p,tt),caus(p-vec2(.025,0.),tt));
+  float fade=smoothstep(1.15,.25,q.y)*(.55+.45*smoothstep(.0,.9,fbm(q*1.2+vec2(t*.02,0.))));   // strongest in the open upper backdrop, gone near the text
+  vec3 col=k*vec3(1.,.86,.66)*fade*.22;
+  vec2 hd=(q-vec2(.86,.34))*vec2(.8,1.); float halo=exp(-dot(hd,hd)*3.2)*(.75+.25*sin(t*.7));
+  return col+vec3(1.,.78,.5)*halo*.12;}
+#else
 vec3 heroLife(vec2 q,float t){
   vec2 d=q-vec2(1.62,-.28); float ang=atan(d.y,d.x), r=length(d);
   float ry=n2(vec2(ang*24.,t*.16))*.6+n2(vec2(ang*57.+3.,-t*.21))*.4;
@@ -1349,6 +1366,7 @@ vec3 heroLife(vec2 q,float t){
     du+=smoothstep(rad,rad*(.35-.25*fl/2.),dd)*step(.62,rn)*tw*(.5-fl*.12);
   }
   return col+vec3(1.,.9,.76)*du*.3;}
+#endif
 vec3 heroCol(vec2 ip,vec3 ph,vec4 ov){
   vec3 c=ph; float t=uClk;
   if(uLive>.001){
