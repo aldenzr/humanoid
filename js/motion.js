@@ -30,16 +30,7 @@
     setTimeout(() => { $$('[class*="m-vt-"]', document).length; root.className = root.className.replace(/\bm-vt-\w+/g, '').trim(); try { sessionStorage.removeItem('m-vt'); } catch (_) {} }, 1600);
     addEventListener('pageshow', e => { if (e.persisted) $$('[style*="view-transition-name"]').forEach(el => { el.style.viewTransitionName = ''; }); });
   }
-  if (!VT) document.addEventListener('click', e => {
-    const a = e.target.closest('a[href]');
-    if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || a.target === '_blank') return;
-    const url = new URL(a.href, location.href);
-    if (url.origin !== location.origin || a.getAttribute('href').startsWith('#') || (url.pathname === location.pathname && url.search === location.search)) return;
-    e.preventDefault();
-    document.body.classList.add('m-page-out');
-    setTimeout(() => { location.href = a.href; }, 220);
-  });
-  addEventListener('pageshow', e => { if (e.persisted) document.body.classList.remove('m-page-out'); });
+  // (no fade-out before leaving a page: it flashed the white background)
 
   // ---------- 1b. "Shop Now" → tirai koleksi ----------
   // Tombol ditekan & terisi hitam, lalu MEMBESAR jadi tirai hitam selayar (morph dari bentuk tombol);
@@ -422,8 +413,6 @@
         return;
       }
 
-      // layar putih di belakang kartu terbang
-      const veil = document.createElement('div'); veil.className = 'm-veil'; document.body.appendChild(veil);
       // salinan kartu, posisi fixed tepat di atas kartu asli
       const fly = c.cloneNode(true); fly.className = 'cat m-fly'; fly.removeAttribute('href');
       Object.assign(fly.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', transform: '', filter: '', opacity: '' });
@@ -439,7 +428,6 @@
           { duration: 700, delay: dist * 60, easing: 'cubic-bezier(.55,0,.1,1)', fill: 'forwards' });
       });
       title.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-12px)' }], { duration: 400, easing: 'ease-in', fill: 'forwards' });
-      veil.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 650, delay: 250, easing: 'ease-in-out', fill: 'forwards' });
 
       // 1) terangkat & sedikit membesar  2) terbang mengisi area banner Shop (atas layar, tinggi 354)
       const W = document.documentElement.clientWidth, H = 354;

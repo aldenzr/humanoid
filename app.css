@@ -647,8 +647,6 @@ input,select,textarea{font:inherit;color:inherit}
 /* ===================== MOTION ===================== */
 :root{--ease:cubic-bezier(.2,.7,.2,1);--ease-io:cubic-bezier(.65,0,.35,1)}
 /* transisi halaman */
-.motion body.m-page-in{animation:pgIn .45s var(--ease) both}
-.motion body.m-page-out{opacity:0;transition:opacity .2s ease}
 @keyframes pgIn{from{opacity:0}to{opacity:1}}
 /* reveal saat scroll (pakai `translate` agar tidak bentrok dengan transform posisi) */
 .motion .m-rv{opacity:0;translate:0 28px;transition:opacity .7s var(--ease) var(--d,0ms),translate .8s var(--ease) var(--d,0ms)}
@@ -1359,3 +1357,15 @@ body[data-page="about"] .hero.banner .bg,body[data-page="about"] .hero.banner h1
   .nav{padding-left:max(40px,calc(50% - 680px));padding-right:max(40px,calc(50% - 680px))}
   .cx-top{padding-left:max(40px,calc(50% - 680px));padding-right:max(38px,calc(50% - 682px))}
 }
+
+/* ===================== page change without white flashes =====================
+   The old page used to fade out to the white background before the new one faded in, and the
+   navbar cross-faded between its photo and white versions. Now: page and navbar swap instantly;
+   only the shared photo morphs (category card → Shop banner, glasses → Detail) still animate. */
+::view-transition-old(root){animation:none;opacity:0}
+::view-transition-new(root){animation:none}
+::view-transition-group(m-nav){animation:none}
+::view-transition-old(m-nav){animation:none;opacity:0}
+::view-transition-new(m-nav){animation:none}
+::view-transition-old(m-banner):only-child{animation:none;opacity:0}
+::view-transition-new(m-banner):only-child{animation:none}
